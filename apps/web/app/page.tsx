@@ -1,4 +1,4 @@
-import type { BookingSummary } from "@ticket-booking/types";
+import { bookingSummarySchema } from "@ticket-booking/types";
 import { Button } from "@ticket-booking/ui/components/button";
 import {
   Card,
@@ -9,11 +9,11 @@ import {
   CardTitle,
 } from "@ticket-booking/ui/components/card";
 
-const sampleBooking: BookingSummary = {
+const sampleBooking = bookingSummarySchema.parse({
   id: "booking-1",
   eventName: "Sample Event",
   seats: 2,
-};
+});
 
 export default function HomePage() {
   return (

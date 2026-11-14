@@ -85,6 +85,7 @@ pnpm --filter @ticket-booking/server typecheck
 # Shared types package
 pnpm --filter @ticket-booking/types build
 pnpm --filter @ticket-booking/types typecheck
+pnpm --filter @ticket-booking/types test
 ```
 
 ## URLs
@@ -107,7 +108,16 @@ http://localhost:6379
 
 ## Notes
 
-- Shared contracts are exported from `@ticket-booking/types` (`packages/types`) and imported by both `apps/web` and `apps/server`.
+- Shared contracts are Zod schemas exported from `@ticket-booking/types` (`packages/types`) and imported by both `apps/web` and `apps/server`. The TypeScript types are inferred from the schemas with `z.infer`, so the runtime validator and the static type stay in sync:
+
+  ```ts
+  import { bookingSummarySchema, type BookingSummary } from "@ticket-booking/types";
+
+  const summary: BookingSummary = bookingSummarySchema.parse(input);
+  ```
+
+- Zod is a runtime dependency of `@ticket-booking/types` (`packages/types/package.json`). Consumers import schemas and types from the package root and do not need their own Zod dependency for this contract.
+- The types package compiles to `dist/`, which is gitignored. Run `pnpm --filter @ticket-booking/types build` (or `pnpm build`) before consumers resolve new package exports. `pnpm typecheck` builds dependency packages first through Turborepo's `typecheck` task (`dependsOn: ["^typecheck", "^build"]`).
 - Shared UI primitives, shadcn/ui theme tokens, and shadcn/ui configuration live in `@ticket-booking/ui` (`packages/ui`). Each app owns its Tailwind entry point and scans the package source. See [packages/ui/README.md](./packages/ui/README.md) for import paths and how to add components.
 - Turborepo task pipelines are configured in `turbo.json`.
 - Workspace members are defined in `pnpm-workspace.yaml` (`apps/*`, `packages/*`).

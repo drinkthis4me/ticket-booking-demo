@@ -33,7 +33,7 @@
       "dependsOn": ["//#lint:fix", "//#format:fix"]
     },
     "typecheck": {
-      "dependsOn": ["^typecheck"]
+      "dependsOn": ["^typecheck", "^build"]
     },
     "test": {
       "dependsOn": ["^build"]
