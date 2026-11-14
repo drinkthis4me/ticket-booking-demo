@@ -1,0 +1,41 @@
+{
+  "name": "ticket-booking-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Turborepo monorepo with Next.js web app, NestJS server app, and shared TypeScript types",
+  "keywords": [],
+  "license": "MIT",
+  "author": "James Uang",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "oxlint . --format=agent",
+    "lint:fix": "oxlint --fix .",
+    "format": "oxfmt --check",
+    "format:fix": "oxfmt .",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:vitest": "vitest run",
+    "test:server": "vitest run --project server",
+    "test:web": "vitest run --project web"
+  },
+  "devDependencies": {
+    "oxfmt": "^0.78.0",
+    "oxlint": "^1.93.0",
+    "turbo": "^2.11.11",
+    "typescript": "^6.0.3",
+    "vitest": "5.1.0"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.18.0",
+      "onFail": "download"
+    },
+    "runtime": {
+      "name": "node",
+      "version": "^26.13.0",
+      "onFail": "download"
+    }
+  }
+}

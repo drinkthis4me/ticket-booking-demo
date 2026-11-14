@@ -1,0 +1,48 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "node"],
+  "categories": {
+    "correctness": "error"
+  },
+  "settings": {
+    "next": {
+      "rootDir": "apps/web"
+    }
+  },
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/.next/**",
+    "**/.turbo/**",
+    "**/coverage/**",
+    ".agents/**",
+    "openspec/**"
+  ],
+  "overrides": [
+    {
+      "files": ["apps/web/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
+      "plugins": ["react", "jsx-a11y", "nextjs"],
+      "env": {
+        "browser": true,
+        "node": true
+      }
+    },
+    {
+      "files": [
+        "apps/server/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
+        "packages/types/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"
+      ],
+      "env": {
+        "node": true
+      }
+    },
+    {
+      "files": ["packages/ui/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
+      "plugins": ["react", "jsx-a11y"],
+      "env": {
+        "browser": true
+      }
+    }
+  ]
+}
