@@ -1,1 +1,3 @@
-export * from "./booking.js";
+export * from "./booking";
+export * from "./users";
+export * from "./auth";

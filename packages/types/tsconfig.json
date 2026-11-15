@@ -1,8 +1,17 @@
 {
   "extends": "@ticket-booking/typescript-config/library.json",
   "compilerOptions": {
-    "rootDir": "src",
-    "outDir": "dist"
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "Preserve",
+    "moduleResolution": "Bundler",
+    "allowJs": false,
+    "declaration": true,
+    "declarationMap": true,
+    "isolatedDeclarations": true,
+    "noEmit": true,
+    "skipLibCheck": true
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
 }

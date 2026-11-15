@@ -83,9 +83,9 @@ pnpm --filter @ticket-booking/server build
 pnpm --filter @ticket-booking/server typecheck
 
 # Shared types package
+pnpm --filter @ticket-booking/types dev
 pnpm --filter @ticket-booking/types build
 pnpm --filter @ticket-booking/types typecheck
-pnpm --filter @ticket-booking/types test
 ```
 
 ## URLs
