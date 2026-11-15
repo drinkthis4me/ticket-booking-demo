@@ -1,23 +1,51 @@
 import { Module } from "@nestjs/common";
-import { ClientsModule, Transport } from "@nestjs/microservices";
-import { AppController } from "./app.controller";
-import { AppService } from "./app.service";
+import { AuthenticationModule } from "@nestjs/authentication";
+import { ThrottlerModule } from "@nestjs/throttler";
+import { AuthModule } from "./modules/auth/auth.module";
+import { AppConfigModule, AppConfigService } from "./core/config";
+import { CoreModule } from "./core/core.module";
 
 @Module({
   imports: [
-    ClientsModule.register([
+    AppConfigModule,
+    CoreModule,
+    AuthModule,
+
+    ThrottlerModule.forRoot([
       {
-        name: "REDIS_SERVICE",
-        transport: Transport.REDIS,
-        options: {
-          host: process.env.REDIS_HOST ?? "127.0.0.1",
-          port: Number(process.env.REDIS_PORT ?? 6379),
+        // Per client (IP; TRUST_PROXY makes that the browser behind Next).
+        name: "authIp",
+        ttl: 60_000,
+        limit: 20,
+        blockDuration: 60_000,
+      },
+      {
+        // Per account, so rotating IPs does not buy extra password guesses.
+        name: "authAccount",
+        ttl: 5 * 60_000,
+        limit: 10,
+        blockDuration: 5 * 60_000,
+        getTracker: (request) => {
+          const email =
+            typeof request.body?.email === "string" ? request.body.email.trim().toLowerCase() : "";
+          return email ? `email:${email}` : `ip:${request.ip ?? "unknown"}`;
         },
+        setHeaders: false,
       },
     ]),
+
+    AuthenticationModule.forRootAsync({
+      inject: [AppConfigService],
+      useFactory: (config: AppConfigService) => ({
+        session: {
+          absoluteTtl: "1d",
+          idleTtl: "6h",
+          // The web app may call the API from another origin (another port in
+          // dev, another host in production); sign-in and CSRF trust it.
+          trustedOrigins: [config.appUrl],
+        },
+      }),
+    }),
   ],
-  controllers: [AppController],
-  providers: [AppService],
-  exports: [ClientsModule],
 })
 export class AppModule {}

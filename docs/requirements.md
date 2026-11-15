@@ -52,6 +52,7 @@ The primary goal is to practice system design concepts, particularly high-concur
 | FR-18 | Users can receive real-time seat availability updates.                  |
 | FR-19 | The system supports a virtual waiting room for high-demand events.      |
 | FR-20 | The system supports general admission tickets without assigned seating. |
+| FR-21 | The system should provide QR code for ticket buyer as event admission.  |
 
 ---
 
