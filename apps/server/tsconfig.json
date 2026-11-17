@@ -7,6 +7,6 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src/**/*.ts", "prisma7.config.ts"],
+  "include": ["src/**/*.ts", "prisma7.config.ts", "prisma/seed.ts"],
   "exclude": ["node_modules", "test", "dist"]
 }

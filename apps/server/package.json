@@ -35,9 +35,12 @@
     "@nestjs/testing": "^12.4.2",
     "@ticket-booking/typescript-config": "workspace:*",
     "@types/node": "^26.6.6",
+    "@types/pg": "^8.23.1",
     "dotenv": "^18.0.10",
+    "pg": "^8.23.1",
     "prisma": "^7.10.1",
     "tslib": "^2.9.1",
+    "tsx": "^4.23.15",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }
