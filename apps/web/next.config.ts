@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@ticket-booking/types", "@ticket-booking/ui"],
+  transpilePackages: ["@ticket-booking/ui"],
   rewrites: async () => {
     return {
       fallback: [
@@ -11,6 +11,15 @@ const nextConfig: NextConfig = {
         },
       ],
     };
+  },
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+        pathname: "/**",
+      },
+    ],
   },
   experimental: {
     // https://docs.nestjs.com/recipes/nextjs

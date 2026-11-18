@@ -12,10 +12,10 @@
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@ticket-booking/ui/components",
-    "utils": "@ticket-booking/ui/lib/utils",
-    "ui": "@ticket-booking/ui/components",
-    "lib": "@ticket-booking/ui/lib",
-    "hooks": "@ticket-booking/ui/hooks"
+    "components": "#components",
+    "ui": "#components",
+    "lib": "#lib",
+    "hooks": "#hooks",
+    "utils": "#lib/utils"
   }
 }

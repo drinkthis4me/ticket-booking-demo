@@ -1,0 +1,16 @@
+@import "tailwindcss";
+@import "@ticket-booking/ui/globals.css";
+
+@source "../**/*.{ts,tsx}";
+@source "../../../../packages/ui/src/**/*.{ts,tsx}";
+
+@layer utilities {
+  /* Compact category tabs scroll horizontally without showing a scrollbar. */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}

@@ -1,0 +1,1372 @@
+# LiveTickets Design Language
+
+Version 1.0 · November 2026 · Consumer web and admin
+
+LiveTickets is a primary box office, not a resale marketplace. People come to find a night out, choose a seat with confidence, and pay without discovering a different total at the end. The visual language is Swiss International Typographic Style applied to box-office material: the season program, the ticket stub, the seating chart, the ledger. It is not a dashboard with a hero image.
+
+This document is the source of truth for color, type, grid, components, page layouts, and copy. Update it before changing a pattern.
+
+**Contents**
+
+1. Direction
+2. Principles
+3. Logo and wordmark
+4. Color
+5. Typography
+6. Grid and spacing
+7. Surfaces: radius, borders, shadows
+8. Imagery and icons
+9. Motion
+10. Components
+11. Page blueprints
+12. Responsive behavior
+13. Content and voice
+14. Accessibility
+15. Implementation notes
+16. QA checklist
+17. Assumptions and open decisions
+
+---
+
+## 1. Direction
+
+Three decisions define every screen.
+
+**Paper, ink, one signal.** Cool paper (`#FAFBFC`), logo navy (`#0D2D48`), and logo red (`#EE5648`) used as a signal for live inventory, scarcity, expiry, and error. Red is never decoration and never a primary button fill.
+
+**Type is the interface.** Archivo, set tight, on an asymmetric 12-column grid. Hierarchy comes from size, weight, and space. Hairlines do the work that borders and boxes do in other products.
+
+**Ledger, not cards.** Browse results are ruled rows. Photography is content, not wallpaper. Radius is zero, borders are 1px, shadows are none. The date stamp and the all-in price are the recognizable signatures.
+
+The audience is 22–45, buying on a phone in the evening, often for a show that is days away. The secondary audience is box-office staff managing inventory on desktop. Mobile is the primary canvas; admin is desktop-only.
+
+**What success looks like:** a listing is scannable without its photo, the seat map is usable at 360px, and the price on the confirmation equals the first price shown.
+
+### What this is not
+
+No cream-and-serif editorial styling. No near-black canvas with an acid accent. No rounded card grids, soft shadows, glass panels, gradient washes, pill-shaped tags, or floating action buttons. No confetti, autoplay video, scroll reveals, image zoom on hover, or marketing carousels. No invented urgency: scarcity labels must be driven by inventory data.
+
+The design is deliberately closer to a printed program than to a SaaS product.
+
+---
+
+## 2. Principles
+
+1. **The grid carries the page.** Every element sits on a 4px unit and a column. Asymmetry is intentional (7/5, 8/4); centering is reserved for the waiting room.
+2. **Hierarchy comes from scale, weight, and space.** Not from color, badges, icons, or boxes. If a heading needs a colored bar to be noticed, it is the wrong size.
+3. **One accent, spent carefully.** Red occupies no more than 5% of any screen and has a fixed list of jobs.
+4. **Price is a promise.** The first price shown for a seat is the total for that seat. Fees are itemized at checkout but never added to the quoted total.
+5. **The seat is the decision.** The seat map and order summary receive more care than the homepage. Everything else supports them.
+6. **Calm at commitment.** From holding seats through payment, remove choices, motion, and noise. In a healthy checkout, the only red is the hold timer when it warns.
+7. **Show real inventory.** Live availability, sold-out shows, and lost seats are stated plainly. Empty shelves are never faked.
+
+---
+
+## 3. Logo and wordmark
+
+There is no separate symbol in v1. The wordmark is the mark.
+
+| Property     | Specification                                                          |
+| ------------ | ---------------------------------------------------------------------- |
+| Construction | “LiveTickets” in Archivo 700, tracking `-0.035em`                      |
+| Color        | “Live” in Brand Ink, “Tickets” in Brand Red                            |
+| Minimum size | 20px type size, about 96px wide. Below that, use the ink-only version. |
+| Clear space  | Cap height of “L” on all sides, minimum 12px                           |
+| Header size  | 20px compact, 24px wide                                                |
+| Placement    | Top-left of the header, aligned to column 1                            |
+| On ink       | All-paper wordmark. Never two-tone on navy.                            |
+| Ink-only use | Print, favicon, co-branding, and any red background                    |
+
+- The logo is exempt from text contrast rules, but the 20px minimum keeps the red legible (3.34:1 against paper).
+- Do not add a tagline, outline, shadow, gradient, or extra spacing between “Live” and “Tickets”.
+- The wordmark is not underlined on hover. The whole lockup links home.
+- Do not reuse the red “Tickets” color for running text. Body-sized red uses Signal Ink (`#BE241D`).
+
+**Favicon and app icon.** 32px: ink square, paper “LT”, Archivo 700. At 16px the “L” alone. Apple touch icon: 180px ink field with paper “LT”. No new glyph, ticket symbol, or monogram beyond the letters.
+
+---
+
+## 4. Color
+
+### 4.1 Palette
+
+Values are authored in OKLCH. Hex values are for tooling and fallback.
+
+| Token           | OKLCH                         | Hex       | Role                                               |
+| --------------- | ----------------------------- | --------- | -------------------------------------------------- |
+| `--paper`       | `oklch(0.987 0.002 247)`      | `#FAFBFC` | Page background                                    |
+| `--white`       | `oklch(1 0 0)`                | `#FFFFFF` | Panels, input fields, ticket surface               |
+| `--concrete`    | `oklch(0.945 0.004 247)`      | `#EBEDEF` | Section bands, hover, disabled fill                |
+| `--ash`         | `oklch(0.86 0.008 247)`       | `#CDD2D6` | Decorative hairlines and dividers                  |
+| `--line-strong` | `oklch(0.64 0.01 247)`        | `#858D95` | Borders of interactive controls                    |
+| `--slate`       | `oklch(0.48 0.02 247)`        | `#555F69` | Secondary text                                     |
+| `--brand-ink`   | `oklch(0.2889 0.0619 247.56)` | `#0D2D48` | Primary text, primary actions, inverse surfaces    |
+| `--ink-hover`   | `oklch(0.36 0.055 247.56)`    | `#244059` | Primary action hover                               |
+| `--ink-active`  | `oklch(0.24 0.055 247.56)`    | `#052138` | Primary action active                              |
+| `--mist`        | `oklch(0.78 0.02 247)`        | `#AEB9C4` | Secondary text on ink surfaces                     |
+| `--brand-red`   | `oklch(0.6546 0.1899 28.58)`  | `#EE5648` | Signal red: graphics, rules, held-seat hatch       |
+| `--signal`      | `oklch(0.52 0.19 28.58)`      | `#BE241D` | Signal Ink: red text, errors, destructive controls |
+| `--red-wash`    | `oklch(0.94 0.03 28.58)`      | `#FFE4E0` | Error field fill and error summary background      |
+
+Surfaces are 85% paper and white, 10% concrete and ash, and 5% red at most.
+
+### 4.2 Contrast
+
+| Pair                   | Ratio   | Use                                                    |
+| ---------------------- | ------- | ------------------------------------------------------ |
+| Brand Ink on Paper     | 13.61:1 | Body text, headings                                    |
+| Brand Ink on White     | 14.13:1 | Panels, tickets                                        |
+| Slate on Paper         | 6.28:1  | Secondary text, metadata                               |
+| Signal Ink on Paper    | 5.85:1  | Red text, errors                                       |
+| Signal Ink on Red Wash | 5.04:1  | Error text, inline error messages                      |
+| Paper on Brand Ink     | 13.61:1 | Primary buttons, footer                                |
+| Mist on Brand Ink      | 7.08:1  | Footer links, secondary inverse text                   |
+| Brand Red on Paper     | 3.34:1  | Graphics and large type only (≥24px, or ≥18.66px bold) |
+| Brand Ink on Brand Red | 4.08:1  | Large type only, not used in v1                        |
+| Ash on Paper           | 1.47:1  | Decorative dividers only                               |
+| Line Strong on Paper   | 3.23:1  | Form and control borders                               |
+| Line Strong on White   | 3.36:1  | Form and control borders on panels                     |
+
+Rules:
+
+- Text below 24px never uses Brand Red on a light surface. Use Signal Ink.
+- Paper text is never placed on Brand Red below 24px bold.
+- Input borders, checkboxes, and toggles use `--line-strong`, not `--ash`, because controls need 3:1 against their surroundings.
+- Sold out is Slate, not red. Red means “act now” or “something failed”, not “gone”.
+- Text selection: Red Wash background, Brand Ink text.
+
+### 4.3 What red is allowed to do
+
+| Allowed                                                                              | Not allowed                                         |
+| ------------------------------------------------------------------------------------ | --------------------------------------------------- |
+| The “Tickets” half of the wordmark                                                   | Primary button fills                                |
+| A 2px rule on an expiring hold or the ticket stub header                             | Section backgrounds                                 |
+| 45° hatch on seats held by other people                                              | Large decorative shapes                             |
+| Error text, error borders, error field fill, error summary background, error actions | Sold-out labels                                     |
+| “Low availability” text                                                              | Prices, except the price of a lost seat in an error |
+| Large numerals at 24px or above                                                      | Icons used as decoration                            |
+
+Focus rings are always ink. Links never use red underlines.
+
+### 4.4 Dark mode
+
+v1 ships light only. Remove the existing `.dark` token block rather than maintaining a second palette that is never designed.
+
+Ink surfaces are local components: the footer, the seat-map stage bar, and primary buttons. They are not a theme. Ticket photography, dense availability grids, and fee tables need one stable contrast environment, and dark mode would double the QA surface for no user benefit in this release.
+
+---
+
+## 5. Typography
+
+### 5.1 Family
+
+**Archivo** (Google Fonts, variable, OFL). One family. Weights 400, 500, 600, 700 only. No italics in product UI. No condensed or expanded widths in v1.
+
+```
+--font-sans: var(--font-archivo), "Helvetica Neue", Helvetica, Arial, sans-serif;
+```
+
+Do not fall back to `system-ui`; Segoe UI and the default Android face break the grotesque geometry the layout depends on.
+
+Load with `next/font/google`, subset Latin, `display: swap`, weights 400–700 as one variable file, self-hosted by Next. Set `font-kerning: normal`, standard ligatures on.
+
+### 5.2 Scale
+
+The UI uses a compact 1.125–1.2 text scale. Display sizes jump deliberately for poster contrast. Sizes are px at a 16px root; convert to rem in code.
+
+| Token       | Compact <768 | Medium 768–1023 | Wide ≥1024 | Weight | Line height | Tracking | Use                                   |
+| ----------- | ------------ | --------------- | ---------- | ------ | ----------- | -------- | ------------------------------------- |
+| `display-1` | 40           | 64              | 96         | 700    | 0.92        | -0.04em  | Home hero only                        |
+| `display-2` | 32           | 44              | 64         | 700    | 0.95        | -0.035em | Event title, page title, confirmation |
+| `display-3` | 24           | 32              | 40         | 700    | 1.05        | -0.03em  | Section headings                      |
+| `title-1`   | 20           | 22              | 24         | 600    | 1.2         | -0.015em | Event row title, card title           |
+| `title-2`   | 18           | 18              | 20         | 600    | 1.25        | -0.01em  | Summary headers, subsections          |
+| `body-lg`   | 18           | 18              | 18         | 400    | 1.5         | 0        | Intro copy, date line on event page   |
+| `body`      | 16           | 16              | 16         | 400    | 1.55        | 0        | Default                               |
+| `small`     | 14           | 14              | 14         | 400    | 1.45        | 0        | Metadata, navigation, table cells     |
+| `caption`   | 12           | 12              | 12         | 500    | 1.35        | 0.005em  | Field labels, fee notes, status       |
+| `price`     | 28           | 32              | 40         | 600    | 1.0         | -0.02em  | Hero price, totals                    |
+| `micro`     | 10           | 10              | 10         | 600    | 1.2         | 0.09em   | Ticket microprint only, uppercase     |
+
+Rules:
+
+- Body copy measures 60–72 characters per line. Use `max-width: 68ch`; intro copy `52ch`.
+- Headings measure 12–20 characters at display sizes. If a title needs three lines at 96px, it belongs at `display-2`.
+- Sentence case for interface copy: headings, buttons, tabs, labels, status. Editorial titles (event and venue names) keep their official capitalization. No all-caps labels. The only uppercase in the product is ticket microprint and QR entry copy, where it is part of the printed-ticket vernacular.
+- Never use letter-spacing to make small text “look designed”. Tracking is for display type and microprint only.
+- Numerals: `font-variant-numeric: tabular-nums lining-nums` on all prices, totals, timers, seat labels, dates in lists, and table columns. Proportional figures elsewhere.
+- Prices: `$64`, not `$64.00` except order totals and line items. Currency symbol attached, no space. `USD` appears only in admin.
+- No justified text. No centered paragraphs. No drop caps.
+- Links: Brand Ink, 1px underline with 3px offset, hover 2px underline. Visited state is identical. Never red links.
+- Truncate event titles at two lines, venues at one. Never truncate a date or a price. Full title is always available on the event page.
+- Do not use text shadows, outlines, or gradient text.
+
+### 5.3 Date and time
+
+| Context                      | Format                                                                              |
+| ---------------------------- | ----------------------------------------------------------------------------------- |
+| Rows, cards, order summaries | `Sat, Mar 13` (add the year for past events and for dates more than 12 months away) |
+| Date stamp in a row          | `Sat` / `Mar 13` stacked, 12px                                                      |
+| Event detail, ticket stub    | `Saturday, March 13, 2027, 8:00 PM ET`                                              |
+| Doors                        | `Doors 7:00 PM` on a separate line                                                  |
+| Admin                        | `2027-03-13 20:00 ET`                                                               |
+
+Use the venue’s timezone abbreviation. Do not join metadata with middots; use commas, line breaks, or separate cells.
+
+---
+
+## 6. Grid and spacing
+
+### 6.1 Spacing scale
+
+Base unit: 4px. Use only these steps.
+
+| Token | px  | Use                                 |
+| ----- | --- | ----------------------------------- |
+| `0.5` | 2   | Rule offsets, icon nudges           |
+| `1`   | 4   | Label to value, icon to text        |
+| `2`   | 8   | Inline groups, field label gap      |
+| `3`   | 12  | Input inner gap, chip padding       |
+| `4`   | 16  | Default component padding, row gaps |
+| `6`   | 24  | Component to component              |
+| `8`   | 32  | Group separation, page top padding  |
+| `12`  | 48  | Subsection, mobile section gap      |
+| `16`  | 64  | Section gap on mobile/tablet        |
+| `24`  | 96  | Section gap on desktop              |
+| `32`  | 128 | Hero breathing room, page bottom    |
+
+No 20px, 28px, 36px, or other off-scale spacing values. Component dimensions (button heights, seat squares, row heights) are specified separately and do not change the spacing scale. Tailwind classes map directly: `p-1` = 4, `p-2` = 8, `p-3` = 12, `p-4` = 16, `p-6` = 24, `p-8` = 32, `p-12` = 48, `p-16` = 64, `p-24` = 96, `p-32` = 128.
+
+### 6.2 Breakpoints and grid
+
+| Name    | Range    | Columns | Outer margin | Gutter | Content      |
+| ------- | -------- | ------- | ------------ | ------ | ------------ |
+| Compact | 0–767    | 4       | 16           | 16     | Fluid        |
+| Medium  | 768–1023 | 8       | 32           | 24     | Fluid to 960 |
+| Wide    | ≥1024    | 12      | 32           | 24     | Max 1344     |
+
+Implementation: container `max-width: 1408px` with 32px inline padding, so the content box tops out at 1344px and outer margins reach 48px on a 1440px viewport. Breakpoints: `md: 768px`, `lg: 1024px`. No additional custom breakpoints.
+
+Column spans:
+
+| Layout                   | Wide span  | Medium span | Compact                        |
+| ------------------------ | ---------- | ----------- | ------------------------------ |
+| Home hero copy / image   | 5 / 7      | 4 / 4       | Stacked                        |
+| Browse filters / results | 3 / 9      | 3 / 5       | Filters in sheet, results full |
+| Event media / details    | 7 / 5      | 4 / 4       | Stacked                        |
+| Seat map / summary       | 8 / 4      | 5 / 3       | Map full, summary sheet        |
+| Checkout form / summary  | 7 / 5      | 5 / 3       | Stacked, summary collapses     |
+| Ticket stub / details    | 6 / 6      | 4 / 4       | Stacked                        |
+| Venue media / facts      | 7 / 5      | 4 / 4       | Stacked                        |
+| Sign-in form / support   | 5 / 7      | 4 / 4       | Stacked                        |
+| Just announced cards     | 3 × 4 cols | 2 × 4 cols  | 1 × 4 cols                     |
+| Footer groups            | 4 × 3 cols | 2 × 4 cols  | Stacked                        |
+
+### 6.3 Layout concept
+
+```
+Wide page, 12 columns, rails at 32px:
+
+| 1  2  3  4  5  6  7  8  9 10 11 12 |
+|← copy 5 →|        image 7         |
+|← rail 3 →|←———— results 9 ——————→|
+|←—— map 8 ——→|←— summary 4 —→|
+|←—— form 7 ——→|←— summary 5 —→|
+```
+
+- Content is flush left. Columns 1–12 share one baseline; no element floats outside the grid except full-width bands whose content still respects the container.
+- Images stay inside the grid. No right-edge bleed in v1; asymmetry comes from span ratios, not cropping into the viewport.
+- Sticky regions: header (64px desktop, 56px compact), order summary at `top: 80px` on wide, bottom action bar at 64px plus safe-area inset on compact.
+- Sections are separated by whitespace and, when they are lists, a single 1px top rule. Do not draw a rule above and below the same block.
+- Maximum two levels of bordered containment on any screen. A bordered panel inside a bordered card is a bug. Prefer a rule or spacing.
+- Dense is not the goal. Rows are 88px tall on desktop and 80px on mobile. Admin tables are the only dense surface.
+
+### 6.4 Vertical rhythm
+
+| Relationship                | Compact | Wide    |
+| --------------------------- | ------- | ------- |
+| Header to page title        | 32      | 48      |
+| Page title to content       | 24      | 32      |
+| Section to section          | 64      | 96      |
+| Heading to body             | 12      | 16      |
+| Body paragraph to paragraph | 24      | 24      |
+| List row height             | 80      | 88      |
+| Footer top / bottom         | 48 / 48 | 64 / 48 |
+
+### 6.5 Alignment
+
+- Left aligned, ragged right, everywhere. Right-align prices, totals, numeric table columns, image credits, and ticket order numbers.
+- Only the waiting room centers its content. Dialogs may center in the viewport, but their content stays left-aligned. Everything else is flush left, including the ticket and QR block.
+- Labels sit above their values. Do not right-align form labels.
+- Buttons align to the text block they belong to, never floated against an unrelated container edge.
+
+---
+
+## 7. Surfaces: radius, borders, shadows
+
+**Radius: 0.** Every rectangle. Buttons, inputs, images, modals, avatars (there are none), seat squares, QR frame. Circular QR finder patterns are part of the code, not UI styling.
+
+**Borders: 1px.** `--ash` for structural hairlines, `--line-strong` for controls, `--brand-ink` for the selected/active emphasis, 2px for focus. Never 3px, never double borders.
+
+**Shadows: none.** Set every `--shadow-*` token to `none` and remove shadow utilities. Do not substitute `drop-shadow` filters. Elevation is communicated by:
+
+- an ink overlay at 48% opacity, with no blur,
+- a paper panel with a 1px ink border,
+- sheets anchored to the viewport edge.
+
+Popovers, dropdowns, and autocomplete panels: white, 1px ink border, no offset shadow, no rounded corners. Modals: full-screen sheet under 768px; centered panel with a 1px ink border at 768px and above, max-width 560px, with 24px padding. The backdrop is an ink overlay at 48% opacity; no backdrop blur.
+
+**Z-index**
+
+| Layer                   | z   |
+| ----------------------- | --- |
+| Sticky summary          | 10  |
+| Header                  | 20  |
+| Dropdown / autocomplete | 30  |
+| Sheet / dialog          | 40  |
+| Toast                   | 50  |
+
+**Sticky header** has a 1px bottom rule and an opaque paper background. No blur, no transparency, no shadow on scroll.
+
+**Print** (confirmation and ticket): white background, black text, hairline rules, QR at 160px, no navigation or footer, 16mm page margin. Red prints as black.
+
+---
+
+## 8. Imagery and icons
+
+### 8.1 Photography
+
+Images are content. They show the artist, the room, or the work, not lifestyle staging.
+
+| Slot            | Ratio                         | Treatment                       |
+| --------------- | ----------------------------- | ------------------------------- |
+| Home hero       | 16:9 wide, 4:3 compact        | `object-fit: cover`, no overlay |
+| Event detail    | 3:2                           | `object-fit: cover`             |
+| Editorial cards | 3:2                           | `object-fit: cover`             |
+| Row thumbnail   | 1:1, 56px wide / 48px compact | `object-fit: cover`             |
+| Venue page      | 3:2                           | `object-fit: cover`             |
+
+- No text on images. Captions and dates sit below on paper, never over the photo.
+- No gradients, duotones, color washes, rounded corners, borders, or shadows on images.
+- No hover zoom, parallax, or Ken Burns.
+- Sold-out shows keep their image; the status text does the work. Do not desaturate, which misrepresents the event.
+- Focal point is set per image. Faces stay in the upper third of a 3:2 crop.
+- Hero image priority-loads. Everything else lazy-loads with reserved aspect ratio to prevent layout shift.
+- Missing image fallback: Concrete field with the date stamp in Brand Ink, aligned bottom-left. No icon, no illustration.
+- Alt text describes the subject, not the file: “Mira Sol performing under blue stage light.” Decorative thumbnails sitting next to the event title use `alt=""` to avoid repetition.
+- Credit line: 12px Slate under the image, right-aligned. Images must be licensed.
+
+### 8.2 Icons
+
+- 1.5px stroke, geometric, 20px default, 16px inline, 24px in navigation. Square terminals where the set allows.
+- Functional only: search, calendar, map pin, clock, chevron, close, plus, minus, wheelchair, ticket, menu, back, check, alert.
+- No decorative icons, no icon in every heading, no emoji, no flags.
+- Icon-only controls need a 44px target on compact and an `aria-label`. The close action inside a 32px filter chip is the one inline exception: 24px target, with the chip itself providing the surrounding hit area.
+- Arrow glyphs are not appended to link text. A back link may use a left arrow icon.
+
+---
+
+## 9. Motion
+
+Motion confirms an action or explains a change. It never performs.
+
+| Interaction          | Duration             | Easing                       | Notes                                 |
+| -------------------- | -------------------- | ---------------------------- | ------------------------------------- |
+| Button hover / press | 120ms                | `cubic-bezier(0.2, 0, 0, 1)` | Background and underline only         |
+| Seat state change    | 120ms                | same                         | Fill and border only                  |
+| Menu, sheet, dialog  | 240ms                | same                         | Opacity and translate, no spring      |
+| Toast                | 200ms in / 160ms out | same                         | No bounce                             |
+| Hold timer rule      | 1s linear            | —                            | Width only; text updates every second |
+| Page transitions     | none                 | —                            | —                                     |
+
+- No entrance animations, section reveals, scroll-triggered effects, or skeleton shimmer.
+- No auto-rotating carousels, no announcement bars that slide, no pulsing dots for “live”.
+- Live seat updates change only the affected seat. Never flash or rebuild the whole map.
+- Hover transitions are limited to background, underline, and border color. No transforms, no scale, no image movement.
+- `prefers-reduced-motion: reduce`: all durations 0ms, no progress animation, no smooth scrolling. Timer text and live announcements still update.
+- Default `scroll-behavior: auto`. Remove the existing smooth scroll rule.
+
+---
+
+## 10. Components
+
+### 10.1 Buttons
+
+| Size   | Height | Padding x | Type     | Use                                      |
+| ------ | ------ | --------- | -------- | ---------------------------------------- |
+| Large  | 48     | 24        | 16 / 500 | Primary page actions, mobile sticky bars |
+| Medium | 40     | 16        | 14 / 500 | Default                                  |
+| Small  | 32     | 12        | 12 / 500 | Table and summary actions only           |
+
+All buttons: radius 0, 1px border (transparent when unfilled), sentence-case label, no uppercase, no gradient, no arrow.
+
+| Variant     | Default                               | Hover         | Active                | Disabled                              |
+| ----------- | ------------------------------------- | ------------- | --------------------- | ------------------------------------- |
+| Primary     | Ink fill, paper text                  | `#244059`     | `#052138`             | Concrete fill, Slate text, Ash border |
+| Secondary   | Paper fill, 1px ink border, ink text  | Concrete fill | Ash fill              | Same as primary disabled              |
+| Tertiary    | Text, 1px underline offset 3px        | 2px underline | Ink pressed           | Slate text, no underline              |
+| Destructive | Paper, 1px Signal border, Signal text | Red Wash fill | Red Wash + ink border | Concrete, Slate                       |
+
+- Primary is ink. Red is never a button fill.
+- Full-width primary on compact for checkout and hold actions; the event CTA bar pairs the from-price with a button on the right. Inline on wider screens.
+- Loading: replace the label with a present-participle (“Holding seats…”, “Processing payment…”), disable the control, keep its width, set `aria-busy="true"`. No spinner; the label carries the state and works with reduced motion.
+- Focus: 2px ink outline, 2px offset. On ink surfaces, 2px paper outline, 2px offset. Never remove the outline.
+- Do not put an icon in a button unless it carries meaning (Map, Add to calendar). No chevrons.
+
+### 10.2 Links and text actions
+
+- Ink text, 1px underline with 3px offset, hover 2px. No color shift.
+- Inline text actions (“Remove”, “Clear filters”) use the same pattern at 12–14px.
+- “Back” at the top of detail pages uses a 16px left-arrow icon and `small` text, vertically aligned to the breadcrumb baseline.
+
+### 10.3 Form controls
+
+| Element      | Spec                                                                                         |
+| ------------ | -------------------------------------------------------------------------------------------- |
+| Input height | 48px (44px minimum on compact)                                                               |
+| Border       | 1px `--line-strong`, rest state                                                              |
+| Focus        | 2px ink outline, `outline-offset: -2px` so the ring sits inside the border; border unchanged |
+| Error        | 1px Signal border, Red Wash fill, 12px Signal message below, `aria-invalid`                  |
+| Disabled     | Concrete fill, Slate text, Ash border                                                        |
+| Label        | 12/500 ink above the field, 8px gap, always visible                                          |
+| Helper       | 12 Slate below, 4px gap                                                                      |
+| Placeholder  | Example format only; never the label                                                         |
+
+- No floating labels, no placeholder-only fields, no rounded corners.
+- Textarea min-height 96px.
+- Select: native select with a 16px chevron, 1px `--line-strong`; no custom listbox for simple choices.
+- Checkbox: 16px square, 1px `--line-strong`, checked = ink fill with paper check; 16px gap to a 14px label; whole row is a 44px target.
+- Radio: 16px square, 1px `--line-strong`; selected = 8px ink square inset. The whole row is a 44px target. Semantics stay `role="radio"` with group labeling; the square is a visual style, not a checkbox.
+- Card fields: `inputmode="numeric"`, `autocomplete` tokens, `aria-describedby` for format hints. CVC accepts 3–4 digits.
+- Validation runs on blur, not on every keystroke. On submit, render an error summary at the top of the form with links to each invalid field, and move focus to it.
+- The demo notice sits above the form: 12px Slate inside a 1px dashed Ash frame, labeled “Demo checkout. No real payment is taken.” It is the only demo notice on the page; payment fields are not framed separately.
+
+### 10.4 Search
+
+- Wide header: a 320px field with a 20px search icon and the visible label “Search events, artists, venues” (label can sit above the field at 12px; no placeholder-as-label).
+- Compact: a search icon button in the header opens a full-screen sheet with the input focused and a “Cancel” text action.
+- Typeahead panel: white, 1px ink border, no shadow. Results grouped as Events, Venues, Cities. Each row 56px, left-aligned, no thumbnails. Keyboard: arrow keys, Enter, Escape. Footer: “See all 24 results”.
+- Debounce 200ms. Show a 12px Slate “Searching…” line, never a spinner inside the field.
+- Browse page search: one 48px field and a separate 48px “Search” primary button, 8px apart. No attached input group.
+- Empty query submits to the full browse index; it does not error.
+
+### 10.5 Tabs and filters
+
+**Category tabs** (functional links): 14/500, 12px bottom padding, 1px Ash baseline across the full row; active tab has a 2px ink underline at -1px. Counts in Slate, tabular, in parentheses: `Concerts (128)`. No pills, no filled backgrounds.
+
+**Filter rail (wide):** 3 columns, sticky at 80px. Groups are City, Date, Price, Venue, Accessibility. Label 12/500 ink, 8px gap, control 40px. “Clear all” as a text action at the top right of the rail.
+
+**Filters (compact):** a 48px outlined button labeled “Filters (2)” opens a bottom sheet with 48px controls and a sticky “Apply filters” primary button. The count reflects applied filters.
+
+**Active filters:** 32px high, paper, 1px Ash border, 12/500, text plus a 16px close icon in a 24px target. Chips are only for filters that are currently applied. No decorative tags.
+
+**Sort:** native select, 40px, label “Sort” above. Options: Date, Price low to high, Price high to low.
+
+### 10.6 Price and availability
+
+```
+From $64
+incl. fees
+```
+
+- Price: 16/600 on rows, 28–40/600 for the event hero, tabular numerals. “From” and “incl. fees” are 12/500 Slate.
+- All prices are all-in. If a seat is $64, the customer pays $64 for that seat. Fees are itemized at checkout for disclosure but do not raise the total.
+- Show “From” only when more than one price exists. A single-price event shows the price without “From”.
+- Never animate a price.
+- No struck-through prices, no “was/now”, no resale markup language.
+
+**Availability labels:** text only, 12/500, no pill.
+
+| State           | Style       | Copy                                 |
+| --------------- | ----------- | ------------------------------------ |
+| Available       | Slate       | `Available` (often omitted in lists) |
+| Low             | Signal text | `Low availability`                   |
+| Sold out        | Slate       | `Sold out`                           |
+| Not yet on sale | Ink         | `On sale Mar 1, 10:00 AM`            |
+| Held by you     | Ink         | `Held`                               |
+| Held by others  | Slate       | `On hold`                            |
+
+Low availability requires an inventory threshold from the API (≤10% of section capacity). Do not hard-code urgency.
+
+### 10.7 Event row (signature component)
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│ [56]  Sat       Mira Sol: Night Bloom Tour              $64          │
+│       Mar 13    Meridian Theatre, Washington, DC        incl. fees   │
+│                 Low availability                                     │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+- One 1px Ash top rule per row; the list container adds the bottom rule. No individual card borders.
+- Thumbnail 56px square, 16px gap.
+- Date stamp: 64px column. Weekday 12/600 ink; month and day 12/500 Slate. Tabular. This stamp is the brand signature and repeats in booking history and order summaries; the ticket itself uses the full date.
+- Title 20/600, two lines max.
+- Venue and city 14 Slate, one line.
+- Availability 12 Signal or Slate, below the venue on every breakpoint, so the price column stays clean.
+- Price column right-aligned, 120px, 16/600 with a 12px “incl. fees” note.
+- Entire row is one link. Hover: Concrete background and the title underlines. Focus: inset 2px ink outline. No chevron, no transform.
+- Compact: thumbnail 48px, title 20/600 (`title-1`), price right-aligned, date stamp 48px; 80px row height.
+
+This is the most repeated object in the product. Treat changes to it as system changes.
+
+### 10.8 Event card (editorial only)
+
+Used for “Just announced”, venue pages, and related events. Never for browse results.
+
+- No outer border, no shadow, no radius, no background tint.
+- Image 3:2, 16px gap, date 12/500 Slate, title 20/600 two lines, venue 14 Slate. Price 16/600 when published; otherwise the on-sale date 12/500 Slate (“On sale Mar 1”).
+- Hover: title underline only. No image zoom.
+- Grid: 3-up wide, 2-up medium, 1-up compact.
+
+### 10.9 Seat map
+
+The seat map is the product. It gets the page.
+
+**Frame.** Map in an 8-column area; order summary in 4 columns. Stage bar 32px, ink fill, paper “Stage” 12/600, full map width at the top. Sections are rectangles or simple trapezoids around a rectangular stage; no curved “theater” illustrations. Aisles are 16px paper gaps. Section labels 12/600 ink.
+
+**Seats.** 20px squares at 100% zoom, 4px gap, 24px hit area via 2px transparent padding. Hit areas never overlap; the list view provides 44px rows. Distinct states, never color alone:
+
+| State                | Fill                            | Border                   | Mark                 | Accessible name                            |
+| -------------------- | ------------------------------- | ------------------------ | -------------------- | ------------------------------------------ |
+| Available            | White                           | 1px Ash                  | None                 | “Balcony C, row C, seat 4, $64, available” |
+| Selected             | Ink                             | 1px Ink                  | 8px paper check      | “… selected”                               |
+| Held by others       | Red Wash with 45° 1px red hatch | 1px Ash                  | None                 | “… on hold”                                |
+| Sold                 | Concrete                        | 1px Ash                  | None                 | “… sold”                                   |
+| Accessible available | White                           | 1px Ink                  | 12px wheelchair icon | “… accessible, available”                  |
+| Not for sale         | Concrete                        | 1px Ash, 45° Slate hatch | None                 | “… not for sale”                           |
+
+- Once a hold exists, your seats keep the ink/check treatment; the summary and timer are the source of truth. The accessible name changes from “selected” to “held by you”.
+- The 12px wheelchair glyph inside a 20px seat square is a seat-state mark, the one exception to the 16px minimum icon size.
+- Legend below the map: 16px swatch plus 12/500 label for each state. It wraps, never scrolls horizontally.
+- Seat numbers appear only at zoom ≥150% or in the summary. Nothing essential lives in a hover tooltip.
+- Selected seats are always listed in the summary with section, row, and seat.
+- Zoom controls: 40px square buttons on wide and 44px on compact, with ink 1px borders, a “100%” tabular readout, and a reset. Zoom 100–250% via buttons, wheel, and pinch. No rotation.
+- On compact, the map is full-width and pannable; the summary is a bottom sheet. The timer remains in the header.
+- Map background white, 1px Ash frame, no radius, no shadow. The summary is the only ink-bordered panel on the page; the map frame stays in Ash.
+
+**Interaction**
+
+1. Selecting seats is local until “Hold 2 seats” is pressed.
+2. The hold is created atomically on the server; only then does the 10-minute timer start.
+3. If any seat is lost at hold time, the whole hold fails, the lost seats are named in an inline alert, and selection remains open. Never silently substitute seats.
+4. Removing a held seat releases it immediately. Show “Seat removed.” in a toast; no undo in v1.
+5. Maximum 8 seats per order. Disable further selection at 8 and state why.
+
+**Live updates.** SSE updates seat states in place, 120ms fill change, no flashing. If a seat in the current selection is taken, remove it, announce “Balcony C, row C, seat 4 was just taken”, and keep the rest of the selection.
+
+**Keyboard and list view.** A “List view” toggle reveals a table: Section, Row, Seat, Price, Availability, Select. Rows are 44px with real buttons. The map itself supports arrow-key movement, Enter/Space to select, +/- to zoom, and Escape to close zoom. Provide a “Skip seat map” link. Mark seats as buttons with `aria-pressed`; the list view is the guaranteed accessible path.
+
+**Timer.** “Seats held for 9:42”, 14/600 tabular, in the summary and in the header on compact. A 2px ink rule sits under the label and shortens with time. Under 2:00, both rule and text switch to Signal (red). No pulsing. Announce at 5:00, 2:00, 1:00, and 0:30 through a polite live region; the visual count updates every second without announcements. At zero: “Your hold expired. The seats went back on sale.” with “Select seats again”.
+
+**Conflict and expiry copy**
+
+- `Balcony C, row C, seat 4 was just taken. We removed it from your selection.`
+- `Your hold expired. The seats went back on sale. Select seats again.`
+- `Only 8 seats per order. Remove a seat to add another.`
+
+### 10.10 Order summary and hold bar
+
+- One bordered panel, 1px Ink on white, 24px padding, sticky at 80px on wide. The ink border marks the active order; supporting panels on the same page use Ash.
+- Contents, in order: event title (`title-2`), date and venue (`small`), 1px rule, seat list with section/row/seat and “Remove” text actions, 1px rule, line items, total (`price`, tabular), trust line “Fees are included in the price you saw.” (`caption` Slate), primary action.
+- Line items at checkout: face value, service fee, facility fee. At selection: “2 × $64” and “Fees included”.
+- Total always right-aligned and tabular.
+- Compact: collapsed bottom sheet, 88px: total and primary button visible; drag handle is a 32px paper tab with a 1px top rule; expanding reveals seats and lines. The sheet is not dismissible while seats are held.
+- No shadow. No rounded corners.
+
+### 10.11 Alerts, toasts, and status
+
+**Inline alert:** Red Wash background for errors, paper for information; 1px border (Signal for error, Ink for information), 2px left rule in the same color, 16px padding, title 14/600, body 14, optional action. No icon required; if used, 20px functional icon.
+
+**Toast:** white, 1px Ink border, 16px padding, bottom-left on wide; above the bottom bar on compact. Success auto-dismisses at 6s; errors persist. `role="status"` for success, `role="alert"` for errors. Pause on hover/focus. No shadow, no slide-in bounce.
+
+**Status text** is always text first. Color is secondary. No dot-only indicators.
+
+### 10.12 Ticket stub and QR
+
+The confirmation ticket borrows from printed box-office stock without imitating a coupon.
+
+```
+┌──────────────────────────────────────────────┐
+│ 2px brand red rule                           │
+│ Mira Sol: Night Bloom Tour         LT-7F3K9Q │
+│ Saturday, March 13, 2027, 8:00 PM ET         │
+│ Meridian Theatre, Washington, DC             │
+│ ──────────────────────────────────────────── │
+│ SECTION        ROW          SEAT             │
+│ Balcony C      C            4 and 5          │
+│ ──────────────────────────────────────────── │
+│ [ QR 160px ]   Scan at entry                 │
+│ MOBILE TICKET. ONE SCAN PER ENTRY.           │
+└──────────────────────────────────────────────┘
+```
+
+- White surface, 1px Ink border, no radius, no shadow. A 2px Brand Red rule across the top is the only color.
+- Event title 24/700; date/venue 14; order number 12 tabular, right-aligned.
+- Perforation: 1px dashed Ash horizontal rule. No punched circles.
+- Seat labels are `micro` uppercase; values 24/700 tabular, separated by 1px vertical Ash rules.
+- QR: 160px, never smaller than 128px; black on white, 8px quiet zone, 1px Ash frame. Alt: “QR code for order LT-7F3K9Q”. The text details next to it are the accessible equivalent.
+- Microprint: 10px uppercase, 0.09em tracking, Slate: order number, entry rules, support URL.
+- Print: black on white, QR 160px, red rule prints black.
+- No animated QR, no rotating code in v1. A static code is replaced only on reissue.
+
+### 10.13 Booking row
+
+- Same ledger grammar as the event row: date stamp, event, venue, seats and order number, status, “View ticket”.
+- 88px desktop / 80px compact. 1px Ash top rule.
+- Status: Upcoming (Ink), Past (Slate), Cancelled (Signal text), Refunded (Slate). Never strike through the event title.
+- Tabs: Upcoming / Past, same underline treatment as category tabs.
+
+### 10.14 Waiting room
+
+The one intentionally centered screen.
+
+- Entry: when an event is in queue mode, event detail and seat selection redirect here. The waiting room carries no prices, seat map, or hold timer.
+- Admission returns the user to the event page with a short-lived token; refreshing after admission does not re-queue while the token is valid.
+- One centered column, max-width 480px.
+- Eyebrow-free. H1 “You’re in line.” at `display-3`.
+- Queue position at `display-1` tabular (e.g., “1,248”), label “people ahead of you” at `small`.
+- Estimated wait, 1px ink progress rule (indeterminate, no animation under reduced motion).
+- Copy: “Keep this page open. We’ll move you forward automatically. Refreshing sends you to the back of the line.”
+- Updates every 10 seconds; announce position changes at most once per minute via polite live region.
+- No spinner, no red, no countdown theater.
+
+### 10.15 Admin baseline
+
+Admin inherits the tokens and drops the marketing layer.
+
+- 56px header and a 2-column shell: 2 of 12 columns for navigation (Events, Venues, Layouts, Orders), 10 for content.
+- Table rows 40px, 12px text, tabular numerals, sticky header, 1px rules. Horizontal scroll inside the table only; the page never scrolls sideways.
+- Forms 40px high, 12px labels, inline validation, save bar at the bottom with “Save changes” and “Discard”.
+- Status labels: text plus 1px border, no pills.
+- Display type stops at 24px. No event photography except a small preview thumbnail.
+- Destructive actions (“Cancel event”) are outlined Signal buttons that open a dialog requiring the event name to be typed. Red is not used for ordinary status.
+- Seat layout editor uses the same seat states and hatch patterns as the consumer map.
+
+### 10.16 Loading, empty, and error
+
+- **Loading:** no shimmer. Reserve space, show a 12px Slate “Loading events…” line, and an indeterminate 2px ink rule under the section heading. Content replaces the rule when ready. Do not shift layout.
+- **Empty:** `display-3` sentence, one explanatory line (max 52ch), one primary action. Flush left. No illustration.
+- **Error:** same layout with a 12px Signal “Something went wrong” label, plain description, and “Try again”. Never blame the user.
+- Every data surface needs all three states designed before it ships.
+
+---
+
+## 11. Page blueprints
+
+### 11.1 Home
+
+**Job:** show what is on sale now and establish that this is the official box office.
+
+**Wide layout**
+
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│ LiveTickets        Events  Venues  My tickets          Search  Sign in │
+├────────────────────────────────────────────────────────────────────────┤
+│                                                                        │
+│  The seat                                     ┌──────────────────────┐ │
+│  is yours.                                    │    featured image    │ │
+│                                               │        16:9          │ │
+│  Concerts, comedy, theater, and the           │                      │ │
+│  games that matter, sold straight             └──────────────────────┘ │
+│  from the box office.                         Sat, Mar 13, 8:00 PM ET  │
+│                                                   Mira Sol: Night      │
+│  [ Browse events ]   See what’s on this week      Bloom Tour           │
+│                                                   Meridian Theatre, DC │
+│                                                                        │
+├────────────────────────────────────────────────────────────────────────┤
+│ Concerts (128)  Comedy (46)  Theater (31)  Sports (52)  Festivals (18) │
+├────────────────────────────────────────────────────────────────────────┤
+│ On sale now                                            275 events      │
+│ ────────────────────────────────────────────────────────────────────── │
+│ [img]  Sat      Mira Sol: Night Bloom Tour      Meridian Theatre  $64  │
+│        Mar 13   Washington, DC                  Low availability       │
+│ ────────────────────────────────────────────────────────────────────── │
+│ [img]  Fri      Indigo Hours                    Pier 14 Ballroom  $38  │
+│        Mar 19   Baltimore, MD                                          │
+│ ────────────────────────────────────────────────────────────────────── │
+│ …                                                                      │
+├────────────────────────────────────────────────────────────────────────┤
+│ Just announced                                                         │
+│  [ 3:2 image ]        [ 3:2 image ]        [ 3:2 image ]               │
+│  Sat, Apr 3           Thu, Apr 8           Sat, Apr 17                 │
+│  Sable Arcade         Northbound Comedy    Meridian Symphony           │
+├────────────────────────────────────────────────────────────────────────┤
+│ Official box office    Fees are in the price    Mobile entry           │
+├────────────────────────────────────────────────────────────────────────┤
+│ Footer                                                                 │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+**Content order:** header, hero (5/7 split), category tabs, “On sale now” rows (8) with “All 275 events”, trust strip (3 columns with 1px top rules), “Just announced” cards, footer.
+
+**Hero copy**
+
+- H1: “The seat is yours.”
+- Supporting: “Concerts, comedy, theater, and the games that matter, sold straight from the box office.”
+- Primary: “Browse events”. Secondary text action: “See what’s on this week”.
+- Featured caption sits below the image: date, event title, venue. Never overlaid.
+
+**Trust strip**
+
+- “Official box office. Every ticket comes from the venue or promoter, never a reseller.”
+- “Fees are included in the price. The first price you see is the total for that seat.”
+- “Mobile entry. Tickets live in your account, ready to scan at the door.”
+
+**Compact:** hero copy, image 4:3, caption, actions stacked with full-width primary; category tabs horizontally scroll as text (functional, not a content carousel); rows at 80px; trust strip stacked with top rules; cards 1-up.
+
+**Footer:** ink surface, paper text, four groups (Events, Venues, Support, LiveTickets), newsletter field labeled “Presale codes and on-sale dates” with “Sign up”. Legal line 12px Mist. The surface change replaces a top rule.
+
+### 11.2 Browse and search results
+
+**Job:** filter and scan quickly.
+
+```
+┌───────────────────────────────────────────────────────────────┐
+│ header                                                        │
+├───────────────────────────────────────────────────────────────┤
+│ Concerts                                          All events  │
+│ 42 events in Washington, DC                                   │
+│                                                               │
+│ ┌────────────┐  ┌──────────────────────────────────────────┐  │
+│ │ City       │  │ Sort: Date                          42   │  │
+│ │ [DC     ▾] │  │ ──────────────────────────────────────── │  │
+│ │ Date       │  │ [img] Sat   Mira Sol…      Meridian $64  │  │
+│ │ [Any    ▾] │  │       Mar 13  Washington, DC             │  │
+│ │ Price      │  │ ──────────────────────────────────────── │  │
+│ │ [Any    ▾] │  │ [img] Sun   The Lantern  Meridian $52    │  │
+│ │ [Any    ▾] │  │       Mar 21  Washington, DC             │  │
+│ │ [Any    ▾] │  │ ──────────────────────────────────────── │  │
+│ │            │  │                                          │  │
+│ │ Clear all  │  │ [ Show 20 more ]                         │  │
+│ └────────────┘  └──────────────────────────────────────────┘  │
+└───────────────────────────────────────────────────────────────┘
+```
+
+- Title: category name, or `Results for “mira sol”`. `display-2`. The results list starts immediately below; no hero image, no intro paragraph.
+- Result count: “42 events in Washington, DC”, 14 Slate.
+- Active filter chips above the results header, 8px gap.
+- Results: event rows, 20 per page, “Show 20 more” secondary. Keep scroll position. Total count remains visible.
+- “Clear all” at the top of the rail and in the empty state.
+- Sort label above the control. No icon-only sort.
+- Compact: full-width search, “Filters (2)” + sort row, chips scroll horizontally, rows full width, filter sheet with sticky Apply.
+- Loading: 2px rule plus “Loading events…” and reserved row space.
+- Empty: “No events match those filters. Try a different city or date.” Primary “Clear filters”, secondary “Browse all events”.
+- Error: “We couldn’t load events. Try again.” with retry.
+- Sold-out events stay in results and are labeled. Hiding them makes the catalog look smaller and the status misleading.
+
+### 11.3 Event detail
+
+**Job:** give enough certainty to choose seats.
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│ header                                                               │
+├──────────────────────────────────────────────────────────────────────┤
+│ Home / Concerts / Mira Sol                                           │
+│                                                                      │
+│ ┌───────────────────────────────┐   Mira Sol: Night Bloom Tour       │
+│ │                               │   Saturday, March 13, 2027,        │
+│ │        image 3:2              │   8:00 PM ET                       │
+│ │                               │   Meridian Theatre                 │
+│ │                               │   Washington, DC                   │
+│ └───────────────────────────────┘   Doors 7:00 PM. All ages.         │
+│                                     [ Find seats ]  From $64         │
+│                                                     incl. fees       │
+│                                                                      │
+│ About this show                                                      │
+│ Two or three sentences, 60–68 characters per line.                   │
+│                                                                      │
+│ Sections and prices                    Price      Availability       │
+│ ──────────────────────────────────────────────────────────────────── │
+│ Floor A                                $128       12 left            │
+│ Mezzanine B                            $96        Available          │
+│ Balcony C                              $64        Low availability   │
+│                                                         [ View map ] │
+│                                                                      │
+│ Venue  Accessibility  Fees                                           │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+- Breadcrumb 12px Slate, slash separators, no chevrons.
+- Title `display-2`; date line `body-lg` ink; venue line `body-lg`; doors/age `small` Slate, not joined by middots (use commas or separate lines).
+- Primary CTA “Find seats” with the from-price and “incl. fees”. Secondary text action “View venue” opens the venue page (11.9).
+- Facts use a definition list in two columns, not icon rows.
+- About copy max 68ch, two paragraphs.
+- Sections table: Section, Price, Availability, action. Rows 56px, 1px Ash rules, price tabular right-aligned. “View all sections” if more than 8. Selecting a section opens the map scoped to it.
+- Fee explainer: “Face value, service fee, and facility fee are itemized in checkout. The price shown here is the total.”
+- Venue block: address, map link, transit note, accessibility contact. No embedded autoplay map.
+- Related events: 3 editorial cards, same section rhythm.
+- Sticky compact CTA bar: from-price left, “Find seats” right, 64px, 1px top rule, paper.
+- States:
+  - Sold out: CTA becomes “Join waitlist”, availability line Slate, no red alert.
+  - On sale soon: date/time, “Set reminder”, hide prices if not published.
+  - Postponed/cancelled: 2px left-rule alert with Signal border, explain refunds, remove the CTA.
+  - Low availability: support the label with real counts; do not invent.
+- Image credit under the hero, 12px Slate, right-aligned.
+
+### 11.4 Seat selection
+
+**Job:** choose seats without doubt, then hold them.
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│ LiveTickets            1 Seats   2 Payment                            │
+├──────────────────────────────────────────────────┬───────────────────┤
+│ [−] [100%] [+]                          ┌──────┐ │ Mira Sol          │
+│                                         │ Stage│ │ Sat, Mar 13       │
+│      ┌──────────────────────────────────┴──────┘ │ 8:00 PM ET        │
+│      │            FLOOR A                      │ │ Meridian Theatre  │
+│      │  ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■               │  ├───────────────────┤
+│      │  ■ ■ □ □ □ □ □ ■ ■ ■ ■ ■               │ │ Your seats   2     │
+│      │                                        │ │ Balcony C          │
+│      │            MEZZANINE B                  │ │ Row C             │
+│      │  ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■               │ │ Seats 4 and 5      │
+│      │                                        │ │                    │
+│      │            BALCONY C                    │ │ 2 × $64      $128 │
+│      │  ■ ■ ■ ● ● ■ ■ ■ ■ ■ ■ ■               │ │ Fees included      │
+│      └────────────────────────────────────────┘ │ Total     $128.00  │
+│  Available  Selected  On hold  Sold  Accessible  │ [ Hold 2 seats ]  │
+│  List view                                       │                   │
+└──────────────────────────────────────────────────┴───────────────────┘
+```
+
+- Header: wordmark and step indicator “1 Seats / 2 Payment” (a genuine sequence). Step 1 is active with a 2px ink underline; step 2 is disabled until a hold exists. The timer appears at the right once a hold exists.
+- Map 8 cols, summary 4. Summary sticky at 80px.
+- Legend below the map with text labels; “List view” toggle at the right of the legend.
+- The primary action is disabled until at least one seat is selected. Its label is count-aware (“Hold 2 seats”) and reads “Hold seats” only when the selection is empty; the helper line above it says “Select at least one seat.”
+- On hold creation: button label changes to “Continue to payment”; header timer begins; summary line becomes “Seats held for 9:59”.
+- Compact: 56px header with wordmark and step, plus the timer once held; map fills the viewport; bottom sheet collapsed at 88px showing total and the count-aware primary action (“Hold 2 seats”); expand for seats and fees. “List view” is prominent, not buried.
+- Errors appear inline above the summary CTA, not as browser alerts.
+- The map never auto-scrolls or zooms on load beyond fitting the stage and sections.
+
+### 11.5 Checkout
+
+**Job:** take payment with no surprises and no doubt.
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│ LiveTickets            1 Seats   2 Payment                8:51       │
+├──────────────────────────────────────────────────────────────────────┤
+│ Demo checkout. No real payment is taken.                             │
+│                                                                      │
+│ Contact                              │ Mira Sol: Night Bloom Tour    │
+│ Email                                │ Sat, Mar 13, 8:00 PM ET       │
+│ [name@example.com              ]     │ Meridian Theatre              │
+│                                      │ ───────────────────────────── │
+│ Payment                              │ Balcony C, Row C, Seats 4, 5  │
+│ Card number                          │ ───────────────────────────── │
+│ [4242 4242 4242 4242           ]     │ Face value (2)        $104.00 │
+│ Expiry            CVC                │ Service fee (2)        $14.00 │
+│ [MM / YY]         [123]              │ Facility fee (2)       $10.00 │
+│ Name on card                         │ ───────────────────────────── │
+│ [Name                          ]     │ Total                 $128.00 │
+│                                      │ Fees are included in the      │
+│ [ ] I agree to the ticket terms      │ price you saw.                │
+│                                      │ [ Pay $128.00 ]               │
+│                                      │ Seats held for 8:51           │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+- One page, three field groups: Contact, Payment, Terms. Not a multi-step wizard; the two-step indicator refers to Seats and Payment only.
+- Step 2 is active with a 2px ink underline. Step 1 links back to seat selection only while the hold is live; after expiry it is disabled.
+- Demo notice at the top of the form, 12px Slate, 1px dashed Ash frame, no yellow warning banner.
+- Order summary repeats event, date, venue, seats, itemization, total, trust line, timer.
+- Email is the account identifier. Submitting payment creates or finds the account; no password is set. The confirmation email includes a one-time sign-in link.
+- “Pay $128.00” is exact and tabular. Loading label “Processing payment…”.
+- The timer is visible but not alarming until 2:00. At expiry, payment is blocked, the form state is preserved, and the alert says the seats were released with “Select seats again”.
+- Decline: alert above the form, “Your card was declined. Nothing was charged. Try another card.” Fields retain values except CVC. Focus moves to the alert.
+- Submit failure: keep the form, disable pay, show a retry action.
+- Compact: single column; summary collapses to a 64px bar above the pay button showing “Total $128.00” and expand; timer in header; pay button in a sticky bottom bar with safe-area padding.
+- Never add fees on this screen that were not in the quoted total. If a fee cannot be quoted earlier, the flow must quote it before seat selection, not after.
+
+### 11.6 Confirmation
+
+**Job:** prove the purchase and hand over the ticket.
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│ header                                                               │
+├──────────────────────────────────────────────────────────────────────┤
+│ You’re in.                                                           │
+│ Tickets are in your account and on the way to james@example.com.     │
+│                                                                      │
+│ ┌────────────────────────────────────┐   Order LT-7F3K9Q             │
+│ │ 2px red rule                       │   Meridian Theatre            │
+│ │ Mira Sol: Night Bloom Tour         │   1201 K St NW                │
+│ │ Saturday, March 13, 2027, 8:00 PM ET│   Washington, DC             │
+│ │ ─────────────────────────────────  │                               │
+│ │ SECTION   ROW    SEAT              │   [ Add to calendar ]         │
+│ │ Balcony C  C     4 and 5           │   [ Email tickets ]           │
+│ │ ─────────────────────────────────  │                               │
+│ │ [ QR ]    Scan at entry            │   Need help? Contact support. │
+│ └────────────────────────────────────┘                               │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+- H1 “You’re in.” `display-2`. No exclamation mark, no confetti, no success illustration.
+- Delivery line names the email address used and notes that the email includes a one-time sign-in link. No password is set.
+- Stub as specified in 10.12. Actions: primary “View my tickets”, secondary “Add to calendar”, tertiary “Email tickets”.
+- A 1px rule, then a compact order recap: order number, payment method ending, total, and the trust line “Fees are included in the price you saw.”
+- Compact: detail copy first, then stub full width, then actions. QR at least 160px.
+- Email uses the same text hierarchy and ticket data; no image-only ticket.
+
+### 11.7 My tickets
+
+- Title “My tickets” `display-3`.
+- Tabs Upcoming / Past, underline treatment.
+- Booking rows with date stamp, event, venue, seats, order, status, “View ticket”.
+- Ticket detail: stub, event info, venue address and door time, add to calendar, cancellation policy link.
+- Cancelled bookings show status and refund line: “Refunded to Visa ending 4242 on Mar 2. Allow 5–10 business days.”
+- Empty Upcoming: “No tickets yet. When you book, they’ll appear here and in your email.” Primary “Browse events”.
+- Empty Past: “Your past tickets will collect here.”
+- Error: “We couldn’t load your tickets. Try again.”
+
+### 11.8 Waiting room
+
+As specified in 10.14. One centered column, no marketing chrome, no images, no footer links beyond Support and Terms.
+
+### 11.9 Venue page
+
+**Job:** understand the room and see what is coming up there.
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│ header                                                               │
+├──────────────────────────────────────────────────────────────────────┤
+│ Home / Venues / Meridian Theatre                                     │
+│                                                                      │
+│ ┌───────────────────────────────┐   Meridian Theatre                 │
+│ │                               │   1201 K St NW                     │
+│ │        image 3:2              │   Washington, DC 20005             │
+│ │                               │   Get directions                   │
+│ └───────────────────────────────┘   Doors open 60 minutes before.    │
+│                                     Capacity 1,420                   │
+│                                                                      │
+│ Accessibility                                                        │
+│ Step-free entrance        Yes, 12th Street lobby                     │
+│ Accessible seating        Sections A and C, seats 1–8                │
+│ Assistive listening       Available at the box office                │
+│ Contact                   access@meridiantheatre.example             │
+│                                                                      │
+│ Upcoming at Meridian Theatre                        All 12 events    │
+│ ──────────────────────────────────────────────────────────────────── │
+│ [img]  Sat      Mira Sol: Night Bloom Tour              $64          │
+│        Mar 13   Washington, DC                          incl. fees   │
+│ ──────────────────────────────────────────────────────────────────── │
+│ [img]  Sun      The Lantern Room: Winter Program        $52          │
+│        Mar 21   Washington, DC                          incl. fees   │
+│                                                                      │
+│ Seating                                                              │
+│ [ static section diagram ]                                           │
+│ Choose a show to see live availability.                              │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+- Breadcrumb `Home / Venues / Meridian Theatre`, 12px Slate.
+- Venue name `display-2`. Address and capacity `body-lg`; directions as an external link. No embedded map, no photo gallery, no marketing copy.
+- Image 3:2, 7 columns wide. It is venue photography only; use the Concrete date-stamp fallback when none is licensed.
+- Accessibility facts use a definition list, not icon rows. The contact is a real email address or phone number, never a form.
+- Upcoming events use the standard event row and keep sold-out shows labeled. Eight rows, then “All 12 events”.
+- Seating shows a static section diagram with section names and no availability. “Choose a show to see live availability.” links to the next event with a seat map.
+- Compact: image 3:2, facts, accessibility list, rows full width, diagram full width with horizontal pan. No sticky CTA.
+- Empty: “No upcoming events at this venue.” Primary “Browse all events”.
+- Error: “We couldn’t load this venue. Try again.”
+
+### 11.10 Sign in and account
+
+**Job:** return to tickets without a password.
+
+- Sign in is a left-aligned 5-column block, not a centered card. H1 “Sign in” at `display-2`, one 48px email field, primary “Email me a sign-in link”, helper “We’ll send a one-time link. No password to remember.”
+- The 7-column side is not a marketing panel: one short line at most (“Your tickets, order history, and entry codes in one place.”), no image, no testimonial.
+- After submit: “Check your email. The link expires in 15 minutes.” with “Use a different email”.
+- Expired or reused link: “That link has expired. Send a new one.” with “Send a new link”.
+- No social sign-in, no password field, no account chooser in v1.
+- Account: title “Account” at `display-3`; email as plain text, marketing preference checkbox (unchecked by default), “My tickets” link, and a secondary “Sign out”. No destructive red.
+- Checkout creates or finds the account by email. Browsing, seat selection, and payment never require sign-in. The confirmation email carries the one-time link.
+- Compact: full-width form, 48px controls, left aligned, no centered layout.
+
+### 11.11 Admin
+
+- **Events list:** table of title, venue, date, status, on-sale date, sold/total. Filters by status and venue. Primary “New event”.
+- **Event editor:** title, description, venue, date/time, doors, age, hero image, on-sale date, status. Two-column form on wide; collapse to one column when the editor pane is narrower than 720px (container query, not a new viewport breakpoint).
+- **Venues and layouts:** venue details, address, accessibility notes, sections, rows, seats. SVG layout editor with the consumer seat states and a numeric inspector.
+- **Pricing:** price tiers per section, fees, publish state. Store money in minor units; display dollars with cents in admin and exact totals in consumer checkout.
+- Validation is inline and blocks publish. Cancelling an event requires a typed confirmation.
+- Empty states and audit metadata use the same tokens; no new colors.
+
+---
+
+## 12. Responsive behavior
+
+| Element           | Compact <768                                                        | Medium 768–1023                          | Wide ≥1024                                       |
+| ----------------- | ------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------ |
+| Header            | 56px; wordmark 20px; “Menu” text button; search icon; no inline nav | 64px; inline nav begins                  | 64px; search field 320px; account and My tickets |
+| Home hero         | Stacked; title 40; image 4:3                                        | 4/4 split; title 64                      | 5/7 split; title 96                              |
+| Category tabs     | Horizontal scroll, no scrollbar                                     | All visible                              | All visible                                      |
+| Filters           | Bottom sheet, sticky Apply                                          | 3-column rail                            | 3-column rail, sticky                            |
+| Event row         | 80px; thumb 48; price right; availability under venue               | 88px; thumb 56; availability under venue | 88px; availability under venue                   |
+| Editorial cards   | 1-up                                                                | 2-up                                     | 3-up                                             |
+| Event detail      | Stacked; CTA bar fixed bottom                                       | Media 4 / info 4                         | Media 7 / info 5                                 |
+| Seat map          | Full-width, pannable; list view prominent                           | Map 5 / summary 3                        | Map 8 / summary 4                                |
+| Order summary     | Seat map: bottom sheet, 88px collapsed. Checkout: 64px total bar.   | Sidebar 3 cols                           | Sticky sidebar 4 cols                            |
+| Checkout          | Single column; summary collapses; sticky pay                        | Form 5 / summary 3                       | Form 7 / summary 5                               |
+| Confirmation      | Stub full width, QR 160                                             | Stub / copy                              | Stub 6 / copy 6                                  |
+| Venue page        | Stacked; image 3:2                                                  | Media 4 / facts 4                        | Media 7 / facts 5                                |
+| Sign in / account | Full-width form                                                     | Form 4 / support 4                       | Form 5 / support 7                               |
+| Waiting room      | Centered 480; position 40                                           | Centered 480; position 64                | Centered 480; position 96                        |
+| Footer            | Stacked groups                                                      | 2 columns                                | 4 groups × 3 cols                                |
+| Admin             | Not supported                                                       | Not supported; desktop only              | Full                                             |
+
+Also verify at 320px width (no horizontal page scroll), 200% zoom, and landscape mobile at 667px height with the on-screen keyboard open during checkout. Inputs must remain reachable above the keyboard.
+
+---
+
+## 13. Content and voice
+
+### 13.1 Voice
+
+Plain, specific, calm. Write as the box office would speak to a customer at the window: helpful, informed, never performing.
+
+- Use “you” and active voice.
+- No exclamation marks, no “Oops”, no “Whoops”, no “Uh oh”.
+- Errors state what happened, whether money moved, and what to do next. No apologies.
+- Empty states invite the next action.
+- Never invent scarcity or urgency. “Low availability” comes from data.
+- Numbers as digits. Dates and times as specified in 5.3.
+- Avoid “submit”, “utilize”, “reserve”, “inventory”, “transaction” in consumer copy. Admin may use operational language.
+
+### 13.2 Action vocabulary
+
+| Moment        | Copy                             | Result                     |
+| ------------- | -------------------------------- | -------------------------- |
+| Browse CTA    | `Browse events`                  | Browse page                |
+| Event CTA     | `Find seats`                     | Seat map                   |
+| Section link  | `View map`                       | Seat map scoped to section |
+| Selection CTA | `Hold 2 seats`                   | Hold created, timer starts |
+| After hold    | `Continue to payment`            | Checkout                   |
+| Payment       | `Pay $128.00`                    | Confirmation               |
+| Confirmation  | `You’re in.`                     | Ticket stub                |
+| Ticket access | `View my tickets`                | My tickets                 |
+| Sign in       | `Email me a sign-in link`        | One-time link sent         |
+| Remove        | `Remove` → toast `Seat removed.` | Seat released              |
+
+One action keeps one name through the flow. “Hold” is the product term; “reserve” does not appear. “Seats” while choosing, “tickets” after payment.
+
+### 13.3 Pricing language
+
+- Browse: `From $64` with `incl. fees` beneath.
+- Event: `From $64 incl. fees`.
+- Selection: `2 × $64` and `Fees included`.
+- Checkout: itemize face value, service fee, facility fee; total equals the quote.
+- Confirmation: total and payment method, no new fees.
+- Trust line: “Fees are included in the price you saw.” Use this exact phrasing on checkout and confirmation.
+- Do not write “No fees” or “zero fees”. Fees exist; they are included.
+- Refunds: “Refunded to Visa ending 4242 on Mar 2. Allow 5–10 business days.”
+
+### 13.4 States and errors
+
+| Situation                   | Copy                                                                             | Action                                |
+| --------------------------- | -------------------------------------------------------------------------------- | ------------------------------------- |
+| No search results           | `No events match “jazz in Baltimore”. Try a city or a different date.`           | `Clear filters` / `Browse all events` |
+| Seat taken during selection | `Balcony C, row C, seat 4 was just taken. We removed it from your selection.`    | Dismiss                               |
+| Hold creation conflict      | `Balcony C, row C, seat 4 was taken before your hold started. Nothing was held.` | `Select seats again`                  |
+| Hold expired                | `Your hold expired. The seats went back on sale.`                                | `Select seats again`                  |
+| Payment declined            | `Your card was declined. Nothing was charged. Try another card.`                 | Focus payment fields                  |
+| Network failure             | `We couldn’t load the seat map. Check your connection and try again.`            | `Try again`                           |
+| Sold out                    | `This show is sold out. Join the waitlist to hear if seats are released.`        | `Join waitlist`                       |
+| Max seats                   | `Only 8 seats per order. Remove a seat to add another.`                          | Dismiss                               |
+| No tickets                  | `No tickets yet. When you book, they’ll appear here and in your email.`          | `Browse events`                       |
+| Sign-in link sent           | `Check your email. The link expires in 15 minutes.`                              | `Use a different email`               |
+| Sign-in link expired        | `That link has expired. Send a new one.`                                         | `Send a new link`                     |
+| Empty venue/section         | `No seats are currently for sale in this section.`                               | `View all sections`                   |
+
+No destructive confirmation for removing an unheld seat. Cancelling a paid booking follows policy and uses a confirmation dialog with the refund amount stated.
+
+### 13.5 Sample content
+
+Use this content in mocks and seeds. Names are fictional; cities are real.
+
+| Date              | Event                            | Venue                  | City           | From |
+| ----------------- | -------------------------------- | ---------------------- | -------------- | ---- |
+| Sat, Mar 13, 2027 | Mira Sol: Night Bloom Tour       | Meridian Theatre       | Washington, DC | $64  |
+| Fri, Mar 19, 2027 | Indigo Hours                     | Pier 14 Ballroom       | Baltimore, MD  | $38  |
+| Sun, Mar 21, 2027 | The Lantern Room: Winter Program | Meridian Theatre       | Washington, DC | $52  |
+| Sat, Apr 3, 2027  | Sable Arcade                     | Harbor Lights Pavilion | Norfolk, VA    | $45  |
+| Thu, Apr 8, 2027  | Northbound Comedy Night          | Atlas Room             | Washington, DC | $29  |
+| Sat, Apr 17, 2027 | Meridian Symphony: Rachmaninoff  | Meridian Concert Hall  | Washington, DC | $35  |
+| Sun, May 2, 2027  | Capital Derby                    | Foundry Arena          | Washington, DC | $58  |
+
+Sample order: Balcony C, Row C, Seats 4 and 5, $64 each. Face value $52, service fee $7, facility fee $5. Total $128.00. Order LT-7F3K9Q. Email `james@example.com`.
+
+---
+
+## 14. Accessibility
+
+Target WCAG 2.2 AA across consumer and admin surfaces.
+
+**Color and visibility**
+
+- Body text meets 4.5:1; large text meets 3:1; control boundaries meet 3:1.
+- Red text below 24px is Signal Ink, never Brand Red.
+- Color is never the only indicator. Seat states use fill, border, hatch, icon, and accessible names.
+- Focus is a 2px ink outline with 2px offset; 2px paper on ink surfaces. Form fields and full-row links use an inset ring (`outline-offset: -2px`) so the ring stays inside the control. Use `:focus-visible` so pointer clicks do not draw rings while keyboard focus always does.
+- Do not hide focus outlines for aesthetic reasons.
+
+**Targets and input**
+
+- Primary controls 48px high. Minimum target 24×24px, with 8px separation where the layout allows. Seat targets touch by design; the list view provides 44px rows.
+- Seats have 24px hit areas at 100% zoom, meeting the WCAG 2.2 minimum; the list view provides 44px rows.
+- Checkout inputs are 48px, labeled, and use `autocomplete`, `inputmode`, and `enterkeyhint` appropriately.
+- Inverse fields on ink surfaces: transparent background, 1px Mist border, paper text and label; focus is a 2px paper outline.
+- No placeholder-only labels. Error messages are linked with `aria-describedby`; an error summary receives focus on submit.
+
+**Keyboard**
+
+- Logical DOM order matches visual order, including the seat map summary.
+- The seat map supports arrow keys, Enter/Space, +/−, Escape. A “Skip seat map” link precedes it.
+- Filters, tabs, dialogs, and sheets use standard disclosure and focus-trap behavior. Escape closes; focus returns to the trigger.
+- The category tab row scrolls into view on focus and never traps scroll.
+
+**Time limits**
+
+- The 10-minute hold is essential to inventory and cannot be extended.
+- Announce remaining time at 5:00, 2:00, 1:00, and 0:30 via `aria-live="polite"`.
+- The visual seconds counter is not a live region.
+- On expiry, state clearly that seats were released and offer immediate re-selection.
+
+**Live updates**
+
+- Seat loss announcements are polite and specific.
+- Availability changes that do not affect the current selection are not announced.
+- Toasts use `role="status"` or `role="alert"` appropriately and remain long enough to read.
+
+**Content**
+
+- Page `<title>` names the event and date: “Mira Sol: Night Bloom Tour, Mar 13 | LiveTickets”.
+- Headings are hierarchical; do not skip levels for visual size.
+- Images have meaningful alt text or are marked decorative. QR has a text equivalent with order, seats, and event.
+- Links describe their destination; “Learn more” requires context.
+- The ticket is readable as plain text at 200% zoom and in email.
+
+**Motion and zoom**
+
+- Reduced motion removes transitions, progress animation, and smooth scroll.
+- No content relies on hover.
+- Reflow at 320px with no horizontal page scroll. The seat map pans within its frame; the list view remains available.
+- Text spacing overrides do not clip labels or prices.
+
+**Testing**
+
+- Keyboard-only pass through browse, filters, seat map, checkout, and confirmation.
+- NVDA on Windows and VoiceOver on iOS for the timer, seat states, and confirmation.
+- Contrast checks on paper, white, and ink surfaces.
+- 200% zoom and 320px width.
+- Payment decline and hold expiry with a screen reader.
+
+---
+
+## 15. Implementation notes
+
+### 15.1 Tokens
+
+Replace the current theme values in `packages/ui/src/styles/globals.css`. Keep semantic shadcn names so primitives continue to work.
+
+```css
+:root {
+  /* Brand */
+  --brand-red: oklch(0.6546 0.1899 28.58); /* #EE5648 */
+  --brand-ink: oklch(0.2889 0.0619 247.56); /* #0D2D48 */
+
+  /* Neutrals */
+  --paper: oklch(0.987 0.002 247); /* #FAFBFC */
+  --white: oklch(1 0 0);
+  --concrete: oklch(0.945 0.004 247); /* #EBEDEF */
+  --ash: oklch(0.86 0.008 247); /* #CDD2D6 */
+  --line-strong: oklch(0.64 0.01 247); /* #858D95 */
+  --slate: oklch(0.48 0.02 247); /* #555F69 */
+  --mist: oklch(0.78 0.02 247); /* #AEB9C4 */
+  --ink-hover: oklch(0.36 0.055 247.56); /* #244059 */
+  --ink-active: oklch(0.24 0.055 247.56); /* #052138 */
+
+  /* Signal */
+  --signal: oklch(0.52 0.19 28.58); /* #BE241D */
+  --red-wash: oklch(0.94 0.03 28.58); /* #FFE4E0 */
+
+  /* Semantic mapping */
+  --background: var(--paper);
+  --foreground: var(--brand-ink);
+  --card: var(--white);
+  --card-foreground: var(--brand-ink);
+  --popover: var(--white);
+  --popover-foreground: var(--brand-ink);
+  --primary: var(--brand-ink);
+  --primary-foreground: var(--paper);
+  --secondary: var(--concrete);
+  --secondary-foreground: var(--brand-ink);
+  --muted: var(--concrete);
+  --muted-foreground: var(--slate);
+  --accent: var(--concrete);
+  --accent-foreground: var(--brand-ink);
+  --destructive: var(--signal);
+  --destructive-foreground: var(--paper);
+  --border: var(--ash);
+  --input: var(--line-strong);
+  --ring: var(--brand-ink);
+
+  --radius: 0rem;
+  --font-sans: var(--font-archivo), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color-scheme: light;
+}
+```
+
+- Delete the `.dark` block.
+- Set every radius token explicitly to `0`; `calc(var(--radius) - 4px)` currently produces a negative value.
+- Set every `--shadow-*` token to `none`.
+- Keep `--spacing: 0.25rem` and use the 4px scale. Ban off-scale spacing utilities in review.
+- Add the palette to `@theme inline` so utilities can reference every role: `--color-paper`, `--color-white`, `--color-concrete`, `--color-ash`, `--color-line-strong`, `--color-slate`, `--color-mist`, `--color-brand-ink`, `--color-ink-hover`, `--color-ink-active`, `--color-brand-red`, `--color-signal`, `--color-red-wash`.
+- Remove `--chart-*` and sidebar tokens from the consumer theme; admin uses the same palette. If shadcn primitives require them, map them to ink, slate, and red only.
+
+### 15.2 Grid and layout
+
+```css
+.container {
+  width: 100%;
+  max-width: 1408px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+@media (min-width: 768px) {
+  .container {
+    padding-inline: 2rem;
+  }
+}
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+@media (min-width: 768px) {
+  .grid-12 {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .grid-12 {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+```
+
+- Tailwind also ships a `container` utility. Do not define a second class with that name; either configure Tailwind’s container centrally or name this `.page-container` and use it everywhere.
+- Use CSS grid for page-level layout; flexbox for row internals.
+- Components do not set their own outer margins. Parents control page rhythm with the spacing scale.
+- Avoid arbitrary values. When a grid span is needed, use `col-span-*` with named constants; do not nudge with pixels.
+
+### 15.3 Type implementation
+
+- Load Archivo through `next/font/google` in `apps/web/src/app/layout.tsx`, assign `--font-archivo`, and keep `font-sans` mapped to it.
+- Do not load a second family.
+- Add a `.tabular` utility: `font-variant-numeric: tabular-nums lining-nums;`.
+- Set display tracking through tokens, not ad hoc classes.
+- Keep `antialiased`; it suits the grotesque at these sizes.
+
+### 15.4 Component ownership
+
+- `packages/ui`: Button, Input, Select, Checkbox, Dialog, Sheet, Tabs, Table, StatusLabel, Toast, Separator.
+- `apps/web`: EventRow, EventCard, DateStamp, Price, AvailabilityLabel, SeatMap, SeatLegend, OrderSummary, HoldTimer, TicketStub, QrBlock, FilterRail, SearchCombobox, VenueFacts, SignInForm, WaitingRoom.
+- Build EventRow and DateStamp first; every listing surface depends on them.
+- Do not add radius or shadow props to shared primitives. If a consumer needs them, the design is wrong.
+
+### 15.5 Seat map implementation
+
+- Render the map as SVG with a viewBox and percentage sizing. Seat coordinates come from the venue layout, not hand-authored paths per event.
+- Seat state is a data attribute (`data-state="available|selected|held|sold|accessible|unavailable"`); styles come from tokens and CSS patterns.
+- Hit areas are larger than the visual squares via transparent rects.
+- Use `aria-pressed` on seat buttons, with an accessible name containing section, row, seat, price, and state.
+- The list view is a real table, not a visual alternative.
+- Availability arrives via SSE; patch only changed seats. Keep a client map of seat IDs to nodes.
+- Timer derives from the server hold expiry, not a local 10:00 countdown, to survive clock drift and reconnects.
+- Prevent layout shift by fixing the map frame height per breakpoint.
+
+### 15.6 Images and performance
+
+- Use `next/image` with explicit `width`/`height` and `sizes`. Only the home hero uses `priority`.
+- Reserve aspect ratios; never let an image load change layout.
+- No blur placeholders; use Concrete.
+- Avoid autoplay video, icon fonts, and large client components for static sections.
+- Keep the event row a server component where possible; the seat map and timer are the client islands.
+- Set `theme-color: #FAFBFC`.
+
+### 15.7 Print
+
+- A dedicated print stylesheet for the confirmation stub: hide header, footer, navigation, and actions; set 16mm margins; QR 160px; remove backgrounds; keep 1px rules.
+- Test in Chrome print preview and Safari; the QR must remain scannable.
+
+### 15.8 What to remove from the current app
+
+- The `.dark` theme block.
+- `--radius` calculations that allow nonzero radii.
+- All shadow tokens and utility usage.
+- The smooth scroll rule in `apps/web/src/app/globals.css`.
+- The serif and monospace font tokens from consumer UI; Archivo plus tabular numerals covers both roles.
+- Any rounded card, pill, or gradient utility that arrives with a new component.
+
+---
+
+## 16. QA checklist
+
+Before shipping any screen:
+
+- [ ] No border-radius, box-shadow, drop-shadow, backdrop-blur, or gradient.
+- [ ] Structural hairlines are 1px; control borders use `--line-strong`; focus is 2px ink; no 3px borders.
+- [ ] Red appears only in the permitted roles and occupies ≤5% of the screen.
+- [ ] No Brand Red text below 24px; red text uses Signal Ink.
+- [ ] Layout verified at 360, 768, 1024, 1440, and 1920.
+- [ ] No horizontal page scroll at 320px or 200% zoom.
+- [ ] Prices are all-in from list to checkout; totals match to the cent.
+- [ ] The primary button is ink; no red fills.
+- [ ] Every interactive state has explicit hover, focus, active, disabled, loading, error, empty, and success designs.
+- [ ] Keyboard-only path works for filters, seat map, checkout, and dialogs.
+- [ ] The seat map has a working list view and 24px seat targets that do not overlap.
+- [ ] Timer announcements fire at 5:00, 2:00, 1:00, 0:30; expiry is announced.
+- [ ] Reduced motion removes transitions and progress animation.
+- [ ] Images have alt text or are marked decorative; QR has a text equivalent.
+- [ ] Action names match across the flow (“Hold” → “held” → “Continue to payment”).
+- [ ] No middot metadata strings, no all-caps labels outside ticket microprint and QR entry copy, no arrow glyphs appended to links.
+- [ ] Empty, error, and loading states exist for every fetch.
+- [ ] Print preview of the ticket is legible and the QR scans.
+- [ ] Copy contains no exclamation marks, jokes, or invented urgency.
+
+---
+
+## 17. Assumptions and open decisions
+
+**Assumptions**
+
+- English only, US venues, USD, one timezone per venue.
+- Light mode only.
+- Mobile web, no native app.
+- Accounts are identified by email; sign-in uses a one-time link that expires after 15 minutes, and no password is stored.
+- Primary inventory only; no resale, no seller identities, no ratings.
+- Maximum 8 seats per order (working limit; confirm with product).
+- The 10-minute hold is fixed and not extendable.
+- Fees are known before seat selection and quoted into the all-in price.
+- Sales tax is out of scope for the demo. If it is added, it must be quoted before seat selection so the all-in promise holds.
+- Seat map data comes from venue layouts; the list view ships with the map.
+- General admission is out of scope for v1. If added, it needs a quantity stepper and a non-map selection state; do not reuse the assigned-seat map.
+- Browse is list-based. There is no geographic map discovery, recommendation rail, or dynamic pricing in v1.
+- The waiting room is below-the-line and uses the centered single-column layout.
+
+**Open decisions**
+
+- Confirm the 8-seat order limit with product.
+- Confirm fee composition and that the pricing API can quote all-in per seat before selection.
+- Choose the photography source and licensing for seed events.
+- Legal review of “Fees are included in the price you saw.” in each launch jurisdiction.
+- Decide whether accessible seating is bookable online or by phone; the UI reserves both an accessible seat state and a contact path.
+- Verify the LiveTickets name and wordmark against trademark search before launch.
+- Decide whether the waitlist is in scope for v1; the sold-out state assumes it exists.

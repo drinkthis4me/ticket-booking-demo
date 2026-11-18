@@ -1,4 +1,19 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "permissions": [{ "action": "shell", "resource": "git *", "effect": "deny" }],
+  "permissions": [
+    {
+      "action": "shell",
+      "resource": "git *",
+      "effect": "deny",
+    },
+  ],
+  "mcp": {
+    "servers": {
+      "next-devtools": {
+        "type": "local",
+        "command": ["pnpx", "next-devtools-mcp@latest"],
+        "environment": {},
+      },
+    },
+  },
 }

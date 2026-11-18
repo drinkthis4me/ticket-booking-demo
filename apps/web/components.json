@@ -5,17 +5,17 @@
   "tsx": true,
   "tailwind": {
     "config": "",
-    "css": "app/globals.css",
+    "css": "../../packages/ui/src/styles/globals.css",
     "baseColor": "neutral",
     "cssVariables": true,
     "prefix": ""
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@/components",
+    "components": "#/components",
     "utils": "@ticket-booking/ui/lib/utils",
     "ui": "@ticket-booking/ui/components",
-    "lib": "@/lib",
-    "hooks": "@/hooks"
+    "lib": "#lib",
+    "hooks": "#hooks"
   }
 }

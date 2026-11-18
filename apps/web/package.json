@@ -2,6 +2,11 @@
   "name": "@ticket-booking/web",
   "version": "0.0.0",
   "private": true,
+  "imports": {
+    "#components/*": "./src/components/*.tsx",
+    "#lib/*": "./src/lib/*.ts",
+    "#hooks/*": "./src/hooks/*.ts"
+  },
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
@@ -11,11 +16,10 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@tailwindcss/postcss": "catalog:tailwind",
-    "@ticket-booking/types": "workspace:*",
     "@ticket-booking/ui": "workspace:*",
+    "embla-carousel-react": "^8.6.0",
+    "lucide-react": "catalog:",
     "next": "16.4.6",
-    "postcss": "catalog:tailwind",
     "react": "catalog:react19",
     "react-dom": "catalog:react19",
     "tailwindcss": "catalog:tailwind"

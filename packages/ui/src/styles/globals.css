@@ -1,80 +1,86 @@
 /*
- * Shared shadcn/ui theme tokens and base styles.
+ * LiveTickets shared theme tokens and base styles.
  * The consuming app owns the Tailwind entry point, imports this file, and
  * scans this package's source for shared component utility classes.
+ *
+ * Source of truth: apps/web/DESIGN.md §4, §5, §6, §7, and §15.1.
+ * Light only, zero radius, no shadows.
  */
-@custom-variant dark (&:is(.dark *));
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
+  /* Brand */
+  --brand-red: oklch(0.6546 0.1899 28.58); /* #EE5648 */
+  --brand-ink: oklch(0.2889 0.0619 247.56); /* #0D2D48 */
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* Neutrals */
+  --paper: oklch(0.987 0.002 247); /* #FAFBFC */
+  --white: oklch(1 0 0); /* #FFFFFF */
+  --concrete: oklch(0.945 0.004 247); /* #EBEDEF */
+  --ash: oklch(0.86 0.008 247); /* #CDD2D6 */
+  --line-strong: oklch(0.64 0.01 247); /* #858D95 */
+  --slate: oklch(0.48 0.02 247); /* #555F69 */
+  --mist: oklch(0.78 0.02 247); /* #AEB9C4 */
+  --ink-hover: oklch(0.36 0.055 247.56); /* #244059 */
+  --ink-active: oklch(0.24 0.055 247.56); /* #052138 */
+
+  /* Signal */
+  --signal: oklch(0.52 0.19 28.58); /* #BE241D */
+  --red-wash: oklch(0.94 0.03 28.58); /* #FFE4E0 */
+
+  /* Semantic mapping */
+  --background: var(--paper);
+  --foreground: var(--brand-ink);
+  --card: var(--white);
+  --card-foreground: var(--brand-ink);
+  --popover: var(--white);
+  --popover-foreground: var(--brand-ink);
+  --primary: var(--brand-ink);
+  --primary-foreground: var(--paper);
+  --secondary: var(--concrete);
+  --secondary-foreground: var(--brand-ink);
+  --muted: var(--concrete);
+  --muted-foreground: var(--slate);
+  --accent: var(--concrete);
+  --accent-foreground: var(--brand-ink);
+  --destructive: var(--signal);
+  --destructive-foreground: var(--paper);
+  --border: var(--ash);
+  --input: var(--line-strong);
+  --ring: var(--brand-ink);
+
+  /* Square surfaces */
+  --radius: 0rem;
+  --radius-xs: 0rem;
+  --radius-sm: 0rem;
+  --radius-md: 0rem;
+  --radius-lg: 0rem;
+  --radius-xl: 0rem;
+  --radius-2xl: 0rem;
+  --radius-3xl: 0rem;
+  --radius-4xl: 0rem;
+
+  /* No elevation */
+  --shadow-2xs: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+  --shadow-2xl: none;
+
+  /* Type and spacing */
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
+
+  color-scheme: light;
 }
 
 @theme inline {
+  /* Semantic colors */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -90,26 +96,109 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+
+  /* LiveTickets palette */
+  --color-paper: var(--paper);
+  --color-white: var(--white);
+  --color-concrete: var(--concrete);
+  --color-ash: var(--ash);
+  --color-line-strong: var(--line-strong);
+  --color-slate: var(--slate);
+  --color-mist: var(--mist);
+  --color-brand-ink: var(--brand-ink);
+  --color-ink-hover: var(--ink-hover);
+  --color-ink-active: var(--ink-active);
+  --color-brand-red: var(--brand-red);
+  --color-signal: var(--signal);
+  --color-red-wash: var(--red-wash);
+
+  /* Archivo first, no system UI fallback */
+  --font-sans: var(--font-archivo), "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  /* Square surfaces */
+  --radius-xs: 0rem;
+  --radius-sm: 0rem;
+  --radius-md: 0rem;
+  --radius-lg: 0rem;
+  --radius-xl: 0rem;
+  --radius-2xl: 0rem;
+  --radius-3xl: 0rem;
+  --radius-4xl: 0rem;
+
+  /* No elevation */
+  --shadow-2xs: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+  --shadow-2xl: none;
+}
+
+/*
+ * Type scale tokens. Values are the compact (<768px) step; the
+ * .type-* component classes step up at the md and lg breakpoints.
+ */
+@theme {
+  --text-display-1: 2.5rem;
+  --text-display-1--line-height: 0.92;
+  --text-display-1--font-weight: 700;
+  --text-display-1--letter-spacing: -0.04em;
+
+  --text-display-2: 2rem;
+  --text-display-2--line-height: 0.95;
+  --text-display-2--font-weight: 700;
+  --text-display-2--letter-spacing: -0.035em;
+
+  --text-display-3: 1.5rem;
+  --text-display-3--line-height: 1.05;
+  --text-display-3--font-weight: 700;
+  --text-display-3--letter-spacing: -0.03em;
+
+  --text-title-1: 1.25rem;
+  --text-title-1--line-height: 1.2;
+  --text-title-1--font-weight: 600;
+  --text-title-1--letter-spacing: -0.015em;
+
+  --text-title-2: 1.125rem;
+  --text-title-2--line-height: 1.25;
+  --text-title-2--font-weight: 600;
+  --text-title-2--letter-spacing: -0.01em;
+
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.5;
+  --text-body-lg--font-weight: 400;
+  --text-body-lg--letter-spacing: 0em;
+
+  --text-body: 1rem;
+  --text-body--line-height: 1.55;
+  --text-body--font-weight: 400;
+  --text-body--letter-spacing: 0em;
+
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.45;
+  --text-small--font-weight: 400;
+  --text-small--letter-spacing: 0em;
+
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.35;
+  --text-caption--font-weight: 500;
+  --text-caption--letter-spacing: 0.005em;
+
+  --text-price: 1.75rem;
+  --text-price--line-height: 1;
+  --text-price--font-weight: 600;
+  --text-price--letter-spacing: -0.02em;
+
+  --text-micro: 0.625rem;
+  --text-micro--line-height: 1.2;
+  --text-micro--font-weight: 600;
+  --text-micro--letter-spacing: 0.09em;
 }
 
 @layer base {
@@ -117,7 +206,192 @@
     @apply border-border outline-ring/50;
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
+    font-kerning: normal;
+    font-feature-settings:
+      "liga" 1,
+      "calt" 1;
+    font-variant-ligatures: common-ligatures;
+  }
+}
+
+@layer components {
+  /*
+   * Type scale. Each step sets size, weight, line height, and tracking;
+   * display, title, and price steps grow at md (768px) and lg (1024px).
+   */
+  .type-display-1 {
+    font-size: 2.5rem;
+    line-height: 0.92;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+
+  .type-display-2 {
+    font-size: 2rem;
+    line-height: 0.95;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+  }
+
+  .type-display-3 {
+    font-size: 1.5rem;
+    line-height: 1.05;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .type-title-1 {
+    font-size: 1.25rem;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .type-title-2 {
+    font-size: 1.125rem;
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .type-body-lg {
+    font-size: 1.125rem;
+    line-height: 1.5;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .type-body {
+    font-size: 1rem;
+    line-height: 1.55;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .type-small {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .type-caption {
+    font-size: 0.75rem;
+    line-height: 1.35;
+    font-weight: 500;
+    letter-spacing: 0.005em;
+  }
+
+  .type-price {
+    font-size: 1.75rem;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .type-micro {
+    font-size: 0.625rem;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  @media (min-width: 768px) {
+    .type-display-1 {
+      font-size: 4rem;
+    }
+
+    .type-display-2 {
+      font-size: 2.75rem;
+    }
+
+    .type-display-3 {
+      font-size: 2rem;
+    }
+
+    .type-title-1 {
+      font-size: 1.375rem;
+    }
+
+    .type-title-2 {
+      font-size: 1.125rem;
+    }
+
+    .type-price {
+      font-size: 2rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .type-display-1 {
+      font-size: 6rem;
+    }
+
+    .type-display-2 {
+      font-size: 4rem;
+    }
+
+    .type-display-3 {
+      font-size: 2.5rem;
+    }
+
+    .type-title-1 {
+      font-size: 1.5rem;
+    }
+
+    .type-title-2 {
+      font-size: 1.25rem;
+    }
+
+    .type-price {
+      font-size: 2.5rem;
+    }
+  }
+
+  /* Page container: 1408px max width, 1344px content box. */
+  .page-container {
+    width: 100%;
+    max-width: 1408px;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  /* Page grid: 4 / 8 / 12 columns. */
+  .grid-12 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .page-container {
+      padding-inline: 2rem;
+    }
+
+    .grid-12 {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .grid-12 {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+  }
+}
+
+@layer utilities {
+  /* Tabular lining figures for prices, totals, timers, seat labels, and dates. */
+  .tabular {
+    font-variant-numeric: tabular-nums lining-nums;
   }
 }

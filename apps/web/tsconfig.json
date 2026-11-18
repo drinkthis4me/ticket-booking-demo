@@ -2,7 +2,7 @@
   "extends": "@ticket-booking/typescript-config/nextjs.json",
   "compilerOptions": {
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./src/*"]
     },
     "types": ["node"]
   },
