@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   HttpCode,
+  HttpStatus,
   Logger,
   Patch,
   Post,
@@ -11,6 +12,7 @@ import {
 import {
   CurrentSession,
   CurrentUser,
+  EmailVerificationService,
   Public,
   SessionService,
   SignInService,
@@ -34,14 +36,15 @@ export class AuthController {
     private readonly credentialsService: CredentialsService,
     private readonly signInService: SignInService,
     private readonly sessionService: SessionService,
+    private readonly emailVerification: EmailVerificationService,
   ) {}
 
   @Public()
   @Post("sign-up")
-  @HttpCode(200)
+  @HttpCode(HttpStatus.OK)
   @Throttle({ authIp: { limit: 5 }, authAccount: { limit: 5 } })
   async signUp(@Body({ schema: signUpSchema }) body: SignUpDto) {
-    const user = await this.credentialsService.register(body.email, body.password, body.name);
+    const user = await this.credentialsService.register(body.email, body.password);
 
     if (user) {
       try {
@@ -54,16 +57,28 @@ export class AuthController {
           `Could not sign in user ${user.id} after sign-up: ${errorMessage(error)}`,
         );
       }
+
+      // A fresh account needs its address verified. A delivery failure must
+      // not fail the sign-up: the user can ask for another link later.
+      try {
+        await this.emailVerification.send({ id: user.id, email: user.email });
+      } catch (error) {
+        AuthController.logger.error(
+          `Could not send a verification link to user ${user.id}: ${errorMessage(error)}`,
+        );
+      }
     }
 
     // Same status and body whether the address was free or already taken:
     // a distinct response would tell anyone which emails have accounts.
-    return { email: body.email, name: body.name };
+    return {
+      email: body.email,
+    };
   }
 
   @Public()
   @Post("sign-in")
-  @HttpCode(200)
+  @HttpCode(HttpStatus.OK)
   @Throttle({ authIp: { limit: 10 }, authAccount: { limit: 10 } })
   async signIn(@Body({ schema: signInSchema }) body: SignInDto) {
     const user = await this.credentialsService.verify(body.email, body.password);
@@ -72,16 +87,16 @@ export class AuthController {
       throw new UnauthorizedException("Invalid email or password");
     }
 
-    await this.signInService.signIn(user.id, { method: "password" });
+    const { session } = await this.signInService.signIn(user.id, { method: "password" });
 
     return {
-      email: user.email,
-      name: user.name,
+      mfaRequired: session.mfa === "pending",
+      ...user,
     };
   }
 
   @Patch("password")
-  @HttpCode(204)
+  @HttpCode(HttpStatus.NO_CONTENT)
   @Throttle({ authIp: { limit: 10 }, authAccount: { limit: 10 } })
   async changePassword(
     @CurrentUser("id") userId: string,

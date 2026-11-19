@@ -12,10 +12,8 @@ export const passwordSchema: z.ZodString = z.string().min(8).max(128);
 export const createUserSchema: z.ZodObject<{
   email: z.ZodType<string>;
   password: z.ZodString;
-  name: z.ZodString;
 }> = z.object({
   email: emailSchema,
   password: passwordSchema,
-  name: z.string().trim().min(1).max(100),
 });
 export type CreateUserDto = z.infer<typeof createUserSchema>;

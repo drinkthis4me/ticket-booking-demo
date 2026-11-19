@@ -44,6 +44,16 @@ import { CoreModule } from "./core/core.module";
           // dev, another host in production); sign-in and CSRF trust it.
           trustedOrigins: [config.appUrl],
         },
+        passwordReset: {
+          // A page that asks for the new password and POSTs it with the token.
+          // GET links are followed by mail scanners and link previews.
+          url: `${config.appUrl}/reset-password`,
+          ttl: "30m",
+        },
+        emailVerification: {
+          url: `${config.appUrl}/verify-email`,
+          ttl: "24h",
+        },
       }),
     }),
   ],

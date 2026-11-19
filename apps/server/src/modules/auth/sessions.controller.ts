@@ -1,4 +1,13 @@
-import { Controller, Delete, Get, HttpCode, NotFoundException, Param, Post } from "@nestjs/common";
+import {
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  NotFoundException,
+  Param,
+  Post,
+} from "@nestjs/common";
 import {
   CurrentSession,
   CurrentUser,
@@ -28,7 +37,7 @@ export class SessionsController {
 
   // revoke() only ends a session of this user: another customer's id is a 404.
   @Delete("sessions/:id")
-  @HttpCode(204)
+  @HttpCode(HttpStatus.NO_CONTENT)
   async revoke(@CurrentUser("id") userId: string, @Param("id") id: string) {
     if (!(await this.sessionService.revoke(id, { userId }))) {
       throw new NotFoundException();
@@ -39,13 +48,13 @@ export class SessionsController {
   // out too. Idempotent: signing out without a session is still a 204.
   @Public()
   @Post("sign-out")
-  @HttpCode(204)
+  @HttpCode(HttpStatus.NO_CONTENT)
   async signOut() {
     await this.signInService.signOut();
   }
 
   @Post("sign-out-everywhere")
-  @HttpCode(204)
+  @HttpCode(HttpStatus.NO_CONTENT)
   async signOutEverywhere(@CurrentUser("id") userId: string) {
     await this.signInService.signOutEverywhere(userId);
   }

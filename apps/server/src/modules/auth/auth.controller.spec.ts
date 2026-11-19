@@ -1,17 +1,26 @@
 import { Logger, UnauthorizedException } from "@nestjs/common";
-import type { SessionRecord, SessionService, SignInService } from "@nestjs/authentication";
+import type {
+  EmailVerificationService,
+  SessionRecord,
+  SessionService,
+  SignInService,
+} from "@nestjs/authentication";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SafeUser } from "../users/user.types";
 import { AuthController } from "./auth.controller";
 import type { CredentialsService } from "./credentials.service";
 
 const CREATED_AT = new Date("2026-01-01T00:00:00.000Z");
+const UPDATED_AT = new Date("2026-01-01T00:00:00.000Z");
 
 const user: SafeUser = {
   id: "user-1",
   email: "ada@example.com",
   name: "Ada",
+  emailVerified: true,
+  role: ["customer"],
   createdAt: CREATED_AT,
+  updatedAt: UPDATED_AT,
 };
 
 const currentSession: SessionRecord = {
@@ -19,7 +28,7 @@ const currentSession: SessionRecord = {
   userId: user.id,
   createdAt: CREATED_AT,
   expiresAt: new Date("2026-01-02T00:00:00.000Z"),
-  lastActiveAt: CREATED_AT,
+  lastActiveAt: UPDATED_AT,
 };
 
 function createController() {
@@ -35,14 +44,18 @@ function createController() {
   const sessionService = {
     revokeAll: vi.fn(),
   };
+  const emailVerification = {
+    send: vi.fn(),
+  };
 
   const controller = new AuthController(
     credentialsService as unknown as CredentialsService,
     signInService as unknown as SignInService,
     sessionService as unknown as SessionService,
+    emailVerification as unknown as EmailVerificationService,
   );
 
-  return { controller, credentialsService, signInService, sessionService };
+  return { controller, credentialsService, signInService, sessionService, emailVerification };
 }
 
 describe("AuthController", () => {
@@ -51,34 +64,58 @@ describe("AuthController", () => {
   });
 
   describe("signUp", () => {
-    const body = { email: user.email, password: "correct horse", name: user.name };
+    const body = { email: user.email, password: "correct horse" };
 
     it("creates the account and signs the new user in", async () => {
       const { controller, credentialsService, signInService } = createController();
       credentialsService.register.mockResolvedValue(user);
       signInService.signIn.mockResolvedValue(undefined);
 
-      await expect(controller.signUp(body)).resolves.toEqual({
-        email: user.email,
-        name: user.name,
-      });
+      await expect(controller.signUp(body)).resolves.toEqual({ email: body.email });
 
-      expect(credentialsService.register).toHaveBeenCalledWith(
-        user.email,
-        "correct horse",
-        user.name,
-      );
+      expect(credentialsService.register).toHaveBeenCalledWith(user.email, "correct horse");
       expect(signInService.signIn).toHaveBeenCalledWith("user-1", { method: "password" });
     });
 
-    it("answers the same way when the address is already taken, without signing in", async () => {
+    it("sends a verification link for a newly created account", async () => {
+      const { controller, credentialsService, signInService, emailVerification } =
+        createController();
+      credentialsService.register.mockResolvedValue(user);
+      signInService.signIn.mockResolvedValue(undefined);
+
+      await controller.signUp(body);
+
+      expect(emailVerification.send).toHaveBeenCalledWith({
+        id: user.id,
+        email: user.email,
+      });
+    });
+
+    it("does not send a verification link when the address is already taken", async () => {
+      const { controller, credentialsService, emailVerification } = createController();
+      credentialsService.register.mockResolvedValue(null);
+
+      await controller.signUp(body);
+
+      expect(emailVerification.send).not.toHaveBeenCalled();
+    });
+
+    it("still returns success when sending the verification link fails", async () => {
+      const { controller, credentialsService, emailVerification } = createController();
+      const error = vi.spyOn(Logger.prototype, "error").mockImplementation(() => undefined);
+      credentialsService.register.mockResolvedValue(user);
+      emailVerification.send.mockRejectedValue(new Error("redis unavailable"));
+
+      await expect(controller.signUp(body)).resolves.toEqual({ email: body.email });
+
+      expect(error).toHaveBeenCalledWith(expect.stringContaining("verification link"));
+    });
+
+    it("does not sign in when the address is already taken", async () => {
       const { controller, credentialsService, signInService } = createController();
       credentialsService.register.mockResolvedValue(null);
 
-      await expect(controller.signUp(body)).resolves.toEqual({
-        email: user.email,
-        name: user.name,
-      });
+      await expect(controller.signUp(body)).resolves.toEqual({ email: body.email });
 
       expect(signInService.signIn).not.toHaveBeenCalled();
     });
@@ -89,10 +126,7 @@ describe("AuthController", () => {
       credentialsService.register.mockResolvedValue(user);
       signInService.signIn.mockRejectedValue(new Error("redis unavailable"));
 
-      await expect(controller.signUp(body)).resolves.toEqual({
-        email: user.email,
-        name: user.name,
-      });
+      await expect(controller.signUp(body)).resolves.toEqual({ email: body.email });
 
       expect(error).toHaveBeenCalledWith(expect.stringContaining("after sign-up"));
     });
@@ -102,13 +136,13 @@ describe("AuthController", () => {
     it("starts a password session for valid credentials", async () => {
       const { controller, credentialsService, signInService } = createController();
       credentialsService.verify.mockResolvedValue(user);
-      signInService.signIn.mockResolvedValue(undefined);
+      signInService.signIn.mockResolvedValue({ session: { mfa: "verified" } });
 
       await expect(
         controller.signIn({ email: user.email, password: "correct horse" }),
       ).resolves.toEqual({
-        email: user.email,
-        name: user.name,
+        mfaRequired: false,
+        ...user,
       });
 
       expect(credentialsService.verify).toHaveBeenCalledWith(user.email, "correct horse");

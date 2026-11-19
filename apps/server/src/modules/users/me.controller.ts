@@ -6,9 +6,6 @@ import type { SafeUser } from "./user.types";
 export class MeController {
   @Get()
   me(@CurrentUser() user: SafeUser) {
-    return {
-      email: user.email,
-      name: user.name,
-    };
+    return user;
   }
 }

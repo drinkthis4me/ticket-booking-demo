@@ -8,8 +8,11 @@ import type { SafeUser } from "./user.types";
 const safeUserSelect = {
   id: true,
   email: true,
+  emailVerified: true,
   name: true,
+  role: true,
   createdAt: true,
+  updatedAt: true,
 } satisfies Prisma.UserSelect;
 
 @Injectable()
@@ -63,6 +66,15 @@ export class UsersService {
     });
   }
 
+  async markEmailVerified(id: string, email: string): Promise<boolean> {
+    const result = await this.prisma.user.updateMany({
+      where: { id, email },
+      data: { emailVerified: true },
+    });
+
+    return result.count > 0;
+  }
+
   async updateUser(params: {
     where: Prisma.UserWhereUniqueInput;
     data: Prisma.UserUpdateInput;
@@ -71,10 +83,10 @@ export class UsersService {
     return this.prisma.user.update({ data, where, select: safeUserSelect });
   }
 
-  async updateUserPassword(id: string, newPassword: string): Promise<void> {
+  async updateUserPasswordHash(id: string, newPasswordHash: string): Promise<void> {
     await this.prisma.user.update({
       where: { id },
-      data: { password: newPassword },
+      data: { passwordHash: newPasswordHash },
     });
   }
 

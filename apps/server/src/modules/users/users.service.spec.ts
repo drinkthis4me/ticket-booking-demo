@@ -5,8 +5,11 @@ import { UsersService } from "./users.service";
 const SAFE_SELECT = {
   id: true,
   email: true,
+  emailVerified: true,
   name: true,
+  role: true,
   createdAt: true,
+  updatedAt: true,
 };
 
 function createService() {
@@ -15,6 +18,7 @@ function createService() {
     findUnique: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
+    updateMany: vi.fn(),
     delete: vi.fn(),
   };
   const prisma = { user };
@@ -66,14 +70,14 @@ describe("UsersService", () => {
 
       await service.createUser({
         email: "ada@example.com",
-        password: "hash",
+        passwordHash: "hash",
         name: "Ada",
       });
 
       expect(user.create).toHaveBeenCalledWith({
         data: {
           email: "ada@example.com",
-          password: "hash",
+          passwordHash: "hash",
           name: "Ada",
         },
         select: SAFE_SELECT,
@@ -114,14 +118,34 @@ describe("UsersService", () => {
     });
   });
 
-  it("updateUserPassword writes only the new hash", async () => {
+  it("updateUserPasswordHash writes only the new hash", async () => {
     const { service, user } = createService();
 
-    await service.updateUserPassword("user-1", "new-hash");
+    await service.updateUserPasswordHash("user-1", "new-hash");
 
     expect(user.update).toHaveBeenCalledWith({
       where: { id: "user-1" },
-      data: { password: "new-hash" },
+      data: { passwordHash: "new-hash" },
+    });
+  });
+
+  describe("markEmailVerified", () => {
+    it("verifies only when the id and the address still match", async () => {
+      const { service, user } = createService();
+      user.updateMany.mockResolvedValue({ count: 1 });
+
+      await expect(service.markEmailVerified("user-1", "ada@example.com")).resolves.toBe(true);
+      expect(user.updateMany).toHaveBeenCalledWith({
+        where: { id: "user-1", email: "ada@example.com" },
+        data: { emailVerified: true },
+      });
+    });
+
+    it("returns false when the user is gone or the address changed", async () => {
+      const { service, user } = createService();
+      user.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(service.markEmailVerified("user-1", "old@example.com")).resolves.toBe(false);
     });
   });
 

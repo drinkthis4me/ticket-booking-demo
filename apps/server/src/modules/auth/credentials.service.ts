@@ -26,7 +26,7 @@ export class CredentialsService {
    * taken. `null` is deliberately the same whether the address exists or a
    * concurrent sign-up won the insert: the caller must not reveal which.
    */
-  async register(email: string, password: string, name: string): Promise<SafeUser | null> {
+  async register(email: string, password: string): Promise<SafeUser | null> {
     // Hash before the lookup so a taken address costs about the same as a
     // free one, instead of answering "taken" before the expensive work.
     const passwordHash = await this.passwordHasher.hash(password);
@@ -38,8 +38,7 @@ export class CredentialsService {
     try {
       return await this.usersService.createUser({
         email,
-        password: passwordHash,
-        name,
+        passwordHash,
       });
     } catch (error) {
       if (isUniqueConstraintError(error)) {
@@ -54,16 +53,16 @@ export class CredentialsService {
 
     // A missing user still pays for a dummy hash, so timing does not reveal
     // which addresses have accounts.
-    const valid = await this.passwordHasher.verify(password, foundUser?.password);
-    if (!foundUser || !valid) {
+    const valid = await this.passwordHasher.verify(password, foundUser?.passwordHash);
+    if (!valid || !foundUser?.passwordHash) {
       return null;
     }
 
     // The cost settings changed since this hash was stored: upgrade it now,
     // while we have the plaintext. A failure here must not block the sign-in.
-    if (this.passwordHasher.needsRehash(foundUser.password)) {
+    if (this.passwordHasher.needsRehash(foundUser.passwordHash)) {
       try {
-        await this.usersService.updateUserPassword(
+        await this.usersService.updateUserPasswordHash(
           foundUser.id,
           await this.passwordHasher.hash(password),
         );
@@ -77,8 +76,11 @@ export class CredentialsService {
     return {
       id: foundUser.id,
       email: foundUser.email,
+      emailVerified: foundUser.emailVerified,
       name: foundUser.name,
+      role: foundUser.role,
       createdAt: foundUser.createdAt,
+      updatedAt: foundUser.updatedAt,
     };
   }
 
@@ -88,13 +90,13 @@ export class CredentialsService {
     newPassword: string,
   ): Promise<void> {
     const user = await this.usersService.findByIdForAuth(userId);
-    const valid = await this.passwordHasher.verify(currentPassword, user?.password);
+    const valid = await this.passwordHasher.verify(currentPassword, user?.passwordHash);
 
     if (!user || !valid) {
       throw new UnauthorizedException("Current password is incorrect");
     }
 
-    await this.usersService.updateUserPassword(
+    await this.usersService.updateUserPasswordHash(
       user.id,
       await this.passwordHasher.hash(newPassword),
     );

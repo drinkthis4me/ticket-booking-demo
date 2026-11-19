@@ -2,7 +2,7 @@ import type { AuthenticationRegistry, SessionRecord } from "@nestjs/authenticati
 import { describe, expect, it, vi } from "vitest";
 import type { SafeUser } from "@/modules/users/user.types";
 import type { UsersService } from "@/modules/users/users.service";
-import { SessionAuth } from "./sessionAuth.provider";
+import { SessionAuth } from "./session-auth.provider";
 
 const CREATED_AT = new Date("2026-01-01T00:00:00.000Z");
 
@@ -10,7 +10,10 @@ const user: SafeUser = {
   id: "user-1",
   email: "ada@example.com",
   name: "Ada",
+  emailVerified: true,
+  role: ["customer"],
   createdAt: CREATED_AT,
+  updatedAt: CREATED_AT,
 };
 
 const session: SessionRecord = {
