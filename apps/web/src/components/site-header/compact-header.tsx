@@ -12,6 +12,8 @@ import {
   SheetTitle,
 } from "@ticket-booking/ui/components/sheet";
 
+import { useSignOut } from "@/features/auth/hooks/use-sign-out";
+import { useAuthStore } from "@/store/auth-store";
 import { browseHref, routes } from "@/lib/routes";
 
 type Mode = "menu" | "search";
@@ -20,7 +22,6 @@ const navigation = [
   { label: "Events", href: browseHref() },
   { label: "Venues", href: routes.venues },
   { label: "My tickets", href: routes.tickets },
-  { label: "Sign in", href: routes.signIn },
 ];
 
 const triggerClassName =
@@ -31,6 +32,8 @@ const triggerClassName =
  * with either the navigation list or the focused search form.
  */
 export function CompactHeader() {
+  const user = useAuthStore((state) => state.user);
+  const signOut = useSignOut();
   const [mode, setMode] = useState<Mode | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -40,6 +43,11 @@ export function CompactHeader() {
       searchRef.current?.focus();
     }
   }, [mode]);
+
+  function handleSignOut() {
+    setMode(null);
+    void signOut();
+  }
 
   return (
     <div className="flex items-center gap-1 md:hidden">
@@ -103,6 +111,28 @@ export function CompactHeader() {
                   </Link>
                 ))}
               </nav>
+              <div className="border-ash mt-6 border-t pt-4">
+                {user ? (
+                  <>
+                    <p className="type-caption text-slate break-all">{user.email}</p>
+                    <button
+                      type="button"
+                      onClick={handleSignOut}
+                      className="type-title-2 text-brand-ink focus-visible:outline-brand-ink mt-3 block text-left underline-offset-[3px] hover:underline focus-visible:outline-2"
+                    >
+                      Sign out
+                    </button>
+                  </>
+                ) : (
+                  <Link
+                    href={routes.signIn}
+                    onClick={() => setMode(null)}
+                    className="type-title-2 text-brand-ink focus-visible:outline-brand-ink underline-offset-[3px] hover:underline focus-visible:outline-2"
+                  >
+                    Sign in
+                  </Link>
+                )}
+              </div>
             </>
           ) : (
             <>

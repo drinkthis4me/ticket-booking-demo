@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { homeCatalog, type EventSummary } from "@/lib/catalog";
+import { homeCatalog, type EventSummary } from "@/features/home/lib/catalog";
 import { eventHref } from "@/lib/routes";
 
 import { EventRow } from "./event-row";

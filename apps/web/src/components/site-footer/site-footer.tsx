@@ -3,7 +3,7 @@ import Link from "next/link";
 import { categoryHref, routes, venueHref } from "@/lib/routes";
 
 import { NewsletterForm } from "./newsletter-form";
-import { Wordmark } from "./wordmark";
+import { Wordmark } from "../site-header/wordmark";
 
 const footerGroups = [
   {

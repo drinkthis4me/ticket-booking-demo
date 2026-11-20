@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { homeCatalog } from "@/lib/catalog";
+import { homeCatalog } from "@/features/home/lib/catalog";
 import { categoryHref } from "@/lib/routes";
 
 import { CategoryTabs } from "./category-tabs";

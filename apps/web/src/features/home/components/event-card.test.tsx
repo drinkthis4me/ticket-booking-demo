@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { homeCatalog, type Announcement } from "@/lib/catalog";
+import { homeCatalog, type Announcement } from "@/features/home/lib/catalog";
 import { eventHref } from "@/lib/routes";
 
 import { EventCard } from "./event-card";
@@ -53,7 +53,7 @@ describe("EventCard", () => {
 
 describe("EventCard source", () => {
   it("does not add image zoom or transforms", () => {
-    const source = readFileSync("src/components/event-card.tsx", "utf8");
+    const source = readFileSync("src/features/home/components/event-card.tsx", "utf8");
 
     expect(source).not.toMatch(/group-hover:scale|transition-transform|object-zoom/);
   });

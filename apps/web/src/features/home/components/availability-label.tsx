@@ -1,6 +1,6 @@
 import { StatusLabel } from "@ticket-booking/ui/components/status-label";
 
-import type { EventAvailability } from "@/lib/catalog";
+import type { EventAvailability } from "@/features/home/lib/catalog";
 
 type AvailabilityLabelProps = {
   availability?: EventAvailability;

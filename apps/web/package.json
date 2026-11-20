@@ -16,13 +16,17 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@tanstack/react-form-nextjs": "^1.33.5",
+    "@ticket-booking/types": "workspace:*",
     "@ticket-booking/ui": "workspace:*",
     "embla-carousel-react": "^8.6.0",
     "lucide-react": "catalog:",
     "next": "16.4.6",
     "react": "catalog:react19",
     "react-dom": "catalog:react19",
-    "tailwindcss": "catalog:tailwind"
+    "tailwindcss": "catalog:tailwind",
+    "zod": "catalog:",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",

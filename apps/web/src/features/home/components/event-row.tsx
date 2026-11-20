@@ -1,10 +1,10 @@
 import Link from "next/link";
 
-import { AvailabilityLabel } from "@/components/availability-label";
-import { DateStamp } from "@/components/date-stamp";
-import { MediaFrame } from "@/components/media-frame";
-import { Price } from "@/components/price";
-import type { EventSummary } from "@/lib/catalog";
+import { AvailabilityLabel } from "@/features/home/components/availability-label";
+import { DateStamp } from "@/features/home/components/date-stamp";
+import { MediaFrame } from "@/features/home/components/media-frame";
+import { Price } from "@/features/home/components/price";
+import type { EventSummary } from "@/features/home/lib/catalog";
 import { eventHref } from "@/lib/routes";
 
 type EventRowProps = {

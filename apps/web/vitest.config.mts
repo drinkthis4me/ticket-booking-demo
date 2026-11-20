@@ -6,6 +6,7 @@ export default defineConfig({
   test: {
     name: "web",
     environment: "happy-dom",
+    isolate: false,
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
     setupFiles: ["./vitest.setup.ts"],
   },

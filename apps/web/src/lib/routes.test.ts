@@ -37,13 +37,13 @@ describe("routes", () => {
 describe("route constant usage", () => {
   const linkSources = [
     "src/app/page.tsx",
-    "src/components/category-tabs.tsx",
-    "src/components/compact-header.tsx",
-    "src/components/event-card.tsx",
-    "src/components/event-row.tsx",
-    "src/components/site-footer.tsx",
-    "src/components/site-header.tsx",
-    "src/components/wordmark.tsx",
+    "src/features/home/components/category-tabs.tsx",
+    "src/components/site-header/compact-header.tsx",
+    "src/features/home/components/event-card.tsx",
+    "src/features/home/components/event-row.tsx",
+    "src/components/site-footer/site-footer.tsx",
+    "src/components/site-header/site-header.tsx",
+    "src/components/site-header/wordmark.tsx",
   ];
 
   it("keeps hrefs in link-bearing sources free of hardcoded paths", () => {

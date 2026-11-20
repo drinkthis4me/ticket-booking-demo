@@ -1,7 +1,7 @@
 import Link from "next/link";
 
-import { MediaFrame } from "@/components/media-frame";
-import type { Announcement } from "@/lib/catalog";
+import { MediaFrame } from "@/features/home/components/media-frame";
+import type { Announcement } from "@/features/home/lib/catalog";
 import { formatAnnouncementDate, formatDateStamp, formatPrice } from "@/lib/format";
 import { eventHref } from "@/lib/routes";
 

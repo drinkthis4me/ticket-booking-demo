@@ -3,7 +3,9 @@ import { Search } from "lucide-react";
 import { Button } from "@ticket-booking/ui/components/button";
 
 import { browseHref, routes, searchHref } from "@/lib/routes";
+import { navLinkClassName } from "@/lib/styles";
 
+import { AccountMenu } from "./account-menu";
 import { CompactHeader } from "./compact-header";
 import { Wordmark } from "./wordmark";
 
@@ -12,9 +14,6 @@ const navigation = [
   { label: "Venues", href: routes.venues },
   { label: "My tickets", href: routes.tickets },
 ];
-
-const navLinkClassName =
-  "type-small text-brand-ink no-underline hover:underline hover:decoration-2 hover:underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink";
 
 /**
  * Sticky opaque paper header: 56px compact, 64px from `md`. Wide navigation
@@ -64,9 +63,7 @@ export function SiteHeader() {
             <Search className="size-5" aria-hidden="true" />
           </Link>
 
-          <Link href={routes.signIn} className={navLinkClassName}>
-            Sign in
-          </Link>
+          <AccountMenu />
         </div>
 
         <CompactHeader />

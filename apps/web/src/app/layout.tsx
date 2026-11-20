@@ -2,8 +2,9 @@ import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { AuthHydrator } from "@/features/auth/components/auth-hydrator";
+import { SiteFooter } from "@/components/site-footer/site-footer";
+import { SiteHeader } from "@/components/site-header/site-header";
 
 import "./globals.css";
 
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${archivo.variable} ${archivo.className}`}>
       <body className="bg-background text-foreground flex min-h-screen flex-col font-sans antialiased">
+        <AuthHydrator />
         <SiteHeader />
         <main id="main" className="flex-1">
           {children}

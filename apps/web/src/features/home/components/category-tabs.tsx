@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import type { Category } from "@/lib/catalog";
+import type { Category } from "@/features/home/lib/catalog";
 import { categoryHref } from "@/lib/routes";
 
 type CategoryTabsProps = {

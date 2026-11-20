@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Button } from "@ticket-booking/ui/components/button";
 
-import { CategoryTabs } from "@/components/category-tabs";
-import { EventCard } from "@/components/event-card";
-import { EventRow } from "@/components/event-row";
-import { MediaFrame } from "@/components/media-frame";
-import { TrustStrip } from "@/components/trust-strip";
-import { homeCatalog, homeCategory } from "@/lib/catalog";
+import { CategoryTabs } from "@/features/home/components/category-tabs";
+import { EventCard } from "@/features/home/components/event-card";
+import { EventRow } from "@/features/home/components/event-row";
+import { MediaFrame } from "@/features/home/components/media-frame";
+import { TrustStrip } from "@/features/home/components/trust-strip";
+import { homeCatalog, homeCategory } from "@/features/home/lib/catalog";
 import { formatEventDateTime } from "@/lib/format";
 import { browseHref, eventHref } from "@/lib/routes";
 
@@ -44,6 +44,7 @@ export default function HomePage() {
               sizes="(min-width: 1024px) 58vw, (min-width: 768px) 50vw, 100vw"
               date={{ startsAt: featured.startsAt, timeZone: featured.timeZone }}
               preload
+              loading="eager"
             />
             <div data-slot="hero-caption" className="mt-4">
               <p className="type-caption tabular text-slate">

@@ -1,10 +1,10 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
-import { trustStatements } from "@/components/trust-strip";
-import { homeCatalog } from "@/lib/catalog";
+import { SiteFooter } from "@/components/site-footer/site-footer";
+import { SiteHeader } from "@/components/site-header/site-header";
+import { trustStatements } from "@/features/home/components/trust-strip";
+import { homeCatalog } from "@/features/home/lib/catalog";
 import { formatEventDateTime } from "@/lib/format";
 import { browseHref, eventHref } from "@/lib/routes";
 

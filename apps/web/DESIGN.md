@@ -978,11 +978,11 @@ As specified in 10.14. One centered column, no marketing chrome, no images, no f
 
 **Job:** return to tickets without a password.
 
-- Sign in is a left-aligned 5-column block, not a centered card. H1 “Sign in” at `display-2`, one 48px email field, primary “Email me a sign-in link”, helper “We’ll send a one-time link. No password to remember.”
+- Sign in is a left-aligned 5-column block, not a centered card. H1 “Sign in” at `display-2`, 48px email field and password field.
 - The 7-column side is not a marketing panel: one short line at most (“Your tickets, order history, and entry codes in one place.”), no image, no testimonial.
 - After submit: “Check your email. The link expires in 15 minutes.” with “Use a different email”.
 - Expired or reused link: “That link has expired. Send a new one.” with “Send a new link”.
-- No social sign-in, no password field, no account chooser in v1.
+- No social sign-in, no account chooser in v1.
 - Account: title “Account” at `display-3`; email as plain text, marketing preference checkbox (unchecked by default), “My tickets” link, and a secondary “Sign out”. No destructive red.
 - Checkout creates or finds the account by email. Browsing, seat selection, and payment never require sign-in. The confirmation email carries the one-time link.
 - Compact: full-width form, 48px controls, left aligned, no centered layout.
