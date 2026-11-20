@@ -1,9 +1,10 @@
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
-import type { NestExpressApplication } from "@nestjs/platform-express";
 import { AppModule } from "./app.module";
 import { AppConfigService } from "./core/config";
-import { StandardSchemaValidationPipe } from "@nestjs/common";
+import { StandardSchemaValidationPipe, VersioningType } from "@nestjs/common";
+import type { NestExpressApplication } from "@nestjs/platform-express";
+import { API_PREFIX, API_VERSION, setupSwagger } from "./core/swagger/swagger.setup";
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -11,10 +12,16 @@ async function bootstrap() {
 
   app.set("trust proxy", config.trustProxy);
   app.enableCors({ origin: config.appUrl, credentials: true });
-  app.setGlobalPrefix("api");
+  app.setGlobalPrefix(API_PREFIX);
   app.enableShutdownHooks();
   app.useGlobalPipes(new StandardSchemaValidationPipe());
   app.enableCsrfProtection({ trustedOrigins: [config.appUrl] });
+  app.enableVersioning({
+    type: VersioningType.URI,
+    defaultVersion: API_VERSION,
+  });
+
+  setupSwagger(app);
 
   await app.listen(config.port);
 }

@@ -31,6 +31,16 @@ while Redis is unreachable rather than falling back to process memory.
 
 ## API
 
+OpenAPI spec can be found on the Swagger server.
+
+```
+# Swagger UI
+http://localhost:3001/api
+
+# Swagger JSON
+http://localhost:3001/api-json
+```
+
 ### Users
 
 | Method | Endpoint                              | Description                               |

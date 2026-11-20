@@ -19,8 +19,11 @@ import {
   type SessionRecord,
 } from "@nestjs/authentication";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
+import { ApiTags } from "@nestjs/swagger";
 import { changePasswordSchema, signInSchema, signUpSchema } from "@ticket-booking/types";
 import type { ChangePasswordDto, SignInDto, SignUpDto } from "@ticket-booking/types";
+import { API_TAGS } from "@/core/swagger/api-tags";
+import { PatchChangePasswordDoc, PostSignInDoc, PostSignUpDoc } from "./auth.controller.doc";
 import { CredentialsService } from "./credentials.service";
 
 function errorMessage(error: unknown): string {
@@ -28,6 +31,7 @@ function errorMessage(error: unknown): string {
 }
 
 @Controller("auth")
+@ApiTags(API_TAGS.Authentication.name)
 @UseGuards(ThrottlerGuard)
 export class AuthController {
   private static readonly logger = new Logger(AuthController.name);
@@ -43,6 +47,7 @@ export class AuthController {
   @Post("sign-up")
   @HttpCode(HttpStatus.OK)
   @Throttle({ authIp: { limit: 5 }, authAccount: { limit: 5 } })
+  @PostSignUpDoc()
   async signUp(@Body({ schema: signUpSchema }) body: SignUpDto) {
     const user = await this.credentialsService.register(body.email, body.password);
 
@@ -80,6 +85,7 @@ export class AuthController {
   @Post("sign-in")
   @HttpCode(HttpStatus.OK)
   @Throttle({ authIp: { limit: 10 }, authAccount: { limit: 10 } })
+  @PostSignInDoc()
   async signIn(@Body({ schema: signInSchema }) body: SignInDto) {
     const user = await this.credentialsService.verify(body.email, body.password);
 
@@ -98,6 +104,7 @@ export class AuthController {
   @Patch("password")
   @HttpCode(HttpStatus.NO_CONTENT)
   @Throttle({ authIp: { limit: 10 }, authAccount: { limit: 10 } })
+  @PatchChangePasswordDoc()
   async changePassword(
     @CurrentUser("id") userId: string,
     @CurrentSession() current: SessionRecord,
