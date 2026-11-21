@@ -41,6 +41,14 @@ http://localhost:3001/api
 http://localhost:3001/api-json
 ```
 
+### Health
+
+| Method | Endpoint  | Description                                                  |
+| ------ | --------- | ------------------------------------------------------------ |
+| GET    | `/health` | Public liveness probe: `200 {"status":"ok"}` while API is up |
+
+The probe is unversioned and served at the root, outside `/api/v1`.
+
 ### Users
 
 | Method | Endpoint                              | Description                               |

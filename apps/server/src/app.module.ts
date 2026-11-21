@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { AuthenticationModule } from "@nestjs/authentication";
 import { ThrottlerModule } from "@nestjs/throttler";
 import { AuthModule } from "./modules/auth/auth.module";
+import { HealthModule } from "./modules/health/health.module";
 import { AppConfigModule, AppConfigService } from "./core/config";
 import { CoreModule } from "./core/core.module";
 
@@ -10,6 +11,7 @@ import { CoreModule } from "./core/core.module";
     AppConfigModule,
     CoreModule,
     AuthModule,
+    HealthModule,
 
     ThrottlerModule.forRoot([
       {

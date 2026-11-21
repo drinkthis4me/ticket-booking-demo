@@ -4,7 +4,7 @@ import {
   SessionService,
   SignInService,
 } from "@nestjs/authentication";
-import { VersioningType } from "@nestjs/common";
+import { RequestMethod, VersioningType } from "@nestjs/common";
 import { ThrottlerGuard } from "@nestjs/throttler";
 import { Test } from "@nestjs/testing";
 import { signUpSchema } from "@ticket-booking/types";
@@ -14,6 +14,7 @@ import { EmailVerificationController } from "../../modules/auth/email-verificati
 import { PasswordResetController } from "../../modules/auth/password-reset.controller";
 import { SessionsController } from "../../modules/auth/sessions.controller";
 import { CredentialsService } from "../../modules/auth/credentials.service";
+import { HEALTH_PATH, HealthController } from "../../modules/health/health.controller";
 import { MeController } from "../../modules/users/me.controller";
 import { API_TAGS } from "./api-tags";
 import { API_PREFIX, API_VERSION, createSwaggerDocument } from "./swagger.setup";
@@ -27,6 +28,7 @@ async function createDocument() {
       EmailVerificationController,
       PasswordResetController,
       MeController,
+      HealthController,
     ],
     providers: [
       { provide: CredentialsService, useValue: {} },
@@ -41,7 +43,9 @@ async function createDocument() {
     .compile();
 
   const app = moduleRef.createNestApplication();
-  app.setGlobalPrefix(API_PREFIX);
+  app.setGlobalPrefix(API_PREFIX, {
+    exclude: [{ path: HEALTH_PATH, method: RequestMethod.GET }],
+  });
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: API_VERSION });
   await app.init();
 
@@ -83,6 +87,7 @@ describe("Swagger documentation", () => {
         "/api/v1/auth/sign-out-everywhere",
         "/api/v1/auth/sign-up",
         "/api/v1/me",
+        "/health",
       ].sort(),
     );
   });

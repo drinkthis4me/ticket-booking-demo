@@ -16,7 +16,8 @@ export function createSwaggerConfig() {
       [
         "API server for LiveTickets.",
         "",
-        `Every endpoint is served under \`${BASE_PATH}\`.`,
+        `Every API endpoint is served under \`${BASE_PATH}\`.`,
+        `The public liveness probe \`GET /health\` is unversioned and served at the root.`,
         "",
         "Protected endpoints use the HttpOnly session cookie set on sign-up or sign-in; cross-origin browser requests must come from the configured web app origin.",
       ].join("\n"),
@@ -37,6 +38,7 @@ export function createSwaggerConfig() {
     .addTag(API_TAGS.EmailVerification.name, API_TAGS.EmailVerification.description)
     .addTag(API_TAGS.PasswordReset.name, API_TAGS.PasswordReset.description)
     .addTag(API_TAGS.Users.name, API_TAGS.Users.description)
+    .addTag(API_TAGS.Health.name, API_TAGS.Health.description)
     .build();
 
   return {

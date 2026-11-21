@@ -20,4 +20,8 @@ export const API_TAGS = {
     name: "Users",
     description: "The signed-in user's profile.",
   },
+  Health: {
+    name: "Health",
+    description: "Liveness probe for orchestrators and load balancers.",
+  },
 } as const;
