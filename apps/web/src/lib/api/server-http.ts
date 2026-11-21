@@ -1,52 +1,32 @@
+import "server-only";
 import { cookies, headers } from "next/headers";
-
-import { ApiError, messageFromBody } from "./http";
-
-/**
- * Server-side counterpart to `apiRequest`. Server Actions cannot use the
- * browser's cookie jar or Next's `/api` rewrite, so this helper builds an
- * absolute API URL, forwards the incoming session cookies, and copies any
- * `Set-Cookie` values from the API back onto the Next response.
- */
-
-type ApiSchema<T> = {
-  safeParse: (data: unknown) => { success: true; data: T } | { success: false };
-};
-
-type ServerApiRequestOptions<T> = {
-  method?: "GET" | "POST" | "PATCH" | "DELETE";
-  body?: unknown;
-  schema?: ApiSchema<T>;
-};
+import { ofetch } from "ofetch";
 
 type OutgoingCookie = {
   name: string;
   value: string;
-  path?: string;
-  domain?: string;
   expires?: Date;
   maxAge?: number;
+  domain?: string;
+  path?: string;
   secure?: boolean;
   httpOnly?: boolean;
   sameSite?: "lax" | "strict" | "none";
 };
 
-function apiBaseUrl(): string {
-  return (process.env.API_URL ?? "http://localhost:3001").replace(/\/$/, "");
-}
-
 function parseSetCookie(header: string): OutgoingCookie | null {
+  // raw header looks like: "access_token=abc; Path=/; HttpOnly; SameSite=Lax; Max-Age=900"
   const [nameValue, ...attributes] = header.split(";").map((part) => part.trim());
-  const separator = nameValue?.indexOf("=") ?? -1;
+  const eqIndex = nameValue?.indexOf("=") ?? -1;
 
-  if (!nameValue || separator < 1) {
+  if (!nameValue || eqIndex < 1) {
     return null;
   }
 
   const cookie: OutgoingCookie = {
-    name: nameValue.slice(0, separator).trim(),
+    name: nameValue.slice(0, eqIndex).trim(),
     // An empty value is how the API deletes the session cookie.
-    value: nameValue.slice(separator + 1).trim(),
+    value: decodeURIComponent(nameValue.slice(eqIndex + 1).trim()),
   };
 
   for (const attribute of attributes) {
@@ -97,16 +77,13 @@ function parseSetCookie(header: string): OutgoingCookie | null {
   return cookie.name ? cookie : null;
 }
 
-async function copyResponseCookies(response: Response): Promise<void> {
-  const responseHeaders = response.headers as Headers & { getSetCookie?: () => string[] };
-  const setCookies =
-    typeof responseHeaders.getSetCookie === "function"
-      ? responseHeaders.getSetCookie()
-      : [responseHeaders.get("set-cookie")].filter((value): value is string => Boolean(value));
+/**
+ * Copies any `Set-Cookie` values from the API back onto the Next response.
+ */
+export async function applySetCookieFromResponse(response: Response): Promise<void> {
+  const setCookies = response.headers.getSetCookie?.() ?? [];
 
-  if (setCookies.length === 0) {
-    return;
-  }
+  if (setCookies.length === 0) return;
 
   const cookieStore = await cookies();
 
@@ -119,62 +96,40 @@ async function copyResponseCookies(response: Response): Promise<void> {
   }
 }
 
-export async function serverApiRequest<T>(
-  path: string,
-  options: ServerApiRequestOptions<T> = {},
-): Promise<T> {
-  const [cookieStore, requestHeaders] = await Promise.all([cookies(), headers()]);
-  const cookieHeader = cookieStore
-    .getAll()
-    .map((cookie) => `${cookie.name}=${cookie.value}`)
-    .join("; ");
-  const origin = requestHeaders.get("origin");
-  const secFetchSite = requestHeaders.get("sec-fetch-site");
+function apiBaseUrl(): string {
+  const url = (process.env.API_URL ?? "http://localhost:3001").replace(/\/$/, "");
 
-  let response: Response;
-
-  try {
-    response = await fetch(`${apiBaseUrl()}/api/v1${path}`, {
-      method: options.method ?? "GET",
-      cache: "no-store",
-      headers: {
-        Accept: "application/json",
-        ...(cookieHeader ? { Cookie: cookieHeader } : {}),
-        ...(origin ? { Origin: origin } : {}),
-        ...(secFetchSite ? { "Sec-Fetch-Site": secFetchSite } : {}),
-        ...(options.body === undefined ? {} : { "Content-Type": "application/json" }),
-      },
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
-    });
-  } catch {
-    throw new ApiError(0, "Unable to reach the server. Please try again.");
-  }
-
-  await copyResponseCookies(response);
-
-  if (!response.ok) {
-    const body: unknown = await response.json().catch(() => null);
-
-    throw new ApiError(response.status, messageFromBody(body, response.status));
-  }
-
-  if (!options.schema) {
-    return undefined as T;
-  }
-
-  let payload: unknown;
-
-  try {
-    payload = await response.json();
-  } catch {
-    throw new ApiError(500, "The server returned an unexpected response.");
-  }
-
-  const parsed = options.schema.safeParse(payload);
-
-  if (!parsed.success) {
-    throw new ApiError(500, "The server returned an unexpected response.");
-  }
-
-  return parsed.data;
+  return `${url}/api/v1`;
 }
+
+/**
+ * Server-side counterpart to `apiRequest`. Server Actions cannot use the
+ * browser's cookie jar or Next's `/api` rewrite, so this helper builds an
+ * absolute API URL and forwards the incoming session cookies.
+ */
+export const serverApiRequest = ofetch.create({
+  baseURL: apiBaseUrl(),
+  cache: "no-store",
+  async onRequest({ options }) {
+    const [cookieStore, requestHeaders] = await Promise.all([cookies(), headers()]);
+    const outgoingHeaders = new Headers(options.headers);
+    const cookieHeader = cookieStore
+      .getAll()
+      .map((cookie) => `${cookie.name}=${cookie.value}`)
+      .join("; ");
+    const origin = requestHeaders.get("origin");
+    const secFetchSite = requestHeaders.get("sec-fetch-site");
+
+    if (cookieHeader && !outgoingHeaders.has("cookie")) {
+      outgoingHeaders.set("cookie", cookieHeader);
+    }
+    if (origin && !outgoingHeaders.has("origin")) {
+      outgoingHeaders.set("origin", origin);
+    }
+    if (secFetchSite && !outgoingHeaders.has("sec-fetch-site")) {
+      outgoingHeaders.set("sec-fetch-site", secFetchSite);
+    }
+
+    options.headers = outgoingHeaders;
+  },
+});

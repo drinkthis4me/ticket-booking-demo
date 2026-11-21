@@ -1,11 +1,9 @@
-import {
-  signInResponseSchema,
-  signUpResponseSchema,
-  type ForgotPasswordDto,
-  type SignInDto,
-  type SignInResponse,
-  type SignUpDto,
-  type SignUpResponse,
+import type {
+  ForgotPasswordDto,
+  SignInDto,
+  SignInResponse,
+  SignUpDto,
+  SignUpResponse,
 } from "@ticket-booking/types";
 
 import { apiRequest } from "./http";
@@ -13,11 +11,11 @@ import { apiRequest } from "./http";
 /** Auth endpoints used by the consumer app. All paths are relative to `/api/v1`. */
 export const authApi = {
   signIn(body: SignInDto): Promise<SignInResponse> {
-    return apiRequest("/auth/sign-in", { method: "POST", body, schema: signInResponseSchema });
+    return apiRequest("/auth/sign-in", { method: "POST", body });
   },
 
   signUp(body: SignUpDto): Promise<SignUpResponse> {
-    return apiRequest("/auth/sign-up", { method: "POST", body, schema: signUpResponseSchema });
+    return apiRequest("/auth/sign-up", { method: "POST", body });
   },
 
   requestPasswordReset(body: ForgotPasswordDto): Promise<void> {

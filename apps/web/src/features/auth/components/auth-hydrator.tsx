@@ -1,18 +1,21 @@
 "use client";
 
 import { useEffect } from "react";
+import type { UserResponse } from "@ticket-booking/types";
 
 import { useAuthStore } from "@/store/auth-store";
 
 /**
- * Reads the demo session from local storage after hydration. Keeping the
- * server render signed out avoids a hydration mismatch; the header settles on
- * the stored state immediately after mount.
+ * Seeds the client store with the session the server confirmed via `/me`.
+ * Rendering starts signed out on both server and client, so there is no
+ * hydration mismatch; the store settles on the real session right after mount.
  */
-export function AuthHydrator() {
+export function AuthHydrator({ user }: { user: UserResponse | null }) {
+  const setUser = useAuthStore((state) => state.setUser);
+
   useEffect(() => {
-    void useAuthStore.persist.rehydrate();
-  }, []);
+    setUser(user);
+  }, [setUser, user]);
 
   return null;
 }

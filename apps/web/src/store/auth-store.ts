@@ -1,40 +1,31 @@
 "use client";
 
-import type { SignInResponse } from "@ticket-booking/types";
+import type { UserResponse } from "@ticket-booking/types";
 import { create } from "zustand";
-import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
+import { devtools } from "zustand/middleware";
 
 type AuthState = {
-  user: SignInResponse | null;
-  signIn: (user: SignInResponse) => void;
+  user: UserResponse | null;
+  /** Mirror the server-confirmed session, including the signed-out case. */
+  setUser: (user: UserResponse | null) => void;
+  signIn: (user: UserResponse) => void;
   signOut: () => void;
 };
 
-const serverStorage: StateStorage = {
-  getItem: () => null,
-  setItem: () => {},
-  removeItem: () => {},
-};
-
 /**
- * Cross-page user info. The server owns the session cookie; this store only
- * mirrors the signed-in user so the header and other pages can react without
- * an extra round trip. Rehydration is handled by `AuthHydrator`.
+ * Client mirror of the session. The server owns the cookie and is the source
+ * of truth: `AuthHydrator` seeds this store from `/me` on every fresh page
+ * load. Nothing is persisted in browser storage, so a missing or expired
+ * cookie always resolves to a signed-out store.
  */
 export const useAuthStore = create<AuthState>()(
-  persist(
+  devtools(
     (set) => ({
       user: null,
+      setUser: (user) => set({ user }),
       signIn: (user) => set({ user }),
       signOut: () => set({ user: null }),
     }),
-    {
-      name: "livetickets.auth",
-      storage: createJSONStorage(() =>
-        typeof window === "undefined" ? serverStorage : localStorage,
-      ),
-      partialize: (state) => ({ user: state.user }),
-      skipHydration: true,
-    },
+    { name: "auth-store-dev" },
   ),
 );

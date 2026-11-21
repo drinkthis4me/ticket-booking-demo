@@ -5,7 +5,7 @@ import { Archivo } from "next/font/google";
 import { AuthHydrator } from "@/features/auth/components/auth-hydrator";
 import { SiteFooter } from "@/components/site-footer/site-footer";
 import { SiteHeader } from "@/components/site-header/site-header";
-
+import { resolveSession } from "@/lib/api/data-access-layer";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -25,11 +25,13 @@ export const viewport: Viewport = {
   themeColor: "#FAFBFC",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const user = await resolveSession();
+
   return (
     <html lang="en" className={`${archivo.variable} ${archivo.className}`}>
       <body className="bg-background text-foreground flex min-h-screen flex-col font-sans antialiased">
-        <AuthHydrator />
+        <AuthHydrator user={user} />
         <SiteHeader />
         <main id="main" className="flex-1">
           {children}

@@ -1,14 +1,16 @@
 "use server";
 
+import { FetchError } from "ofetch";
 import {
   forgotPasswordSchema,
-  signInResponseSchema,
   signInSchema,
   SignUpDto,
-  signUpResponseSchema,
   signUpSchema,
+  type SignUpResponse,
+  type SignInResponse,
+  signInResponseSchema,
 } from "@ticket-booking/types";
-import { serverApiRequest } from "@/lib/api/server-http";
+import { applySetCookieFromResponse, serverApiRequest } from "@/lib/api/server-http";
 import type {
   ForgotPasswordActionState,
   SignInActionState,
@@ -26,6 +28,14 @@ function firstIssueMessage(error: ValidationError, fallback: string): string {
 }
 
 function requestErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof FetchError) {
+    const data = error.data as { message?: unknown } | undefined;
+
+    if (typeof data?.message === "string" && data.message.length > 0) {
+      return data.message;
+    }
+  }
+
   return error instanceof Error && error.message.length > 0 ? error.message : fallback;
 }
 
@@ -43,13 +53,20 @@ export async function signInAction(
   }
 
   try {
-    const user = await serverApiRequest("/auth/sign-in", {
+    const res = await serverApiRequest.raw<SignInResponse>("/auth/sign-in", {
       method: "POST",
       body: parsed.data,
-      schema: signInResponseSchema,
     });
 
-    return { status: "success", message: null, user };
+    await applySetCookieFromResponse(res);
+
+    const parsedBody = signInResponseSchema.safeParse(res._data);
+
+    if (!parsedBody.success) {
+      return { status: "error", message: "Unexpected response format from server." };
+    }
+
+    return { status: "success", message: null, user: parsedBody.data };
   } catch (error) {
     return { status: "error", message: requestErrorMessage(error, "Unable to sign in.") };
   }
@@ -85,13 +102,20 @@ export async function signUpAction(
       password: parsed.data.password,
     };
 
-    const result = await serverApiRequest("/auth/sign-up", {
+    const res = await serverApiRequest.raw<SignUpResponse>("/auth/sign-up", {
       method: "POST",
       body,
-      schema: signUpResponseSchema,
     });
 
-    return { status: "success", message: null, email: result.email };
+    await applySetCookieFromResponse(res);
+
+    const registeredEmail = res._data?.email;
+
+    if (!registeredEmail) {
+      return { status: "error", message: "Unexpected response format from server." };
+    }
+
+    return { status: "success", message: null, email: registeredEmail };
   } catch (error) {
     return {
       status: "error",
@@ -130,7 +154,9 @@ export async function forgotPasswordAction(
 
 export async function signOutAction(): Promise<void> {
   try {
-    await serverApiRequest("/auth/sign-out", { method: "POST" });
+    const res = await serverApiRequest.raw("/auth/sign-out", { method: "POST" });
+
+    await applySetCookieFromResponse(res);
   } catch {
     // Signing out is idempotent. The client clears its local state regardless.
   }

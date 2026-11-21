@@ -53,6 +53,9 @@ function apiResponse(
   return {
     ok: status >= 200 && status < 300,
     status,
+    // ofetch only parses responses that expose a body.
+    body: JSON.stringify(body),
+    text: async () => JSON.stringify(body),
     json: async () => body,
     headers: {
       get: (name: string) => (name.toLowerCase() === "set-cookie" ? setCookies.join(", ") : null),
@@ -96,13 +99,14 @@ describe("auth Server Actions", () => {
       expect.objectContaining({
         method: "POST",
         body: JSON.stringify({ email: "james@example.com", password: "tickets123" }),
-        headers: expect.objectContaining({
-          Cookie: "__Host-sid=existing-session",
-          Origin: "http://localhost:3000",
-          "Sec-Fetch-Site": "same-origin",
-        }),
       }),
     );
+
+    const outgoingHeaders = fetchMock.mock.calls[0]![1].headers as Headers;
+
+    expect(outgoingHeaders.get("cookie")).toBe("__Host-sid=existing-session");
+    expect(outgoingHeaders.get("origin")).toBe("http://localhost:3000");
+    expect(outgoingHeaders.get("sec-fetch-site")).toBe("same-origin");
     expect(cookieStore.set).toHaveBeenCalledWith(
       expect.objectContaining({
         name: "__Host-sid",

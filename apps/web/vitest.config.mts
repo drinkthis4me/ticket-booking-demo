@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 
@@ -12,5 +13,8 @@ export default defineConfig({
   },
   resolve: {
     tsconfigPaths: true,
+    alias: {
+      "server-only": fileURLToPath(new URL("./test/__mocks__/server-only.ts", import.meta.url)),
+    },
   },
 });
