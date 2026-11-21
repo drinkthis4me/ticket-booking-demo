@@ -2,6 +2,7 @@ import "dotenv/config";
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
+import { PasswordHasher } from "@nestjs/authentication";
 
 const connectionString = process.env.DATABASE_URL;
 
@@ -9,7 +10,30 @@ const pool = new Pool({ connectionString });
 const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 
+const passwordHasher = new PasswordHasher();
+
 async function main() {
+  const adminEmail = "admin@test.org";
+  const adminPassword = "password";
+  const passwordHash = await passwordHasher.hash(adminPassword);
+
+  const admin = await prisma.user.upsert({
+    where: { email: adminEmail },
+    update: {
+      role: ["customer", "admin"],
+      passwordHash,
+    },
+    create: {
+      email: adminEmail,
+      emailVerified: true,
+      passwordHash,
+      role: ["customer", "admin"],
+      name: "Admin",
+    },
+  });
+
+  console.log(`Seeded admin user: ${admin.email} (id: ${admin.id})`);
+
   console.log("Starting raw SQL database seed...");
 
   await prisma.$transaction(async (tx) => {

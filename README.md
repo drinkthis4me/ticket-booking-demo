@@ -67,6 +67,7 @@ pnpm exec turbo run typecheck
 pnpm exec turbo run lint
 pnpm exec turbo run format
 pnpm exec turbo run quality
+pnpm exec turbo run e2e
 ```
 
 ## Project-level Commands
@@ -86,6 +87,9 @@ pnpm --filter @ticket-booking/server typecheck
 pnpm --filter @ticket-booking/types dev
 pnpm --filter @ticket-booking/types build
 pnpm --filter @ticket-booking/types typecheck
+
+# E2E package
+pnpm --filter @ticket-booking/playwright-web e2e --only # Testing without running the application's build
 ```
 
 ## URLs

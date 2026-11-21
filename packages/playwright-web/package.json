@@ -1,0 +1,16 @@
+{
+  "name": "@ticket-booing/playwright-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@ticket-booking/typescript-config": "workspace:*",
+    "@types/node": "^26.6.6"
+  }
+}
