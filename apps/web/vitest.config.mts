@@ -14,7 +14,7 @@ export default defineConfig({
   resolve: {
     tsconfigPaths: true,
     alias: {
-      "server-only": fileURLToPath(new URL("./test/__mocks__/server-only.ts", import.meta.url)),
+      "server-only": fileURLToPath(new URL("./tests/__mocks__/server-only.ts", import.meta.url)),
     },
   },
 });

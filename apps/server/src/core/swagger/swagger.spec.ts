@@ -16,6 +16,7 @@ import { SessionsController } from "../../modules/auth/sessions.controller";
 import { CredentialsService } from "../../modules/auth/credentials.service";
 import { HEALTH_PATH, HealthController } from "../../modules/health/health.controller";
 import { MeController } from "../../modules/users/me.controller";
+import { UsersService } from "../../modules/users/users.service";
 import { API_TAGS } from "./api-tags";
 import { API_PREFIX, API_VERSION, createSwaggerDocument } from "./swagger.setup";
 import { zodToOpenApi } from "./zod-to-openapi";
@@ -36,6 +37,7 @@ async function createDocument() {
       { provide: SessionService, useValue: {} },
       { provide: EmailVerificationService, useValue: {} },
       { provide: PasswordResetService, useValue: {} },
+      { provide: UsersService, useValue: {} },
     ],
   })
     .overrideGuard(ThrottlerGuard)
@@ -131,6 +133,15 @@ describe("Swagger documentation", () => {
         },
       },
     });
+    expect(document.paths["/api/v1/auth/email-verification/send"]?.post?.requestBody).toMatchObject(
+      {
+        content: {
+          "application/json": {
+            schema: { properties: { email: { format: "email" } } },
+          },
+        },
+      },
+    );
     expect(document.paths["/api/v1/me"]?.get?.security).toEqual([{ session: [] }]);
   });
 });

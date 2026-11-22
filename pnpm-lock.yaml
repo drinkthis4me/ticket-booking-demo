@@ -164,6 +164,9 @@ settings:
 
 catalogs:
   default:
+    dotenv:
+      specifier: ^18.0.10
+      version: 18.0.10
     lucide-react:
       specifier: ^1.72.0
       version: 1.72.0
@@ -287,7 +290,7 @@ importers:
         specifier: ^8.23.1
         version: 8.23.1
       dotenv:
-        specifier: ^18.0.10
+        specifier: 'catalog:'
         version: 18.0.10
       pg:
         specifier: ^8.23.1
@@ -389,6 +392,12 @@ importers:
       '@types/node':
         specifier: ^26.6.6
         version: 26.6.6
+      dotenv:
+        specifier: 'catalog:'
+        version: 18.0.10
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
 
   packages/types:
     dependencies:

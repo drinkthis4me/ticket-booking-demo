@@ -1,16 +1,19 @@
 {
-  "name": "@ticket-booing/playwright-web",
-  "version": "1.0.0",
+  "name": "@ticket-booking/playwright-web",
+  "version": "0.0.0",
   "private": true,
-  "description": "",
+  "description": "E2E testing project",
   "type": "module",
-  "main": "index.js",
   "scripts": {
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "e2e:ui": "playwright test --ui",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "@ticket-booking/typescript-config": "workspace:*",
-    "@types/node": "^26.6.6"
+    "@types/node": "^26.6.6",
+    "dotenv": "catalog:",
+    "typescript": "catalog:"
   }
 }

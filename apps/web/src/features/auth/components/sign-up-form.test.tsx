@@ -1,13 +1,14 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { push, actionMock } = vi.hoisted(() => ({ push: vi.fn(), actionMock: vi.fn() }));
+const { actionMock } = vi.hoisted(() => ({ actionMock: vi.fn() }));
 
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push }),
+vi.mock("@/lib/api/http", () => ({
+  apiRequest: vi.fn(),
 }));
 
 import type { SignUpAction } from "@/features/auth/lib/auth-action-state";
+import { apiRequest } from "@/lib/api/http";
 import { routes } from "@/lib/routes";
 import { useAuthStore } from "@/store/auth-store";
 
@@ -15,15 +16,29 @@ import { SignUpForm } from "./sign-up-form";
 
 const action = actionMock as unknown as SignUpAction;
 
+function submitValidForm() {
+  fireEvent.change(screen.getByLabelText("Email"), {
+    target: { value: " James@Example.com " },
+  });
+  fireEvent.change(screen.getByLabelText("Password"), {
+    target: { value: "tickets123" },
+  });
+  fireEvent.change(screen.getByLabelText("Confirm password"), {
+    target: { value: "tickets123" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+}
+
 describe("SignUpForm", () => {
   beforeEach(() => {
-    push.mockReset();
     actionMock.mockReset();
+    vi.mocked(apiRequest).mockReset();
     actionMock.mockResolvedValue({
       status: "success",
       message: null,
       email: "james@example.com",
     });
+    vi.mocked(apiRequest).mockResolvedValue(undefined);
     useAuthStore.setState({ user: null });
   });
 
@@ -57,30 +72,61 @@ describe("SignUpForm", () => {
     expect(actionMock).not.toHaveBeenCalled();
   });
 
-  it("shows confirmation only after a successful sign-up", async () => {
+  it("shows the verification-required message without signing the visitor in", async () => {
     render(<SignUpForm action={action} />);
 
-    fireEvent.change(screen.getByLabelText("Email"), {
-      target: { value: " James@Example.com " },
-    });
-    fireEvent.change(screen.getByLabelText("Password"), {
-      target: { value: "tickets123" },
-    });
-    fireEvent.change(screen.getByLabelText("Confirm password"), {
-      target: { value: "tickets123" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    submitValidForm();
 
-    expect(await screen.findByText("Check your email to verify your account.")).toBeTruthy();
-    expect(screen.getByText(/We sent a verification link to james@example.com/)).toBeTruthy();
+    await waitFor(() => expect(actionMock).toHaveBeenCalled());
 
     const formData = actionMock.mock.calls[0]?.[1] as FormData | undefined;
 
     expect(formData?.get("email")).toBe("James@Example.com");
     expect(formData?.get("password")).toBe("tickets123");
     expect(formData?.get("confirmPassword")).toBe("tickets123");
-    expect(push).not.toHaveBeenCalled();
+    expect((await screen.findByText(/Verify your email to buy tickets/)).textContent).toContain(
+      "james@example.com",
+    );
+    expect(screen.queryByRole("button", { name: "Create account" })).toBeNull();
     expect(useAuthStore.getState().user).toBeNull();
+  });
+
+  it("resends a link to the submitted address, confirms, and starts the cooldown", async () => {
+    render(<SignUpForm action={action} />);
+
+    submitValidForm();
+
+    const resend = await screen.findByRole("button", { name: "Resend" });
+
+    fireEvent.click(resend);
+
+    await waitFor(() =>
+      expect(apiRequest).toHaveBeenCalledWith("/auth/email-verification/send", {
+        method: "POST",
+        body: { email: "james@example.com" },
+      }),
+    );
+    expect(await screen.findByText("Check spam if you don't see it within a minute.")).toBeTruthy();
+    expect(resend.textContent).toContain("Resend in");
+    expect((resend as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("keeps resend available when the request fails", async () => {
+    vi.mocked(apiRequest).mockRejectedValueOnce(new Error("offline"));
+
+    render(<SignUpForm action={action} />);
+
+    submitValidForm();
+
+    const resend = await screen.findByRole("button", { name: "Resend" });
+
+    fireEvent.click(resend);
+
+    await waitFor(() => expect(apiRequest).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText("Check spam if you don't see it within a minute.")).toBeNull();
+    expect((screen.getByRole("button", { name: "Resend" }) as HTMLButtonElement).disabled).toBe(
+      false,
+    );
   });
 
   it("surfaces an action error", async () => {
@@ -91,21 +137,12 @@ describe("SignUpForm", () => {
 
     render(<SignUpForm action={action} />);
 
-    fireEvent.change(screen.getByLabelText("Email"), {
-      target: { value: "james@example.com" },
-    });
-    fireEvent.change(screen.getByLabelText("Password"), {
-      target: { value: "tickets123" },
-    });
-    fireEvent.change(screen.getByLabelText("Confirm password"), {
-      target: { value: "tickets123" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    submitValidForm();
 
     expect((await screen.findByRole("alert")).textContent).toContain(
       "An account with that email already exists",
     );
-    expect(push).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Verify your email to buy tickets/)).toBeNull();
     expect(useAuthStore.getState().user).toBeNull();
   });
 });

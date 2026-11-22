@@ -60,6 +60,7 @@ vi.mock("next/navigation", () => ({
     forward: vi.fn(),
     prefetch: vi.fn(),
   }),
+  usePathname: () => "/",
 }));
 
 vi.mock("embla-carousel-react", async () => {

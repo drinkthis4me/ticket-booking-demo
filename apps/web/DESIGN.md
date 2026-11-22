@@ -980,14 +980,50 @@ As specified in 10.14. One centered column, no marketing chrome, no images, no f
 
 - Sign in is a left-aligned 5-column block, not a centered card. H1 “Sign in” at `display-2`, 48px email field and password field.
 - The 7-column side is not a marketing panel: one short line at most (“Your tickets, order history, and entry codes in one place.”), no image, no testimonial.
-- After submit: “Check your email. The link expires in 15 minutes.” with “Use a different email”.
 - Expired or reused link: “That link has expired. Send a new one.” with “Send a new link”.
 - No social sign-in, no account chooser in v1.
-- Account: title “Account” at `display-3`; email as plain text, marketing preference checkbox (unchecked by default), “My tickets” link, and a secondary “Sign out”. No destructive red.
-- Checkout creates or finds the account by email. Browsing, seat selection, and payment never require sign-in. The confirmation email carries the one-time link.
+- Account: title “Account” at `display-3`; email as plain text, marketing preference checkbox (unchecked by default), “My tickets” link, and a secondary “Sign out”. No destructive red. An account settings page (change password, delete account, etc.) is planned and is out of scope here.
+
+- Sign-up: a successful sign-up sets no session cookies and does not sign the visitor in. Show the verification-required message with the address, and a “Resend” button that requests a fresh link for that address. The send endpoint responds 204 whether or not a link was sent; on success show the confirmation dialog and start the 45s cooldown (“Resend in 45s”, tabular numerals). The confirmation dialog uses the same grammar as elsewhere: “Sent. Check spam if you don't see it within a minute.”
+
+- Checkout creates or finds the account by email. Browsing and seat selection never require sign-in; booking/checkout requires a verified account. The confirmation email carries the one-time link.
+
+- Unverified accounts cannot sign in; sign-in reports the same error as invalid credentials. Verification starts from the sign-up confirmation or the emailed link, not from a session banner.
+
 - Compact: full-width form, 48px controls, left aligned, no centered layout.
 
-### 11.11 Admin
+### 11.11 Account verifying
+
+Route: `/verify-email?token=verification_token`.
+
+**Job:** consume the single-use email verification token.
+
+- Public route; token in query string; no session required.
+
+- Calls `POST /api/v1/auth/email-verification/verify` with `{ token }`.
+
+- States:
+
+  - **Pending:** primary action disabled, label “Verifying…”, `aria-busy="true"`, no spinner; the page keeps its frame without layout shift.
+
+  - **Success (204):** confirmation message and a link to sign in.
+
+    - Confirmation copy: “Email verified. Sign in and start booking tickets.”
+    - Primary action: “Sign in” → `/sign-in`.
+
+  - **Expired (400):**
+
+    - Copy: “Link expired. Enter your email and we’ll send a new verification link.”
+    - Resend: 48px email field and primary button “Send a new link” that POSTs `{ email }` to `/api/v1/auth/email-verification/send`.
+    - On success (204): show the confirmation dialog “Sent. Check spam if you don't see it within a minute.” and start the 45s cooldown (“Send a new link in 45s”, tabular numerals). The endpoint returns 204 for unknown and already-verified addresses too.
+
+  - **Error:** inline alert with Signal title “Something went wrong” and plain description “We couldn’t verify your email. Enter your email and we’ll send a new verification link.”
+    - The same email field and “Send a new link” action as the expired state.
+    - A “Contact support” link to `/support`.
+
+- The visitor has no session on this route, so resend is keyed by the address they enter, never by a session. Buying requires a verified account; browsing and seat selection do not (see 11.10).
+
+### 11.12 Admin
 
 - **Events list:** table of title, venue, date, status, on-sale date, sold/total. Filters by status and venue. Primary “New event”.
 - **Event editor:** title, description, venue, date/time, doors, age, hero image, on-sale date, status. Two-column form on wide; collapse to one column when the editor pane is narrower than 720px (container query, not a new viewport breakpoint).
@@ -1039,18 +1075,20 @@ Plain, specific, calm. Write as the box office would speak to a customer at the 
 
 ### 13.2 Action vocabulary
 
-| Moment        | Copy                             | Result                     |
-| ------------- | -------------------------------- | -------------------------- |
-| Browse CTA    | `Browse events`                  | Browse page                |
-| Event CTA     | `Find seats`                     | Seat map                   |
-| Section link  | `View map`                       | Seat map scoped to section |
-| Selection CTA | `Hold 2 seats`                   | Hold created, timer starts |
-| After hold    | `Continue to payment`            | Checkout                   |
-| Payment       | `Pay $128.00`                    | Confirmation               |
-| Confirmation  | `You’re in.`                     | Ticket stub                |
-| Ticket access | `View my tickets`                | My tickets                 |
-| Sign in       | `Email me a sign-in link`        | One-time link sent         |
-| Remove        | `Remove` → toast `Seat removed.` | Seat released              |
+| Moment                        | Copy                                         | Result                     |
+| ----------------------------- | -------------------------------------------- | -------------------------- |
+| Browse CTA                    | `Browse events`                              | Browse page                |
+| Event CTA                     | `Find seats`                                 | Seat map                   |
+| Section link                  | `View map`                                   | Seat map scoped to section |
+| Selection CTA                 | `Hold 2 seats`                               | Hold created, timer starts |
+| After hold                    | `Continue to payment`                        | Checkout                   |
+| Payment                       | `Pay $128.00`                                | Confirmation               |
+| Confirmation                  | `You’re in.`                                 | Ticket stub                |
+| Ticket access                 | `View my tickets`                            | My tickets                 |
+| Sign in                       | `Email me a sign-in link`                    | One-time link sent         |
+| Resend verification (sign-up) | `Resend` → `Resend in 45s`                   | New verification link sent |
+| Resend verification (verify)  | `Send a new link` → `Send a new link in 45s` | New verification link sent |
+| Remove                        | `Remove` → toast `Seat removed.`             | Seat released              |
 
 One action keeps one name through the flow. “Hold” is the product term; “reserve” does not appear. “Seats” while choosing, “tickets” after payment.
 
@@ -1067,20 +1105,23 @@ One action keeps one name through the flow. “Hold” is the product term; “r
 
 ### 13.4 States and errors
 
-| Situation                   | Copy                                                                             | Action                                |
-| --------------------------- | -------------------------------------------------------------------------------- | ------------------------------------- |
-| No search results           | `No events match “jazz in Baltimore”. Try a city or a different date.`           | `Clear filters` / `Browse all events` |
-| Seat taken during selection | `Balcony C, row C, seat 4 was just taken. We removed it from your selection.`    | Dismiss                               |
-| Hold creation conflict      | `Balcony C, row C, seat 4 was taken before your hold started. Nothing was held.` | `Select seats again`                  |
-| Hold expired                | `Your hold expired. The seats went back on sale.`                                | `Select seats again`                  |
-| Payment declined            | `Your card was declined. Nothing was charged. Try another card.`                 | Focus payment fields                  |
-| Network failure             | `We couldn’t load the seat map. Check your connection and try again.`            | `Try again`                           |
-| Sold out                    | `This show is sold out. Join the waitlist to hear if seats are released.`        | `Join waitlist`                       |
-| Max seats                   | `Only 8 seats per order. Remove a seat to add another.`                          | Dismiss                               |
-| No tickets                  | `No tickets yet. When you book, they’ll appear here and in your email.`          | `Browse events`                       |
-| Sign-in link sent           | `Check your email. The link expires in 15 minutes.`                              | `Use a different email`               |
-| Sign-in link expired        | `That link has expired. Send a new one.`                                         | `Send a new link`                     |
-| Empty venue/section         | `No seats are currently for sale in this section.`                               | `View all sections`                   |
+| Situation                           | Copy                                                                                      | Action                                |
+| ----------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------- |
+| No search results                   | `No events match “jazz in Baltimore”. Try a city or a different date.`                    | `Clear filters` / `Browse all events` |
+| Seat taken during selection         | `Balcony C, row C, seat 4 was just taken. We removed it from your selection.`             | Dismiss                               |
+| Hold creation conflict              | `Balcony C, row C, seat 4 was taken before your hold started. Nothing was held.`          | `Select seats again`                  |
+| Hold expired                        | `Your hold expired. The seats went back on sale.`                                         | `Select seats again`                  |
+| Payment declined                    | `Your card was declined. Nothing was charged. Try another card.`                          | Focus payment fields                  |
+| Network failure                     | `We couldn’t load the seat map. Check your connection and try again.`                     | `Try again`                           |
+| Sold out                            | `This show is sold out. Join the waitlist to hear if seats are released.`                 | `Join waitlist`                       |
+| Max seats                           | `Only 8 seats per order. Remove a seat to add another.`                                   | Dismiss                               |
+| No tickets                          | `No tickets yet. When you book, they’ll appear here and in your email.`                   | `Browse events`                       |
+| Sign-in link sent                   | `Check your email. The link expires in 15 minutes.`                                       | `Use a different email`               |
+| Sign-in link expired                | `That link has expired. Send a new one.`                                                  | `Send a new link`                     |
+| Verification required after sign-up | `We sent a verification link to {email}. Verify your email to buy tickets`                | `Resend`                              |
+| Verification link expired           | `Link expired. Enter your email and we’ll send a new verification link.`                  | `Send a new link`                     |
+| Verification failed                 | `We couldn’t verify your email. Enter your email and we’ll send a new verification link.` | `Send a new link` / `Contact support` |
+| Empty venue/section                 | `No seats are currently for sale in this section.`                                        | `View all sections`                   |
 
 No destructive confirmation for removing an unheld seat. Cancelling a paid booking follows policy and uses a confirmation dialog with the refund amount stated.
 
@@ -1340,6 +1381,10 @@ Before shipping any screen:
 - [ ] Empty, error, and loading states exist for every fetch.
 - [ ] Print preview of the ticket is legible and the QR scans.
 - [ ] Copy contains no exclamation marks, jokes, or invented urgency.
+- [ ] Successful sign-up sets no session and shows the verification-required message with a “Resend” action.
+- [ ] Resend cooldown and confirmation dialog behave as specified in 11.10.
+- [ ] The verify page handles expired and error responses with an email field and a “Send a new link” action; success points to sign-in.
+- [ ] Buying requires a verified account; browsing and seat selection do not.
 
 ---
 
@@ -1360,6 +1405,7 @@ Before shipping any screen:
 - General admission is out of scope for v1. If added, it needs a quantity stepper and a non-map selection state; do not reuse the assigned-seat map.
 - Browse is list-based. There is no geographic map discovery, recommendation rail, or dynamic pricing in v1.
 - The waiting room is below-the-line and uses the centered single-column layout.
+- Unverified accounts cannot sign in; verification is resumed from the sign-up confirmation or the emailed link, not from a session banner.
 
 **Open decisions**
 

@@ -43,6 +43,13 @@ export const resetPasswordSchema: z.ZodObject<{
 });
 export type ResetPasswordDto = z.infer<typeof resetPasswordSchema>;
 
+export const sendVerificationEmailSchema: z.ZodObject<{
+  email: z.ZodType<string>;
+}> = z.object({
+  email: emailSchema,
+});
+export type SendVerificationEmailDto = z.infer<typeof sendVerificationEmailSchema>;
+
 export const verifyEmailSchema: z.ZodObject<{
   token: z.ZodString;
 }> = z.object({

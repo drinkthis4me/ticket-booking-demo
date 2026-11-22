@@ -8,6 +8,18 @@
     { "action": "shell", "resource": "git show *", "effect": "allow" },
     { "action": "shell", "resource": "git grep *", "effect": "allow" },
   ],
+  "agents": {
+    "test-writer": {
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "*.test.*", "effect": "allow" },
+        { "action": "edit", "resource": "*.spec.*", "effect": "allow" },
+        { "action": "edit", "resource": "tests/**", "effect": "allow" },
+        { "action": "edit", "resource": "__tests__/**", "effect": "allow" },
+        { "action": "edit", "resource": "__tests__/**", "effect": "allow" },
+      ],
+    },
+  },
   "mcp": {
     "servers": {
       "next-devtools": {

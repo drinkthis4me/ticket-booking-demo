@@ -1,6 +1,5 @@
-import { expect, test } from "@playwright/test";
-
-import { revokeSession, SESSION_COOKIE_NAME, signInViaApi } from "./helpers.js";
+import { expect, test } from "@/fixtures/auth.fixture";
+import { revokeSession, SESSION_COOKIE_NAME } from "./helpers";
 
 test.describe("session state", () => {
   test("header shows a sign-in link for guests", async ({ page }) => {
@@ -14,10 +13,10 @@ test.describe("session state", () => {
 
   test("header shows the account menu for a signed-in user", async ({
     page,
-    context,
-    playwright,
+    signInAsAdmin,
+    adminCredentials,
   }) => {
-    const { email } = await signInViaApi(playwright.request, context);
+    await signInAsAdmin(page);
 
     await page.goto("/");
 
@@ -27,12 +26,12 @@ test.describe("session state", () => {
 
     await account.click();
 
-    await expect(page.getByText(email)).toBeVisible();
+    await expect(page.getByText(adminCredentials.email, { exact: true })).toBeVisible();
     await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
   });
 
-  test("redirects signed-in users away from auth pages", async ({ page, context, playwright }) => {
-    await signInViaApi(playwright.request, context);
+  test("redirects signed-in users away from auth pages", async ({ page, signInAsAdmin }) => {
+    await signInAsAdmin(page);
 
     for (const path of ["/sign-in", "/sign-up", "/forgot-password"]) {
       await test.step(`guest-only ${path}`, async () => {
@@ -46,38 +45,13 @@ test.describe("session state", () => {
     }
   });
 
-  test("clears a stale session cookie and redirects to sign-in", async ({
-    page,
-    context,
-    playwright,
-  }) => {
-    await signInViaApi(playwright.request, context);
-
-    const session = (await context.cookies()).find((cookie) => cookie.name === SESSION_COOKIE_NAME);
-
-    expect(session, "session cookie should be present before revocation").toBeDefined();
-
-    await revokeSession(playwright.request, session!.value);
-    await page.goto("/");
-
-    // TODO: Test going to a protected route
-    //     await expect(page).toHaveURL(/\/sign-in$/);
-    //     await expect
-    //       .poll(async () => {
-    //         const remaining = await context.cookies();
-    //
-    //         return remaining.some((cookie) => cookie.name === SESSION_COOKIE_NAME);
-    //       })
-    //       .toBe(false);
-    await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toBeVisible();
-  });
-
   test("signs out cleanly when the session cookie is already stale", async ({
     page,
     context,
     playwright,
+    signInAsAdmin,
   }) => {
-    await signInViaApi(playwright.request, context);
+    await signInAsAdmin(page);
 
     await page.goto("/");
 

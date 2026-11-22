@@ -52,17 +52,6 @@ export class AuthController {
     const user = await this.credentialsService.register(body.email, body.password);
 
     if (user) {
-      try {
-        await this.signInService.signIn(user.id, { method: "password" });
-      } catch (error) {
-        // The account exists now. Failing the request would make the client
-        // retry and land on the "address already taken" path, so log it and
-        // let them sign in instead.
-        AuthController.logger.error(
-          `Could not sign in user ${user.id} after sign-up: ${errorMessage(error)}`,
-        );
-      }
-
       // A fresh account needs its address verified. A delivery failure must
       // not fail the sign-up: the user can ask for another link later.
       try {
@@ -89,7 +78,7 @@ export class AuthController {
   async signIn(@Body({ schema: signInSchema }) body: SignInDto) {
     const user = await this.credentialsService.verify(body.email, body.password);
 
-    if (!user) {
+    if (!user || !user.emailVerified) {
       throw new UnauthorizedException("Invalid email or password");
     }
 

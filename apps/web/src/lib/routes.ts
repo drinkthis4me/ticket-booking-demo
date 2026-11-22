@@ -11,6 +11,7 @@ export const routes = {
   tickets: "/tickets",
   signIn: "/sign-in",
   signUp: "/sign-up",
+  verifyEmail: "/verify-email",
   forgotPassword: "/forgot-password",
   clearSession: "/api/auth/session/clear",
   account: "/account",

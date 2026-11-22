@@ -97,12 +97,18 @@ from the root).
 
 Pages that exist today:
 
+| Path                   | Description                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------- |
+| `/`                    | Home page                                                                       |
+| `/sign-in`             | Sign in                                                                         |
+| `/sign-up`             | Create an account                                                               |
+| `/forgot-password`     | Request a password reset                                                        |
+| `/verify-email?token=` | Email verification page. Nestjs server send this link to newly registered user. |
+
+Route handlers:
+
 | Path                      | Description                                               |
 | ------------------------- | --------------------------------------------------------- |
-| `/`                       | Home page                                                 |
-| `/sign-in`                | Sign in                                                   |
-| `/sign-up`                | Create an account                                         |
-| `/forgot-password`        | Request a password reset                                  |
 | `/api/auth/session/clear` | Clears a stale session cookie and redirects to `/sign-in` |
 
 `src/proxy.ts` (the Next.js 16 replacement for middleware) performs optimistic

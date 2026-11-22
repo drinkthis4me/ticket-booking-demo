@@ -1,6 +1,5 @@
-import { expect, test } from "@playwright/test";
-
-import { createAccount, fillField, TEST_PASSWORD, uniqueEmail } from "./helpers.js";
+import { test, expect } from "@/fixtures/auth.fixture";
+import { fillField, uniqueEmail } from "./helpers";
 
 test.describe("/sign-in", () => {
   test("shows the sign-in form and account links", async ({ page }) => {
@@ -44,14 +43,10 @@ test.describe("/sign-in", () => {
     await expect(page).toHaveURL(/\/sign-in$/);
   });
 
-  test("signs in, shows the account, and signs out", async ({ page, request }) => {
-    const email = uniqueEmail("sign-in");
-
-    await createAccount(request, email);
-
+  test("signs in, shows the account, and signs out", async ({ page, adminCredentials }) => {
     await page.goto("/sign-in");
-    await fillField(page, "Email", email);
-    await fillField(page, "Password", TEST_PASSWORD);
+    await fillField(page, "Email", adminCredentials.email);
+    await fillField(page, "Password", adminCredentials.password);
     await page.getByRole("button", { name: "Sign in" }).click();
 
     await expect(page).toHaveURL("/");
@@ -59,7 +54,7 @@ test.describe("/sign-in", () => {
 
     await page.getByRole("button", { name: "Account" }).click();
 
-    await expect(page.getByText(email)).toBeVisible();
+    await expect(page.getByText(adminCredentials.email, { exact: true })).toBeVisible();
 
     await page.getByRole("menuitem", { name: "Sign out" }).click();
 

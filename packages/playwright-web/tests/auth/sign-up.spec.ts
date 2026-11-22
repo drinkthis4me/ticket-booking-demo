@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { fillField, TEST_PASSWORD, uniqueEmail } from "./helpers.js";
+import { fillField, TEST_PASSWORD, uniqueEmail } from "./helpers";
 
 test.describe("/sign-up", () => {
   test("shows the sign-up form and sign-in link", async ({ page }) => {
@@ -41,19 +41,23 @@ test.describe("/sign-up", () => {
     await expect(page).toHaveURL(/\/sign-up$/);
   });
 
-  test("asks for email verification after creating an account", async ({ page }) => {
-    const email = uniqueEmail("sign-up");
-
+  test("shows verification messages", async ({ page }) => {
+    const testEmail = uniqueEmail("sign-up");
     await page.goto("/sign-up");
-    await fillField(page, "Email", email);
+    await fillField(page, "Email", testEmail);
     await fillField(page, "Password", TEST_PASSWORD);
     await fillField(page, "Confirm password", TEST_PASSWORD);
     await page.getByRole("button", { name: "Create account" }).click();
-    await expect(page.getByText("Check your email to verify your account.")).toBeVisible();
-    await expect(page.getByText(`We sent a verification link to ${email}.`)).toBeVisible();
-    await expect(page.locator("main").getByRole("link", { name: "sign in" })).toHaveAttribute(
+
+    await expect(
+      page.getByText(
+        `We sent a verification link to ${testEmail}. Verify your email to buy tickets.`,
+      ),
+    ).toBeVisible();
+    await expect(page.locator("main").getByRole("link", { name: "Sign in" })).toHaveAttribute(
       "href",
       "/sign-in",
     );
+    await expect(page.getByRole("button", { name: "Resend" })).toBeVisible();
   });
 });

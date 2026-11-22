@@ -66,22 +66,19 @@ describe("AuthController", () => {
   describe("signUp", () => {
     const body = { email: user.email, password: "correct horse" };
 
-    it("creates the account and signs the new user in", async () => {
+    it("creates the account without starting a session", async () => {
       const { controller, credentialsService, signInService } = createController();
       credentialsService.register.mockResolvedValue(user);
-      signInService.signIn.mockResolvedValue(undefined);
 
       await expect(controller.signUp(body)).resolves.toEqual({ email: body.email });
 
       expect(credentialsService.register).toHaveBeenCalledWith(user.email, "correct horse");
-      expect(signInService.signIn).toHaveBeenCalledWith("user-1", { method: "password" });
+      expect(signInService.signIn).not.toHaveBeenCalled();
     });
 
     it("sends a verification link for a newly created account", async () => {
-      const { controller, credentialsService, signInService, emailVerification } =
-        createController();
+      const { controller, credentialsService, emailVerification } = createController();
       credentialsService.register.mockResolvedValue(user);
-      signInService.signIn.mockResolvedValue(undefined);
 
       await controller.signUp(body);
 
@@ -120,15 +117,16 @@ describe("AuthController", () => {
       expect(signInService.signIn).not.toHaveBeenCalled();
     });
 
-    it("still returns success when auto sign-in fails after the account was created", async () => {
-      const { controller, credentialsService, signInService } = createController();
-      const error = vi.spyOn(Logger.prototype, "error").mockImplementation(() => undefined);
+    it("does not sign in when the verification email could not be sent", async () => {
+      const { controller, credentialsService, signInService, emailVerification } =
+        createController();
+      vi.spyOn(Logger.prototype, "error").mockImplementation(() => undefined);
       credentialsService.register.mockResolvedValue(user);
-      signInService.signIn.mockRejectedValue(new Error("redis unavailable"));
+      emailVerification.send.mockRejectedValue(new Error("redis unavailable"));
 
       await expect(controller.signUp(body)).resolves.toEqual({ email: body.email });
 
-      expect(error).toHaveBeenCalledWith(expect.stringContaining("after sign-up"));
+      expect(signInService.signIn).not.toHaveBeenCalled();
     });
   });
 
@@ -156,6 +154,17 @@ describe("AuthController", () => {
       await expect(
         controller.signIn({ email: user.email, password: "wrong" }),
       ).rejects.toBeInstanceOf(UnauthorizedException);
+
+      expect(signInService.signIn).not.toHaveBeenCalled();
+    });
+
+    it("rejects an unverified account without creating a session", async () => {
+      const { controller, credentialsService, signInService } = createController();
+      credentialsService.verify.mockResolvedValue({ ...user, emailVerified: false });
+      const result = controller.signIn({ email: user.email, password: "correct horse" });
+
+      await expect(result).rejects.toBeInstanceOf(UnauthorizedException);
+      await expect(result).rejects.toThrow("Invalid email or password");
 
       expect(signInService.signIn).not.toHaveBeenCalled();
     });

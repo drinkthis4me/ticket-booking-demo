@@ -1,31 +1,90 @@
-import { BadRequestException } from "@nestjs/common";
+import { BadRequestException, Logger } from "@nestjs/common";
 import type { EmailVerificationService } from "@nestjs/authentication";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { SafeUser } from "../users/user.types";
+import type { UsersService } from "../users/users.service";
 import { EmailVerificationController } from "./email-verification.controller";
 
+const CREATED_AT = new Date("2026-01-01T00:00:00.000Z");
+
+const unverifiedUser: SafeUser = {
+  id: "user-1",
+  email: "ada@example.com",
+  emailVerified: false,
+  name: "Ada",
+  role: ["customer"],
+  createdAt: CREATED_AT,
+  updatedAt: CREATED_AT,
+};
+
 function createController() {
+  const usersService = {
+    findByEmail: vi.fn(),
+  };
   const emailVerification = {
     send: vi.fn(),
     verify: vi.fn(),
   };
   const controller = new EmailVerificationController(
+    usersService as unknown as UsersService,
     emailVerification as unknown as EmailVerificationService,
   );
 
-  return { controller, emailVerification };
+  return { controller, usersService, emailVerification };
 }
 
 describe("EmailVerificationController", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   describe("send", () => {
-    it("sends a link to the address on the session's user", async () => {
-      const { controller, emailVerification } = createController();
+    const body = { email: unverifiedUser.email };
 
-      await controller.send("user-1", "ada@example.com");
+    it("looks up the address and sends a link using the stored user", async () => {
+      const { controller, usersService, emailVerification } = createController();
+      usersService.findByEmail.mockResolvedValue(unverifiedUser);
 
+      await expect(controller.send(body)).resolves.toBeUndefined();
+
+      expect(usersService.findByEmail).toHaveBeenCalledWith(unverifiedUser.email);
       expect(emailVerification.send).toHaveBeenCalledWith({
-        id: "user-1",
-        email: "ada@example.com",
+        id: unverifiedUser.id,
+        email: unverifiedUser.email,
       });
+    });
+
+    it("does nothing for an unknown address", async () => {
+      const { controller, usersService, emailVerification } = createController();
+      usersService.findByEmail.mockResolvedValue(null);
+
+      await expect(controller.send(body)).resolves.toBeUndefined();
+
+      expect(usersService.findByEmail).toHaveBeenCalledWith(unverifiedUser.email);
+      expect(emailVerification.send).not.toHaveBeenCalled();
+    });
+
+    it("does nothing when the address is already verified", async () => {
+      const { controller, usersService, emailVerification } = createController();
+      usersService.findByEmail.mockResolvedValue({ ...unverifiedUser, emailVerified: true });
+
+      await expect(controller.send(body)).resolves.toBeUndefined();
+
+      expect(emailVerification.send).not.toHaveBeenCalled();
+    });
+
+    it("still responds and logs the failure when delivery fails", async () => {
+      const { controller, usersService, emailVerification } = createController();
+      const error = vi.spyOn(Logger.prototype, "error").mockImplementation(() => undefined);
+      usersService.findByEmail.mockResolvedValue(unverifiedUser);
+      emailVerification.send.mockRejectedValue(new Error("redis unavailable"));
+
+      await expect(controller.send(body)).resolves.toBeUndefined();
+
+      expect(error).toHaveBeenCalledWith(
+        expect.stringContaining(unverifiedUser.id),
+        expect.any(String),
+      );
     });
   });
 
@@ -33,8 +92,8 @@ describe("EmailVerificationController", () => {
     it("confirms a valid token", async () => {
       const { controller, emailVerification } = createController();
       emailVerification.verify.mockResolvedValue({
-        userId: "user-1",
-        email: "ada@example.com",
+        userId: unverifiedUser.id,
+        email: unverifiedUser.email,
       });
 
       await expect(controller.verify({ token: "one-time-token" })).resolves.toBeUndefined();

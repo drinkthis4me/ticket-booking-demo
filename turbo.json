@@ -42,8 +42,7 @@
       "dependsOn": ["^build"]
     },
     "e2e": {
-      "passThroughEnv": ["PLAYWRIGHT_*"],
-      "dependsOn": ["^build"]
+      "passThroughEnv": ["PLAYWRIGHT_*"]
     }
   }
 }

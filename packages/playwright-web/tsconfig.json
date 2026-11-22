@@ -1,6 +1,15 @@
 {
   "extends": "@ticket-booking/typescript-config/base.json",
   "compilerOptions": {
-    "types": ["node"]
-  }
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ESNext", "DOM"],
+    "types": ["node"],
+    "paths": {
+      "@/*": ["./tests/*"]
+    }
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules", "playwright-report", "test-results"]
 }

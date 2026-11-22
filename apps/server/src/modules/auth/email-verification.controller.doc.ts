@@ -2,27 +2,24 @@ import { applyDecorators } from "@nestjs/common";
 import {
   ApiBadRequestResponse,
   ApiBody,
-  ApiCookieAuth,
   ApiNoContentResponse,
   ApiOperation,
   ApiTooManyRequestsResponse,
-  ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
-import { verifyEmailSchema } from "@ticket-booking/types";
+import { sendVerificationEmailSchema, verifyEmailSchema } from "@ticket-booking/types";
 import { zodToOpenApi } from "@/core/swagger/zod-to-openapi";
 
 export function PostVerificationSendDoc() {
   return applyDecorators(
-    ApiCookieAuth("session"),
     ApiOperation({
       summary: "Resend the verification email",
       description:
-        "Sends a new verification link to the address on the signed-in user's session. The recipient cannot be supplied in the request.",
+        "Sends a new verification link to the given address when an unverified account exists. The response is the same for unknown and already-verified addresses so accounts cannot be enumerated. No session is required.",
     }),
+    ApiBody({ schema: zodToOpenApi(sendVerificationEmailSchema) }),
     ApiNoContentResponse({
-      description: "A verification link was sent (or the address is already verified).",
+      description: "A verification link was sent (or the address is unknown or already verified).",
     }),
-    ApiUnauthorizedResponse({ description: "Missing or expired session." }),
     ApiTooManyRequestsResponse({ description: "Too many attempts; try again later." }),
   );
 }

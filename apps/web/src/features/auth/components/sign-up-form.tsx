@@ -1,13 +1,14 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useForm } from "@tanstack/react-form-nextjs";
 import { Button } from "@ticket-booking/ui/components/button";
 import { Field, FieldMessage, Label } from "@ticket-booking/ui/components/field";
 import { Input } from "@ticket-booking/ui/components/input";
-
 import { initialSignUpActionState, type SignUpAction } from "@/features/auth/lib/auth-action-state";
+import { useCountDown } from "@/hooks/use-count-down";
+import { apiRequest } from "@/lib/api/http";
 import { routes } from "@/lib/routes";
 import { textLinkClassName } from "@/lib/styles";
 import {
@@ -21,6 +22,9 @@ import {
   AuthErrorSummary,
   type AuthFieldError,
 } from "@/features/auth/components/auth-error-summary";
+import { EmailSentDialog } from "./email-sent-dialog";
+
+const RESEND_COOLDOWN_SECONDS = 45;
 
 type SignUpFormProps = {
   action: SignUpAction;
@@ -29,6 +33,9 @@ type SignUpFormProps = {
 export function SignUpForm({ action }: SignUpFormProps) {
   const summaryRef = useRef<HTMLDivElement>(null);
   const [actionState, formAction, pending] = useActionState(action, initialSignUpActionState);
+  const { remaining, isRunning, start: startCooldown } = useCountDown();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [resendPending, setResendPending] = useState(false);
 
   useEffect(() => {
     if (actionState.status === "error") {
@@ -53,23 +60,60 @@ export function SignUpForm({ action }: SignUpFormProps) {
     },
   });
 
+  async function resendVerificationEmail() {
+    if (actionState.status !== "success" || resendPending || isRunning) {
+      return;
+    }
+
+    setResendPending(true);
+
+    try {
+      await apiRequest("/auth/email-verification/send", {
+        method: "POST",
+        body: { email: actionState.email },
+      });
+
+      startCooldown(RESEND_COOLDOWN_SECONDS);
+      setDialogOpen(true);
+    } catch {
+      // Keep the button available so the visitor can try again.
+    } finally {
+      setResendPending(false);
+    }
+  }
+
   if (actionState.status === "success") {
     return (
-      <div>
-        <div className="mt-6">
-          <p className="type-body text-brand-ink">Check your email to verify your account.</p>
-          <p className="type-small text-slate mt-2 break-all">
-            We sent a verification link to {actionState.email}.
-          </p>
-          <p className="type-small text-slate mt-4">
-            Once verified,{" "}
-            <Link href={routes.signIn} className={textLinkClassName}>
-              sign in
-            </Link>
-            .
-          </p>
-        </div>
-      </div>
+      <section>
+        <p className="type-body text-brand-ink wrap-anywhere">
+          We sent a verification link to {actionState.email}. Verify your email to buy tickets.
+        </p>
+        <p className="type-small text-slate mt-4">
+          Once verified,{" "}
+          <Link href={routes.signIn} className={textLinkClassName}>
+            sign in
+          </Link>
+          .
+        </p>
+        <Button
+          type="button"
+          size="lg"
+          className="mt-8"
+          loading={resendPending}
+          disabled={resendPending || isRunning}
+          onClick={() => void resendVerificationEmail()}
+        >
+          {remaining !== null ? (
+            <>
+              Resend in <span className="tabular">{remaining}</span>s
+            </>
+          ) : (
+            "Resend"
+          )}
+        </Button>
+
+        <EmailSentDialog open={dialogOpen} onOpenChange={setDialogOpen} />
+      </section>
     );
   }
 
