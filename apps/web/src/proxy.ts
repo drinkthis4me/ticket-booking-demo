@@ -3,10 +3,9 @@ import { SESSION_COOKIE_NAME } from "@/lib/session";
 import type { NextRequest } from "next/server";
 
 const PROTECTED_ROUTES = ["/my-tickets", "/settings"];
-const GUEST_ONLY_ROUTES = ["/sign-in", "/sign-up", "/forgot-password"];
 
 export const config = {
-  matcher: ["/sign-in", "/sign-up", "/forgot-password", "/my-tickets", "/settings"],
+  matcher: ["/my-tickets", "/settings"],
 };
 
 export function proxy(request: NextRequest) {
@@ -17,9 +16,6 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/sign-in", request.url));
   }
 
-  if (GUEST_ONLY_ROUTES.some((r) => pathname.startsWith(r)) && hasSessionCookie) {
-    return NextResponse.redirect(new URL("/", request.url));
-  }
-
+  // Guest-only routes are guarded in server components via guestOnly()
   return NextResponse.next();
 }

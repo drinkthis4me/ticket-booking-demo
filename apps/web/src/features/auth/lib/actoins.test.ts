@@ -208,9 +208,21 @@ describe("auth Server Actions", () => {
     );
   });
 
-  it("does not throw when the sign-out request fails", async () => {
+  it("clears the session cookie even when the sign-out request fails", async () => {
     fetchMock.mockRejectedValue(new Error("network down"));
 
     await expect(signOutAction()).resolves.toBeUndefined();
+
+    expect(cookieStore.set).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "__Host-sid",
+        value: "",
+        path: "/",
+        secure: true,
+        httpOnly: true,
+        sameSite: "lax",
+        maxAge: 0,
+      }),
+    );
   });
 });

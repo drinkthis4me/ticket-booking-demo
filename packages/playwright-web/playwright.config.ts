@@ -22,7 +22,7 @@ export default defineConfig({
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: "html",
+  reporter: process.env.CI ? "dot" : "list",
   /* Dev-mode hydration can take longer when every browser runs in parallel. */
   timeout: 60_000,
   expect: { timeout: 10_000 },

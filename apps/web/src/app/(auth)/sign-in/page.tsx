@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { signInAction } from "@/features/auth/lib/actions";
 import { AuthShell } from "@/features/auth/components/auth-shell";
 import { SignInForm } from "@/features/auth/components/sign-in-form";
+import { guestOnly } from "@/lib/api/data-access-layer";
 
 export const metadata: Metadata = {
   title: "Sign in | LiveTickets",
@@ -11,6 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default async function SignInPage() {
+  await guestOnly();
+
   return (
     <AuthShell
       title="Sign in"

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { signUpAction } from "@/features/auth/lib/actions";
 import { AuthShell } from "@/features/auth/components/auth-shell";
 import { SignUpForm } from "@/features/auth/components/sign-up-form";
+import { guestOnly } from "@/lib/api/data-access-layer";
 
 export const metadata: Metadata = {
   title: "Create an account | LiveTickets",
@@ -11,6 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default async function SignUpPage() {
+  await guestOnly();
+
   return (
     <AuthShell
       title="Create an account"

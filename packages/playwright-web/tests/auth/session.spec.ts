@@ -60,14 +60,45 @@ test.describe("session state", () => {
     await revokeSession(playwright.request, session!.value);
     await page.goto("/");
 
-    await expect(page).toHaveURL(/\/sign-in$/);
+    // TODO: Test going to a protected route
+    //     await expect(page).toHaveURL(/\/sign-in$/);
+    //     await expect
+    //       .poll(async () => {
+    //         const remaining = await context.cookies();
+    //
+    //         return remaining.some((cookie) => cookie.name === SESSION_COOKIE_NAME);
+    //       })
+    //       .toBe(false);
+    await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toBeVisible();
+  });
+
+  test("signs out cleanly when the session cookie is already stale", async ({
+    page,
+    context,
+    playwright,
+  }) => {
+    await signInViaApi(playwright.request, context);
+
+    await page.goto("/");
+
+    const account = page.getByRole("banner").getByRole("button", { name: "Account" });
+    await expect(account).toBeVisible();
+
+    const session = (await context.cookies()).find((cookie) => cookie.name === SESSION_COOKIE_NAME);
+    expect(session, "session cookie should be present before revocation").toBeDefined();
+
+    await revokeSession(playwright.request, session!.value);
+
+    await account.click();
+    await page.getByRole("menuitem", { name: "Sign out" }).click();
+
+    await expect(page).toHaveURL("/");
+    await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toBeVisible();
     await expect
       .poll(async () => {
         const remaining = await context.cookies();
-
         return remaining.some((cookie) => cookie.name === SESSION_COOKIE_NAME);
       })
       .toBe(false);
-    await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toBeVisible();
   });
 });

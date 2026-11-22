@@ -1,13 +1,13 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { push, signOutMock } = vi.hoisted(() => ({
-  push: vi.fn(),
+const { replaceMock, signOutMock } = vi.hoisted(() => ({
+  replaceMock: vi.fn(),
   signOutMock: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push }),
+  useRouter: () => ({ replace: replaceMock }),
 }));
 
 vi.mock("@/features/auth/lib/actions", () => ({
@@ -43,7 +43,7 @@ async function openMenu() {
 
 describe("AccountMenu", () => {
   beforeEach(() => {
-    push.mockReset();
+    replaceMock.mockReset();
     signOutMock.mockReset();
     signOutMock.mockResolvedValue(undefined);
     useAuthStore.setState({ user: null });
@@ -74,7 +74,7 @@ describe("AccountMenu", () => {
 
     await waitFor(() => expect(signOutMock).toHaveBeenCalledTimes(1));
     expect(useAuthStore.getState().user).toBeNull();
-    expect(push).toHaveBeenCalledWith(routes.home);
+    expect(replaceMock).toHaveBeenCalledWith(routes.home);
   });
 
   it("clears local state even when sign-out fails", async () => {
@@ -87,6 +87,6 @@ describe("AccountMenu", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
 
     await waitFor(() => expect(useAuthStore.getState().user).toBeNull());
-    expect(push).toHaveBeenCalledWith(routes.home);
+    expect(replaceMock).toHaveBeenCalledWith(routes.home);
   });
 });

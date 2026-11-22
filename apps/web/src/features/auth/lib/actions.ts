@@ -1,5 +1,6 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { FetchError } from "ofetch";
 import {
   forgotPasswordSchema,
@@ -17,6 +18,7 @@ import type {
   SignUpActionState,
 } from "@/features/auth/lib/auth-action-state";
 import { formString } from "@/lib/form-string";
+import { SESSION_COOKIE_NAME } from "@/lib/session";
 import { z } from "zod";
 
 type ValidationError = { issues: ReadonlyArray<{ message?: unknown }> };
@@ -107,8 +109,6 @@ export async function signUpAction(
       body,
     });
 
-    await applySetCookieFromResponse(res);
-
     const registeredEmail = res._data?.email;
 
     if (!registeredEmail) {
@@ -159,5 +159,20 @@ export async function signOutAction(): Promise<void> {
     await applySetCookieFromResponse(res);
   } catch {
     // Signing out is idempotent. The client clears its local state regardless.
+  } finally {
+    // Always remove the local session cookie. A stale or failed API sign-out
+    // must not leave session cookie behind, otherwise the DAL treats it as stale and
+    // the proxy/clear-session redirect chain can loop.
+    const cookieStore = await cookies();
+    cookieStore.set({
+      name: SESSION_COOKIE_NAME,
+      value: "",
+      path: "/",
+      secure: true,
+      httpOnly: true,
+      sameSite: "lax",
+      maxAge: 0,
+      expires: new Date(0),
+    });
   }
 }

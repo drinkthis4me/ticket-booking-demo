@@ -2,7 +2,6 @@
 
 import { startTransition } from "react";
 import { useRouter } from "next/navigation";
-
 import { signOutAction } from "@/features/auth/lib/actions";
 import { routes } from "@/lib/routes";
 import { useAuthStore } from "@/store/auth-store";
@@ -13,7 +12,7 @@ import { useAuthStore } from "@/store/auth-store";
  */
 export function useSignOut() {
   const router = useRouter();
-  const signOut = useAuthStore((state) => state.signOut);
+  const clearAuthStore = useAuthStore((state) => state.signOut);
 
   return function handleSignOut() {
     startTransition(async () => {
@@ -22,8 +21,9 @@ export function useSignOut() {
       } catch {
         // The endpoint is idempotent; local sign-out should still complete.
       } finally {
-        signOut();
-        router.push(routes.home);
+        clearAuthStore();
+        router.replace(routes.home);
+        router.refresh();
       }
     });
   };

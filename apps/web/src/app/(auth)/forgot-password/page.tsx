@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { forgotPasswordAction } from "@/features/auth/lib/actions";
 import { AuthShell } from "@/features/auth/components/auth-shell";
 import { ForgotPasswordForm } from "@/features/auth/components/forgot-password-form";
+import { guestOnly } from "@/lib/api/data-access-layer";
 
 export const metadata: Metadata = {
   title: "Forgot password | LiveTickets",
@@ -11,6 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default async function ForgotPasswordPage() {
+  await guestOnly();
+
   return (
     <AuthShell
       title="Forgot password"

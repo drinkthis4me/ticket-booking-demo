@@ -51,33 +51,41 @@ const inspectSession = cache(async (): Promise<SessionResult> => {
 export const resolveSession = cache(async (): Promise<UserResponse | null> => {
   const res = await inspectSession();
 
-  if (res.status === "stale") {
-    redirect(routes.clearSession);
+  if (res.status === "authenticated") {
+    return res.user;
   }
 
-  return res.user;
+  return null;
 });
 
 /**
  * Visitor guard: kick unauthenticated visitor to sign-in page
  */
 export async function userOnly(): Promise<UserResponse> {
-  const user = await resolveSession();
+  const res = await inspectSession();
 
-  if (!user) {
+  // Call route handler for stale session:
+  // - Request sign-out to Nestjs server
+  // - Delete session cookie
+  // - Redirect to `/sign-in`
+  if (res.status === "stale") {
+    redirect(routes.clearSession);
+  }
+
+  if (!res.user) {
     redirect(routes.signIn);
   }
 
-  return user;
+  return res.user;
 }
 
 /**
  * Guest-only guard: kick already-signed-in user to home page
  */
 export async function guestOnly(): Promise<void> {
-  const user = await resolveSession();
+  const res = await inspectSession();
 
-  if (user) {
+  if (res.status === "authenticated") {
     redirect(routes.home);
   }
 }

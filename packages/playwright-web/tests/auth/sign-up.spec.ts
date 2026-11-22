@@ -49,7 +49,6 @@ test.describe("/sign-up", () => {
     await fillField(page, "Password", TEST_PASSWORD);
     await fillField(page, "Confirm password", TEST_PASSWORD);
     await page.getByRole("button", { name: "Create account" }).click();
-
     await expect(page.getByText("Check your email to verify your account.")).toBeVisible();
     await expect(page.getByText(`We sent a verification link to ${email}.`)).toBeVisible();
     await expect(page.locator("main").getByRole("link", { name: "sign in" })).toHaveAttribute(

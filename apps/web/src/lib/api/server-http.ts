@@ -39,7 +39,10 @@ function parseSetCookie(header: string): OutgoingCookie | null {
         cookie.path = value || "/";
         break;
       case "domain":
-        cookie.domain = value;
+        // No `domain` attribute for `__Host-` cookie
+        if (!cookie.name.startsWith("__Host-")) {
+          cookie.domain = value;
+        }
         break;
       case "expires": {
         const expires = new Date(value);
