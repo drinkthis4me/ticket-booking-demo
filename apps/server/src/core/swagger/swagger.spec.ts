@@ -5,15 +5,21 @@ import {
   SignInService,
 } from "@nestjs/authentication";
 import { RequestMethod, VersioningType } from "@nestjs/common";
+import type { SchemaObject } from "@nestjs/swagger";
 import { ThrottlerGuard } from "@nestjs/throttler";
 import { Test } from "@nestjs/testing";
 import { signUpSchema } from "@ticket-booking/types";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import { AuthController } from "../../modules/auth/auth.controller";
 import { EmailVerificationController } from "../../modules/auth/email-verification.controller";
 import { PasswordResetController } from "../../modules/auth/password-reset.controller";
 import { SessionsController } from "../../modules/auth/sessions.controller";
 import { CredentialsService } from "../../modules/auth/credentials.service";
+import { CatalogController } from "../../modules/catalog/catalog.controller";
+import { CatalogService } from "../../modules/catalog/catalog.service";
+import { EventsController } from "../../modules/events/events.controller";
+import { EventsService } from "../../modules/events/events.service";
 import { HEALTH_PATH, HealthController } from "../../modules/health/health.controller";
 import { MeController } from "../../modules/users/me.controller";
 import { UsersService } from "../../modules/users/users.service";
@@ -30,6 +36,8 @@ async function createDocument() {
       PasswordResetController,
       MeController,
       HealthController,
+      CatalogController,
+      EventsController,
     ],
     providers: [
       { provide: CredentialsService, useValue: {} },
@@ -38,6 +46,8 @@ async function createDocument() {
       { provide: EmailVerificationService, useValue: {} },
       { provide: PasswordResetService, useValue: {} },
       { provide: UsersService, useValue: {} },
+      { provide: CatalogService, useValue: {} },
+      { provide: EventsService, useValue: {} },
     ],
   })
     .overrideGuard(ThrottlerGuard)
@@ -68,6 +78,19 @@ describe("Swagger documentation", () => {
     });
   });
 
+  it("keeps defaulted fields optional in input schemas and required in output schemas", () => {
+    const schema = z.object({ search: z.string(), page: z.number().int().default(1) });
+
+    expect(zodToOpenApi(schema, "input")).toMatchObject({
+      required: ["search"],
+      properties: { page: { type: "integer", default: 1 } },
+    });
+    expect(zodToOpenApi(schema)).toMatchObject({
+      required: ["search", "page"],
+      properties: { page: { type: "integer", default: 1 } },
+    });
+  });
+
   it("documents every route with the global prefix and version", async () => {
     const document = await createDocument();
 
@@ -75,6 +98,10 @@ describe("Swagger documentation", () => {
     expect(document.tags).toEqual(
       Object.values(API_TAGS).map(({ name, description }) => ({ name, description })),
     );
+    expect(document.tags).toContainEqual({
+      name: API_TAGS.Events.name,
+      description: API_TAGS.Events.description,
+    });
     expect(Object.keys(document.paths).sort()).toEqual(
       [
         "/api/v1/auth/sessions",
@@ -88,6 +115,9 @@ describe("Swagger documentation", () => {
         "/api/v1/auth/sign-out",
         "/api/v1/auth/sign-out-everywhere",
         "/api/v1/auth/sign-up",
+        "/api/v1/catalog",
+        "/api/v1/events",
+        "/api/v1/events/{slug}",
         "/api/v1/me",
         "/health",
       ].sort(),
@@ -115,7 +145,19 @@ describe("Swagger documentation", () => {
     expect(document.paths["/api/v1/auth/sign-up"]?.post?.requestBody).toMatchObject({
       content: {
         "application/json": {
-          schema: { properties: { email: { format: "email" } } },
+          schema: {
+            type: "object",
+            required: ["email", "password"],
+            properties: {
+              email: {
+                type: "string",
+                format: "email",
+                maxLength: 254,
+                description: expect.stringContaining("Email"),
+              },
+              password: { type: "string", minLength: 8, maxLength: 128 },
+            },
+          },
         },
       },
     });
@@ -137,11 +179,226 @@ describe("Swagger documentation", () => {
       {
         content: {
           "application/json": {
-            schema: { properties: { email: { format: "email" } } },
+            schema: {
+              type: "object",
+              required: ["email"],
+              properties: {
+                email: {
+                  type: "string",
+                  format: "email",
+                  maxLength: 254,
+                  description: expect.stringContaining("Email"),
+                },
+              },
+            },
           },
         },
       },
     );
+    expect(document.paths["/api/v1/auth/password-reset/request"]?.post?.requestBody).toMatchObject({
+      content: {
+        "application/json": {
+          schema: {
+            type: "object",
+            required: ["email"],
+            properties: {
+              email: { type: "string", format: "email", maxLength: 254 },
+            },
+          },
+        },
+      },
+    });
     expect(document.paths["/api/v1/me"]?.get?.security).toEqual([{ session: [] }]);
+    expect(document.paths["/api/v1/catalog"]?.get).toMatchObject({
+      tags: ["Catalog"],
+      summary: "Home catalog",
+      responses: {
+        "200": {
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/EventCatalog" },
+            },
+          },
+        },
+      },
+    });
+  });
+
+  it("documents the list events route with Zod-generated query parameters", async () => {
+    const document = await createDocument();
+    const listEvents = document.paths["/api/v1/events"]?.get;
+
+    expect(listEvents).toMatchObject({
+      tags: [API_TAGS.Events.name],
+      summary: "List events",
+      description: expect.stringContaining("pagination"),
+      responses: {
+        "200": {
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/EventList" },
+            },
+          },
+        },
+      },
+    });
+    expect(listEvents?.parameters).toHaveLength(6);
+    expect(listEvents?.parameters).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: "category",
+          in: "query",
+          required: false,
+          schema: {
+            type: "string",
+            enum: ["concerts", "comedy", "theater", "sports", "festivals"],
+          },
+        }),
+        expect.objectContaining({
+          name: "city",
+          in: "query",
+          required: false,
+          schema: { type: "string" },
+        }),
+        expect.objectContaining({
+          name: "search",
+          in: "query",
+          required: false,
+          schema: { type: "string" },
+        }),
+        expect.objectContaining({
+          name: "sortBy",
+          in: "query",
+          required: false,
+          schema: { type: "string", enum: ["date", "price", "recent"], default: "recent" },
+        }),
+        expect.objectContaining({
+          name: "page",
+          in: "query",
+          required: false,
+          schema: expect.objectContaining({ type: "integer", default: 1, minimum: 1 }),
+        }),
+        expect.objectContaining({
+          name: "pageSize",
+          in: "query",
+          required: false,
+          schema: expect.objectContaining({
+            type: "integer",
+            default: 20,
+            minimum: 1,
+            maximum: 100,
+          }),
+        }),
+      ]),
+    );
+  });
+
+  it("documents the event detail route including its 404 response", async () => {
+    const document = await createDocument();
+    const getEvent = document.paths["/api/v1/events/{slug}"]?.get;
+
+    expect(getEvent).toMatchObject({
+      tags: [API_TAGS.Events.name],
+      summary: "Event detail",
+      description: "Return the public detail for a published event by its slug.",
+      parameters: [{ name: "slug", in: "path", required: true, schema: { type: "string" } }],
+      responses: {
+        "200": {
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/EventDetail" },
+            },
+          },
+        },
+        "404": { description: "No published event matches the given slug." },
+      },
+    });
+  });
+
+  it("registers the event list and event detail response schemas", async () => {
+    const document = await createDocument();
+    const schemas = document.components?.schemas ?? {};
+    const eventList = schemas.EventList as SchemaObject;
+    const eventDetail = schemas.EventDetail as SchemaObject;
+
+    expect(Object.keys(eventList.properties ?? {}).sort()).toEqual(["events", "pagination"]);
+    expect(Object.keys(eventDetail.properties ?? {}).sort()).toEqual(
+      [
+        "id",
+        "slug",
+        "title",
+        "subtitle",
+        "description",
+        "category",
+        "startsAt",
+        "endsAt",
+        "timeZone",
+        "venue",
+        "images",
+        "ticketing",
+      ].sort(),
+    );
+    expect(schemas).toMatchObject({
+      EventList: {
+        type: "object",
+        required: ["events", "pagination"],
+        properties: {
+          events: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                id: { type: "string", format: "uuid" },
+                slug: { type: "string" },
+                title: { type: "string" },
+                category: { type: "string" },
+                startsAt: { type: "string", format: "date-time" },
+                venue: { type: "object" },
+                image: { type: "object" },
+              },
+            },
+          },
+          pagination: {
+            type: "object",
+            required: ["page", "pageSize", "totalItems", "totalPages"],
+            properties: {
+              page: { type: "integer", minimum: 1 },
+              pageSize: { type: "integer", minimum: 1, maximum: 100 },
+              totalItems: { type: "integer", minimum: 0 },
+              totalPages: { type: "integer", minimum: 0 },
+            },
+          },
+        },
+      },
+      EventDetail: {
+        type: "object",
+        required: [
+          "id",
+          "slug",
+          "title",
+          "description",
+          "category",
+          "startsAt",
+          "timeZone",
+          "venue",
+          "images",
+          "ticketing",
+        ],
+        properties: {
+          id: { type: "string", format: "uuid" },
+          slug: { type: "string" },
+          title: { type: "string" },
+          subtitle: { type: "string" },
+          description: { type: "string" },
+          category: { type: "object" },
+          startsAt: { type: "string", format: "date-time" },
+          endsAt: { type: "string", format: "date-time" },
+          timeZone: { type: "string" },
+          venue: { type: "object" },
+          images: { type: "object" },
+          ticketing: { type: "object" },
+        },
+      },
+    });
   });
 });

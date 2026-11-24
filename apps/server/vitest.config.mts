@@ -7,6 +7,6 @@ export default defineConfig({
   test: {
     name: "server",
     environment: "node",
-    include: ["src/**/*.{test,spec}.ts"],
+    include: ["src/**/*.{test,spec}.ts", "prisma/*.{test,spec}.ts"],
   },
 });

@@ -29,7 +29,9 @@ Inject `AppConfigService` to read these values in application code. Sessions and
 password-reset / email-verification tokens are stored in Redis, so the server rejects auth requests
 while Redis is unreachable rather than falling back to process memory.
 
-## API
+## API (v1)
+
+All endpoints should start with `/api/v1`.
 
 OpenAPI spec can be found on the Swagger server.
 
@@ -47,55 +49,61 @@ http://localhost:3001/api-json
 | ------ | --------- | ------------------------------------------------------------ |
 | GET    | `/health` | Public liveness probe: `200 {"status":"ok"}` while API is up |
 
-The probe is unversioned and served at the root, outside `/api/v1`.
+**NOTE**: The probe is unversioned and served at the root, outside `/v1`.
 
-### Users
+### Auth
 
-| Method | Endpoint                              | Description                               |
-| ------ | ------------------------------------- | ----------------------------------------- |
-| GET    | `/api/me`                             | Show signed-in user info                  |
-| POST   | `/api/auth/sign-up`                   | Register new user and sign in immediately |
-| POST   | `/api/auth/email-verification/send`   | Send an account verification email        |
-| POST   | `/api/auth/email-verification/verify` | Verify the account with token             |
-| POST   | `/api/auth/password-reset/request`    | Send a password reset email               |
-| POST   | `/api/auth/password-reset/confirm`    | Reset to new password with valid token    |
-| POST   | `/api/auth/sign-in`                   | Sign in user                              |
-| PATCH  | `/api/auth/password`                  | Change password of the current user       |
-| GET    | `/api/auth/sessions`                  | List all sessions of the current user     |
-| DELETE | `/api/auth/sessions/:id`              | Delete session by session ID              |
-| POST   | `/api/auth/sign-out`                  | Sign out user and delete current session  |
-| DELETE | `/api/auth/sign-out-everywhere`       | Sign out user and delete all session      |
+| Method | Endpoint                          | Description                               |
+| ------ | --------------------------------- | ----------------------------------------- |
+| GET    | `/me`                             | Show signed-in user info                  |
+| POST   | `/auth/sign-up`                   | Register new user and sign in immediately |
+| POST   | `/auth/email-verification/send`   | Send an account verification email        |
+| POST   | `/auth/email-verification/verify` | Verify the account with token             |
+| POST   | `/auth/password-reset/request`    | Send a password reset email               |
+| POST   | `/auth/password-reset/confirm`    | Reset to new password with valid token    |
+| POST   | `/auth/sign-in`                   | Sign in user                              |
+| PATCH  | `/auth/password`                  | Change password of the current user       |
+| GET    | `/auth/sessions`                  | List all sessions of the current user     |
+| DELETE | `/auth/sessions/:id`              | Delete session by session ID              |
+| POST   | `/auth/sign-out`                  | Sign out user and delete current session  |
+| DELETE | `/auth/sign-out-everywhere`       | Sign out user and delete all session      |
+
+### Events
+
+| Method | Endpoint      | Query Params                                                                 | Description                         |
+| ------ | ------------- | ---------------------------------------------------------------------------- | ----------------------------------- |
+| GET    | `/catalog`    | -                                                                            | Homepage curated content            |
+| GET    | `/events`     | `?category=concerts&city=taipei&search=Swift&sortBy=date&page=1&pageSize=20` | Search, filter, and paginate events |
+| GET    | `/events/:id` | -                                                                            | Event details                       |
 
 ### TODO
 
-| Method | Endpoint                  | Description           |
-| ------ | ------------------------- | --------------------- |
-| GET    | `/api/events`             | List/search events    |
-| GET    | `/api/events/:id`         | Event details         |
-| GET    | `/api/events/:id/seats`   | Get seat availability |
-| POST   | `/api/events/:id/holds`   | Hold selected seats   |
-| GET    | `/api/holds/:id`          | Get hold details      |
-| DELETE | `/api/holds/:id`          | Release a hold        |
-| POST   | `/api/holds/:id/purchase` | Purchase held seats   |
-| GET    | `/api/bookings/:id`       | Get booking details   |
+| Method | Endpoint              | Description           |
+| ------ | --------------------- | --------------------- |
+| GET    | `/events/:id/seats`   | Get seat availability |
+| POST   | `/events/:id/holds`   | Hold selected seats   |
+| GET    | `/holds/:id`          | Get hold details      |
+| DELETE | `/holds/:id`          | Release a hold        |
+| POST   | `/holds/:id/purchase` | Purchase held seats   |
+| GET    | `/bookings/:id`       | Get booking details   |
 
 ## Password reset and email verification (development)
 
 There is no mail server in this demo. The reset flow is:
 
-1. `POST /api/auth/password-reset/request` with `{ "email": "..." }`. The answer is always `202`,
+1. `POST /auth/password-reset/request` with `{ "email": "..." }`. The answer is always `202`,
    whether or not an account exists.
 2. In development the single-use link is printed to the server console. It points at
    `${APP_URL}/reset-password?token=...` and expires after 30 minutes.
-3. `POST /api/auth/password-reset/confirm` with `{ "token": "...", "newPassword": "..." }`
+3. `POST /auth/password-reset/confirm` with `{ "token": "...", "newPassword": "..." }`
    returns `204`. A successful reset ends every session of that user.
 
 ### Email verification
 
-Sign-up sends a verification link automatically. A signed-in user can request another one with
-`POST /api/auth/email-verification/send` (the address comes from the session, not the request body).
+Sign-up sends a verification link automatically. A signed-up user can request another one through link with
+`POST /auth/email-verification/send` (the address comes from the request body. Server only sends email if email exists and not verified).
 In development the link is printed to the console, points at `${APP_URL}/verify-email?token=...` and
-expires after 24 hours. `POST /api/auth/email-verification/verify` with `{ "token": "..." }` returns
+expires after 24 hours. `POST /auth/email-verification/verify` with `{ "token": "..." }` returns
 `204` and marks the address verified; a link for an address that has since changed verifies nothing.
 
 The app refuses to boot with `NODE_ENV=production` until a real delivery provider replaces the
@@ -104,11 +112,3 @@ console implementation — one-time tokens must never be written to a production
 ## Prisma
 
 See [Prisma CLI](https://www.prisma.io/docs/cli/v7) for command usages.
-
-### Migration
-
-Create a migration from changes in Prisma schema, apply it to the database, and trigger generators
-
-```sh
-pnpx prisma migrate dev --name migration_description
-```

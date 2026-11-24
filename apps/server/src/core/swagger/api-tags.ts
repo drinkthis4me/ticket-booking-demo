@@ -24,4 +24,12 @@ export const API_TAGS = {
     name: "Health",
     description: "Liveness probe for orchestrators and load balancers.",
   },
+  Catalog: {
+    name: "Catalog",
+    description: "Curated events and categories for the front page.",
+  },
+  Events: {
+    name: "Events",
+    description: "Public event browsing, filtering, and event details.",
+  },
 } as const;

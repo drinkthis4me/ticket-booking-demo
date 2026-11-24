@@ -17,6 +17,11 @@ enum EventStatus {
   CANCELLED
 }
 
+enum EventPlacementType {
+  HOME_FEATURED // Assume only one active event is featured
+  HOME_EVENTS
+}
+
 enum SeatType {
   STANDARD
   VIP
@@ -106,21 +111,66 @@ model Seat {
 }
 
 model Event {
-  id           String      @id @default(uuid()) @db.Uuid
-  venueId      String      @db.Uuid
-  name         String      @db.VarChar(255)
-  description  String?
-  startsAt     DateTime    @db.Timestamptz(6)
-  endsAt       DateTime?   @db.Timestamptz(6)
-  currencyCode String      @default("TWD") @db.VarChar(3)
-  status       EventStatus @default(DRAFT)
-  createdAt    DateTime    @default(now()) @db.Timestamptz(6)
+  id            String      @id @default(uuid()) @db.Uuid
+  slug          String      @unique @db.VarChar(150)
+  name          String      @db.VarChar(255)
+  subtitle      String?     @db.VarChar(255)
+  description   String?
+  currencyCode  String      @default("TWD") @db.VarChar(3)
+  status        EventStatus @default(DRAFT)
+  coverImageUrl String?     @db.VarChar(2048)
+  coverImageAlt String?     @db.VarChar(255)
+  timeZone      String      @db.VarChar(50)
+  // Event duration, from `startsAt` to `endsAt`
+  startsAt      DateTime    @db.Timestamptz(6)
+  endsAt        DateTime?   @db.Timestamptz(6)
+  // Ticket sales window, from `salesStartsAt` to `salesEndsAt`
+  salesStartsAt DateTime?   @db.Timestamptz(6)
+  salesEndsAt   DateTime?   @db.Timestamptz(6)
+  // Timestamp when `status == PUBLISHED`
+  publishedAt   DateTime?   @db.Timestamptz(6)
+  createdAt     DateTime    @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime    @updatedAt @db.Timestamptz(6)
 
-  venue      Venue       @relation(fields: [venueId], references: [id])
+  venueId    String @db.Uuid
+  categoryId String @db.Uuid
+
+  venue      Venue            @relation(fields: [venueId], references: [id])
+  category  Category         @relation(fields: [categoryId], references: [id])
   eventSeats EventSeat[]
+  placements EventPlacement[]
 
   @@index([status, startsAt])
+  @@index([categoryId, startsAt])
   @@index([venueId])
+  @@index([publishedAt])
+}
+
+model Category {
+  id        String   @id @default(uuid()) @db.Uuid
+  slug      String   @unique @db.VarChar(50)
+  name      String   @db.VarChar(100)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  events Event[]
+}
+
+// Model for admins to decide which events appera on the homepage and in what order
+model EventPlacement {
+  id        String             @id @default(uuid()) @db.Uuid
+  type      EventPlacementType
+  sortOrder Int                @default(0)
+  startsAt  DateTime?          @db.Timestamptz(6)
+  endsAt    DateTime?          @db.Timestamptz(6)
+
+  eventId String @db.Uuid
+
+  event Event @relation(fields: [eventId], references: [id])
+
+  @@unique([eventId, type])
+  @@index([type, sortOrder])
 }
 
 model EventSeat {
@@ -143,16 +193,16 @@ model EventSeat {
 }
 
 model Hold {
-  id        String     @id @default(uuid()) @db.Uuid
-  userId    String     @db.Uuid
+  id         String     @id @default(uuid()) @db.Uuid
+  userId     String     @db.Uuid
   // Idempotency key for holding request
-  requestKey String    @db.VarChar(100)
-  status    HoldStatus @default(ACTIVE)
-  expiresAt DateTime   @db.Timestamptz(6)
-  createdAt DateTime   @default(now()) @db.Timestamptz(6)
+  requestKey String     @db.VarChar(100)
+  status     HoldStatus @default(ACTIVE)
+  expiresAt  DateTime   @db.Timestamptz(6)
+  createdAt  DateTime   @default(now()) @db.Timestamptz(6)
 
-  user   User       @relation(fields: [userId], references: [id])
-  seats  HoldSeat[]
+  user    User       @relation(fields: [userId], references: [id])
+  seats   HoldSeat[]
   booking Booking?
 
   @@unique([userId, requestKey])
@@ -182,8 +232,8 @@ model Booking {
   currencyCode   String        @db.VarChar(3)
   createdAt      DateTime      @default(now()) @db.Timestamptz(6)
 
-  user     User         @relation(fields: [userId], references: [id])
-  hold     Hold         @relation(fields: [holdId], references: [id])
+  user     User          @relation(fields: [userId], references: [id])
+  hold     Hold          @relation(fields: [holdId], references: [id])
   seats    BookingSeat[]
   payments Payment[]
 

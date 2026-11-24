@@ -39,6 +39,8 @@ export function createSwaggerConfig() {
     .addTag(API_TAGS.PasswordReset.name, API_TAGS.PasswordReset.description)
     .addTag(API_TAGS.Users.name, API_TAGS.Users.description)
     .addTag(API_TAGS.Health.name, API_TAGS.Health.description)
+    .addTag(API_TAGS.Catalog.name, API_TAGS.Catalog.description)
+    .addTag(API_TAGS.Events.name, API_TAGS.Events.description)
     .build();
 
   return {

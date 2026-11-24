@@ -1,4 +1,7 @@
 import {
+  eventCatalogSchema,
+  eventDetailSchema,
+  eventListResponseSchema,
   sessionResponseSchema,
   signInResponseSchema,
   signUpResponseSchema,
@@ -12,6 +15,9 @@ export const responseSchemaComponents = {
   SignUpResponse: zodToOpenApi(signUpResponseSchema),
   SignInResponse: zodToOpenApi(signInResponseSchema),
   SessionResponse: zodToOpenApi(sessionResponseSchema),
+  EventCatalog: zodToOpenApi(eventCatalogSchema),
+  EventList: zodToOpenApi(eventListResponseSchema),
+  EventDetail: zodToOpenApi(eventDetailSchema),
 };
 
 export type ResponseSchemaName = keyof typeof responseSchemaComponents;

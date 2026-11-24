@@ -3,6 +3,8 @@ import { AuthenticationModule } from "@nestjs/authentication";
 import { ThrottlerModule } from "@nestjs/throttler";
 import { AuthModule } from "./modules/auth/auth.module";
 import { HealthModule } from "./modules/health/health.module";
+import { EventsModule } from "./modules/events/events.module";
+import { CatalogModule } from "./modules/catalog/catalog.module";
 import { AppConfigModule, AppConfigService } from "./core/config";
 import { CoreModule } from "./core/core.module";
 
@@ -12,6 +14,8 @@ import { CoreModule } from "./core/core.module";
     CoreModule,
     AuthModule,
     HealthModule,
+    EventsModule,
+    CatalogModule,
 
     ThrottlerModule.forRoot([
       {

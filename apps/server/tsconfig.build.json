@@ -11,6 +11,6 @@
     "**/*.spec.ts",
     "**/*.test.ts",
     "prisma7.config.ts",
-    "prisma/seed.ts"
+    "prisma/*.ts"
   ]
 }
