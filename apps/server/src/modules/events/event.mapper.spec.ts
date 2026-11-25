@@ -1,13 +1,19 @@
 import {
   eventDetailSchema,
   eventSummarySchema,
-  type EventSalesStatus,
+  type EventLifecycleDto,
+  type TicketAvailabilityDto,
 } from "@ticket-booking/types";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EventStatus } from "@/generated/prisma/enums";
-import type { EventDetailSource } from "../events/event-detail.source";
-import type { EventSummarySource } from "../events/event-summary.source";
-import { deriveSalesStatus, toEventDetail, toEventSummary } from "./event.mapper";
+import type { EventDetailSource } from "./event-detail.source";
+import type { EventSummarySource } from "./event-summary.source";
+import {
+  deriveEventLifecycle,
+  deriveTicketAvailability,
+  toEventDetail,
+  toEventSummary,
+} from "./event.mapper";
 
 const NOW = new Date("2026-06-15T12:00:00.000Z");
 const at = (hoursFromNow: number) => new Date(NOW.getTime() + hoursFromNow * 60 * 60 * 1000);
@@ -61,19 +67,23 @@ describe("toEventSummary", () => {
       slug: "jazz-night",
       title: "Jazz Night",
       category: "concerts",
-      salesStatus: "on_sale",
-      startingPriceMinor: 120000,
-      currencyCode: "TWD",
       startsAt: "2026-07-01T10:00:00.000Z",
       timeZone: "Asia/Taipei",
-      onSaleAt: "2026-06-15T11:00:00.000Z",
+      eventLifecycle: "upcoming",
+      ticketing: {
+        availability: "available",
+        isDiscounted: false,
+        onSaleAt: "2026-06-15T11:00:00.000Z",
+        startingPriceMinor: 120000,
+        currencyCode: "TWD",
+      },
       venue: { name: "Taipei Hall", city: "Taipei" },
       image: { src: "https://cdn.example/jazz.jpg", alt: "Jazz Night poster" },
     });
     expect(eventSummarySchema.safeParse(summary).success).toBe(true);
   });
 
-  it("reports a cancelled event as cancelled regardless of other signals", () => {
+  it("reports a cancelled event as cancelled with unavailable ticketing", () => {
     const summary = toEventSummary(
       makeEvent({
         status: EventStatus.CANCELLED,
@@ -86,7 +96,8 @@ describe("toEventSummary", () => {
       NOW,
     );
 
-    expect(summary.salesStatus).toBe("cancelled");
+    expect(summary.eventLifecycle).toBe("cancelled");
+    expect(summary.ticketing.availability).toBe("not_available");
   });
 
   it("reports ended when the event has finished, including at the exact boundary", () => {
@@ -101,41 +112,53 @@ describe("toEventSummary", () => {
       NOW,
     );
 
-    expect(summary.salesStatus).toBe("ended");
+    expect(summary.eventLifecycle).toBe("ended");
+    expect(summary.ticketing.availability).toBe("not_available");
   });
 
-  it("reports sold_out when ticket sales have ended, including at the exact boundary", () => {
+  it("reports ticketing as not_available when ticket sales have ended", () => {
     const summary = toEventSummary(makeEvent({ salesEndsAt: NOW }), NOW);
 
-    expect(summary.salesStatus).toBe("sold_out");
+    expect(summary.eventLifecycle).toBe("upcoming");
+    expect(summary.ticketing.availability).toBe("not_available");
   });
 
-  it("reports upcoming while the sales start is in the future", () => {
+  it("reports ticketing as not_available while the sales start is in the future", () => {
     const summary = toEventSummary(
       makeEvent({ salesStartsAt: at(1), salesEndsAt: at(2), endsAt: at(3) }),
       NOW,
     );
 
-    expect(summary.salesStatus).toBe("upcoming");
+    expect(summary.eventLifecycle).toBe("upcoming");
+    expect(summary.ticketing.availability).toBe("not_available");
   });
 
   it("reports sold_out when no available seats remain", () => {
     const summary = toEventSummary(makeEvent({ eventSeats: [], _count: { eventSeats: 0 } }), NOW);
 
-    expect(summary.salesStatus).toBe("sold_out");
-    expect(summary.startingPriceMinor).toBeUndefined();
+    expect(summary.ticketing.availability).toBe("sold_out");
+    expect(summary.ticketing.startingPriceMinor).toBeUndefined();
   });
 
-  it("reports on_sale when the sales start is exactly now", () => {
-    expect(toEventSummary(makeEvent({ salesStartsAt: NOW }), NOW).salesStatus).toBe("on_sale");
+  it("reports low availability when seats are at or below the threshold", () => {
+    const summary = toEventSummary(makeEvent({ _count: { eventSeats: 10 } }), NOW);
+
+    expect(summary.ticketing.availability).toBe("low");
   });
 
-  it("derives the status from the injected now value", () => {
+  it("reports available when the sales start is exactly now", () => {
+    expect(toEventSummary(makeEvent({ salesStartsAt: NOW }), NOW).ticketing.availability).toBe(
+      "available",
+    );
+  });
+
+  it("derives status and availability from the injected now value", () => {
     const event = makeEvent({ salesStartsAt: at(1), salesEndsAt: at(2), endsAt: at(3) });
 
-    expect(toEventSummary(event, NOW).salesStatus).toBe("upcoming");
-    expect(toEventSummary(event, at(2)).salesStatus).toBe("sold_out");
-    expect(toEventSummary(event, at(4)).salesStatus).toBe("ended");
+    expect(toEventSummary(event, NOW).ticketing.availability).toBe("not_available");
+    expect(toEventSummary(event, at(1.5)).ticketing.availability).toBe("available");
+    expect(toEventSummary(event, at(2)).ticketing.availability).toBe("not_available");
+    expect(toEventSummary(event, at(4)).eventLifecycle).toBe("ended");
   });
 
   it("uses the current time when no now is supplied", () => {
@@ -144,7 +167,7 @@ describe("toEventSummary", () => {
 
     const event = makeEvent({ salesStartsAt: at(1), salesEndsAt: at(2), endsAt: at(3) });
 
-    expect(toEventSummary(event).salesStatus).toBe("upcoming");
+    expect(toEventSummary(event).ticketing.availability).toBe("not_available");
   });
 
   it("maps a missing cover image to an empty src and the event name as alt", () => {
@@ -164,13 +187,13 @@ describe("toEventSummary", () => {
 
   it("leaves price and onSaleAt undefined when the source has no seats or sales start", () => {
     const summary = toEventSummary(
-      makeEvent({ eventSeats: [], _count: { eventSeats: 1 }, salesStartsAt: null }),
+      makeEvent({ eventSeats: [], _count: { eventSeats: 12 }, salesStartsAt: null }),
       NOW,
     );
 
-    expect(summary.startingPriceMinor).toBeUndefined();
-    expect(summary.onSaleAt).toBeUndefined();
-    expect(summary.salesStatus).toBe("on_sale");
+    expect(summary.ticketing.startingPriceMinor).toBeUndefined();
+    expect(summary.ticketing.onSaleAt).toBeUndefined();
+    expect(summary.ticketing.availability).toBe("available");
   });
 });
 
@@ -201,7 +224,7 @@ describe("toEventDetail", () => {
       },
       images: { cover: { src: "https://cdn.example/jazz.jpg", alt: "Jazz Night poster" } },
       ticketing: {
-        salesStatus: "on_sale",
+        availability: "available",
         onSaleAt: at(-1).toISOString(),
         salesEndAt: at(2).toISOString(),
         startingPriceMinor: 120000,
@@ -239,7 +262,7 @@ describe("toEventDetail", () => {
         salesStartsAt: null,
         salesEndsAt: null,
         eventSeats: [],
-        _count: { eventSeats: 1 },
+        _count: { eventSeats: 12 },
       }),
       NOW,
     );
@@ -252,43 +275,83 @@ describe("toEventDetail", () => {
     expect(eventDetailSchema.safeParse(detail).success).toBe(true);
   });
 
-  const salesStatusCases: Array<{
+  const availabilityCases: Array<{
     label: string;
     overrides: Partial<EventDetailSource>;
-    expected: EventSalesStatus;
+    expected: TicketAvailabilityDto;
   }> = [
     {
       label: "cancelled events",
       overrides: { status: EventStatus.CANCELLED, endsAt: at(-2), _count: { eventSeats: 0 } },
-      expected: "cancelled",
+      expected: "not_available",
     },
-    { label: "finished events", overrides: { endsAt: NOW }, expected: "ended" },
-    { label: "closed sales", overrides: { salesEndsAt: NOW }, expected: "sold_out" },
-    { label: "future sales", overrides: { salesStartsAt: at(1) }, expected: "upcoming" },
+    { label: "ended events", overrides: { endsAt: NOW }, expected: "not_available" },
+    { label: "closed sales", overrides: { salesEndsAt: NOW }, expected: "not_available" },
+    { label: "future sales", overrides: { salesStartsAt: at(1) }, expected: "not_available" },
     {
       label: "events without available seats",
       overrides: { eventSeats: [], _count: { eventSeats: 0 } },
       expected: "sold_out",
     },
-    { label: "open sales", overrides: { salesStartsAt: NOW }, expected: "on_sale" },
+    {
+      label: "low inventory",
+      overrides: { _count: { eventSeats: 10 } },
+      expected: "low",
+    },
+    { label: "open sales", overrides: { salesStartsAt: NOW }, expected: "available" },
   ];
 
-  for (const { label, overrides, expected } of salesStatusCases) {
-    it(`reuses deriveSalesStatus for ${label}`, () => {
+  for (const { label, overrides, expected } of availabilityCases) {
+    it(`derives ticket availability for ${label}`, () => {
       const event = makeDetailEvent(overrides);
       const detail = toEventDetail(event, NOW);
 
-      expect(detail.ticketing.salesStatus).toBe(expected);
-      expect(detail.ticketing.salesStatus).toBe(deriveSalesStatus(event, NOW));
+      expect(detail.ticketing.availability).toBe(expected);
+      expect(detail.ticketing.availability).toBe(deriveTicketAvailability(event, NOW));
     });
   }
 
-  it("derives the status from the injected now value", () => {
+  const lifecycleCases: Array<{
+    label: string;
+    overrides: Partial<EventDetailSource>;
+    expected: EventLifecycleDto;
+  }> = [
+    {
+      label: "cancelled events",
+      overrides: { status: EventStatus.CANCELLED },
+      expected: "cancelled",
+    },
+    { label: "events ending at now", overrides: { endsAt: NOW }, expected: "ended" },
+    { label: "events starting at now", overrides: { startsAt: NOW }, expected: "ongoing" },
+    {
+      label: "events already in progress",
+      overrides: { startsAt: at(-1), endsAt: at(1) },
+      expected: "ongoing",
+    },
+    {
+      label: "future published events",
+      overrides: { status: EventStatus.PUBLISHED },
+      expected: "upcoming",
+    },
+    {
+      label: "future draft events",
+      overrides: { status: EventStatus.DRAFT },
+      expected: "upcoming",
+    },
+  ];
+
+  for (const { label, overrides, expected } of lifecycleCases) {
+    it(`derives event lifecycle for ${label}`, () => {
+      expect(deriveEventLifecycle(makeDetailEvent(overrides), NOW)).toBe(expected);
+    });
+  }
+
+  it("derives the availability from the injected now value", () => {
     const event = makeDetailEvent({ salesStartsAt: at(1), salesEndsAt: at(2), endsAt: at(3) });
 
-    expect(toEventDetail(event, NOW).ticketing.salesStatus).toBe("upcoming");
-    expect(toEventDetail(event, at(2)).ticketing.salesStatus).toBe("sold_out");
-    expect(toEventDetail(event, at(4)).ticketing.salesStatus).toBe("ended");
+    expect(toEventDetail(event, NOW).ticketing.availability).toBe("not_available");
+    expect(toEventDetail(event, at(1.5)).ticketing.availability).toBe("available");
+    expect(toEventDetail(event, at(2)).ticketing.availability).toBe("not_available");
   });
 
   it("uses the current time when no now is supplied", () => {
@@ -297,6 +360,6 @@ describe("toEventDetail", () => {
 
     const event = makeDetailEvent({ salesStartsAt: at(1), salesEndsAt: at(2), endsAt: at(3) });
 
-    expect(toEventDetail(event).ticketing.salesStatus).toBe("upcoming");
+    expect(toEventDetail(event).ticketing.availability).toBe("not_available");
   });
 });

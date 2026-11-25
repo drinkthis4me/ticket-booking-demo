@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
-import type { eventCatalogDto as EventCatalogDto } from "@ticket-booking/types";
+import type { EventCatalogDto } from "@ticket-booking/types";
 import { EventsService } from "../events/events.service";
-import { toEventSummary } from "./event.mapper";
+import { toEventSummary } from "../events/event.mapper";
 
 @Injectable()
 export class CatalogService {

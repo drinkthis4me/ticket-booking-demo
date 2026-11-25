@@ -1,11 +1,11 @@
-import type { eventCatalogDto } from "@ticket-booking/types";
+import type { EventCatalogDto } from "@ticket-booking/types";
 import { describe, expect, it, vi } from "vitest";
 import { CatalogController } from "./catalog.controller";
 import type { CatalogService } from "./catalog.service";
 
 describe("CatalogController.getHomeCatalog", () => {
   it("delegates to the catalog service and returns its catalog", async () => {
-    const catalog: eventCatalogDto = {
+    const catalog: EventCatalogDto = {
       categories: [{ slug: "concerts", name: "Concerts", eventCount: 4 }],
       featuredEvent: null,
       events: [],

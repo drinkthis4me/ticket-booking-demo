@@ -67,12 +67,16 @@ function expectedSummary(event: EventSummarySource) {
     slug: event.slug,
     title: event.name,
     category: event.category.slug,
-    salesStatus: "on_sale",
-    startingPriceMinor: event.eventSeats[0]?.priceMinor,
-    currencyCode: event.currencyCode,
     startsAt: event.startsAt.toISOString(),
     timeZone: event.timeZone,
-    onSaleAt: event.salesStartsAt?.toISOString(),
+    eventLifecycle: "upcoming" as const,
+    ticketing: {
+      availability: "low" as const,
+      isDiscounted: false,
+      onSaleAt: event.salesStartsAt?.toISOString(),
+      startingPriceMinor: event.eventSeats[0]?.priceMinor,
+      currencyCode: event.currencyCode,
+    },
     venue: { name: event.venue.name, city: event.venue.city },
     image: { src: event.coverImageUrl ?? "", alt: event.coverImageAlt ?? event.name },
   };
@@ -466,7 +470,7 @@ describe("EventsService event detail", () => {
       },
       images: { cover: { src: "", alt: "Event" } },
       ticketing: {
-        salesStatus: "on_sale",
+        availability: "low",
         onSaleAt: at(-1).toISOString(),
         salesEndAt: at(2).toISOString(),
         startingPriceMinor: 100000,
@@ -490,7 +494,7 @@ describe("EventsService event detail", () => {
 
     const detail = await service.findBySlug("jazz-night", NOW);
 
-    expect(detail.ticketing.salesStatus).toBe("upcoming");
+    expect(detail.ticketing.availability).toBe("not_available");
     expect(detail.ticketing.startingPriceMinor).toBe(250000);
   });
 

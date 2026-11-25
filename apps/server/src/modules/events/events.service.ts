@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from "@nestjs/common";
 import type { Prisma } from "@/generated/prisma/client";
 import { EventPlacementType, EventStatus } from "@/generated/prisma/enums";
 import { PrismaService } from "@/core/prisma/prisma.service";
-import { toEventDetail, toEventSummary } from "@/modules/catalog/event.mapper";
+import { toEventDetail, toEventSummary } from "@/modules/events/event.mapper";
 import { MAX_PAGE_SIZE } from "@ticket-booking/types";
 import type {
   CategoryDto,

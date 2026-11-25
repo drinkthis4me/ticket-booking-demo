@@ -353,6 +353,10 @@ describe("Swagger documentation", () => {
                 title: { type: "string" },
                 category: { type: "string" },
                 startsAt: { type: "string", format: "date-time" },
+                eventLifecycle: {
+                  type: "string",
+                  enum: ["upcoming", "ongoing", "ended", "cancelled"],
+                },
                 venue: { type: "object" },
                 image: { type: "object" },
               },

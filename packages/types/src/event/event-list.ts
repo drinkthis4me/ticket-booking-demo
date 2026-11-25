@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { categorySlugSchema, eventSummarySchema } from "./category";
+import { categorySlugSchema } from "./category";
+import { eventSummarySchema } from "./event-summary";
 import {
   pageQuerySchema,
   pageSizeQuerySchema,

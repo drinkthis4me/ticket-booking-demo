@@ -1,7 +1,7 @@
 import { Public } from "@nestjs/authentication";
 import { Controller, Get } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
-import type { eventCatalogDto as EventCatalogDto } from "@ticket-booking/types";
+import type { EventCatalogDto } from "@ticket-booking/types";
 import { API_TAGS } from "@/core/swagger/api-tags";
 import { GetCatalogDoc } from "./catalog.controller.doc";
 import { CatalogService } from "./catalog.service";

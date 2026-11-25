@@ -1,38 +1,61 @@
 import type {
   CategorySlug,
   EventDetailDto,
-  EventSalesStatus,
+  EventLifecycleDto,
   EventSummaryDto,
+  TicketAvailabilityDto,
 } from "@ticket-booking/types";
+import { EVENT_LIFECYCLE, TICKET_AVAILABILITY } from "@ticket-booking/types";
 import { EventStatus } from "@/generated/prisma/enums";
-import type { EventDetailSource } from "../events/event-detail.source";
-import type { EventSummarySource } from "../events/event-summary.source";
+import type { EventDetailSource } from "./event-detail.source";
+import type { EventSummarySource } from "./event-summary.source";
 
 const MIN_TICKETS_PER_ORDER = 1;
 const MAX_TICKETS_PER_ORDER = 8;
+const LOW_INVENTORY_THRESHOLD = 10;
 
-export function deriveSalesStatus(event: EventSummarySource, now: Date): EventSalesStatus {
+export function deriveEventLifecycle(event: EventSummarySource, now: Date): EventLifecycleDto {
   if (event.status === EventStatus.CANCELLED) {
-    return "cancelled";
+    return EVENT_LIFECYCLE.cancelled;
   }
 
   if (event.endsAt && event.endsAt <= now) {
-    return "ended";
+    return EVENT_LIFECYCLE.ended;
   }
 
-  if (event.salesEndsAt && event.salesEndsAt <= now) {
-    return "sold_out";
+  if (event.startsAt <= now) {
+    return EVENT_LIFECYCLE.ongoing;
   }
 
-  if (event.salesStartsAt && event.salesStartsAt > now) {
-    return "upcoming";
+  return EVENT_LIFECYCLE.upcoming;
+}
+
+export function deriveTicketAvailability(
+  event: EventSummarySource,
+  now: Date,
+): TicketAvailabilityDto {
+  if (
+    event.status === EventStatus.CANCELLED ||
+    (event.salesStartsAt && event.salesStartsAt > now) ||
+    (event.salesEndsAt && event.salesEndsAt <= now) ||
+    (event.endsAt && event.endsAt <= now)
+  ) {
+    return TICKET_AVAILABILITY.not_available;
   }
 
   if (event._count.eventSeats === 0) {
-    return "sold_out";
+    // TODO: More accurate count (totalSeats > 0 && soldSeats >= totalSeats)
+    return TICKET_AVAILABILITY.sold_out;
   }
 
-  return "on_sale";
+  // TODO: Edge case: availableSeats == 0 AND heldSeats > 0 -> "temporarily_unavailable"
+
+  // TODO: More accurate count (availableSeats = totalSeats - soldSeats - heldSeats)
+  if (event._count.eventSeats <= LOW_INVENTORY_THRESHOLD) {
+    return TICKET_AVAILABILITY.low;
+  }
+
+  return TICKET_AVAILABILITY.available;
 }
 
 /** Maps an internal event record to the shared front-page contract. */
@@ -42,12 +65,18 @@ export function toEventSummary(event: EventSummarySource, now: Date = new Date()
     slug: event.slug,
     title: event.name,
     category: event.category.slug as CategorySlug,
-    salesStatus: deriveSalesStatus(event, now),
-    startingPriceMinor: event.eventSeats[0]?.priceMinor,
-    currencyCode: event.currencyCode,
     startsAt: event.startsAt.toISOString(),
     timeZone: event.timeZone,
-    onSaleAt: event.salesStartsAt?.toISOString(),
+    eventLifecycle: deriveEventLifecycle(event, now),
+
+    ticketing: {
+      availability: deriveTicketAvailability(event, now),
+      // TODO: Discounted ticket feature
+      isDiscounted: false,
+      onSaleAt: event.salesStartsAt?.toISOString(),
+      startingPriceMinor: event.eventSeats[0]?.priceMinor,
+      currencyCode: event.currencyCode,
+    },
 
     venue: {
       name: event.venue.name,
@@ -93,7 +122,7 @@ export function toEventDetail(event: EventDetailSource, now: Date = new Date()):
     },
 
     ticketing: {
-      salesStatus: deriveSalesStatus(event, now),
+      availability: deriveTicketAvailability(event, now),
       onSaleAt: event.salesStartsAt?.toISOString(),
       salesEndAt: event.salesEndsAt?.toISOString(),
       startingPriceMinor: event.eventSeats[0]?.priceMinor,

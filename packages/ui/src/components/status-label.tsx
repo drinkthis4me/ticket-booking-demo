@@ -8,9 +8,10 @@ const statusLabelVariants = cva("type-caption", {
       available: "text-slate",
       low: "text-signal",
       "sold-out": "text-slate",
+      upcoming: "text-brand-ink",
       "on-sale": "text-brand-ink",
-      held: "text-brand-ink",
-      "on-hold": "text-slate",
+      ended: "text-slate",
+      cancelled: "text-slate",
     },
   },
   defaultVariants: {

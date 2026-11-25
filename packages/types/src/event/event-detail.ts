@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { categorySchema } from "./category";
 import { isoDatetimeSchema, timeZoneSchema } from "../utils/date";
-import { eventSalesStatusSchema } from "./event-sales-status";
+import { ticketAvailabilitySchema } from "./ticket-availability";
 
 export const eventImageSchema: z.ZodObject<{
   src: z.ZodString;
@@ -33,7 +33,7 @@ const eventDetailImagesSchema: z.ZodObject<{
 });
 
 const eventTicketingSchema: z.ZodObject<{
-  salesStatus: typeof eventSalesStatusSchema;
+  availability: typeof ticketAvailabilitySchema;
   onSaleAt: z.ZodOptional<z.ZodISODateTime>;
   salesEndAt: z.ZodOptional<z.ZodISODateTime>;
   startingPriceMinor: z.ZodOptional<z.ZodNumber>;
@@ -41,7 +41,7 @@ const eventTicketingSchema: z.ZodObject<{
   minTicketsPerOrder: z.ZodNumber;
   maxTicketsPerOrder: z.ZodNumber;
 }> = z.object({
-  salesStatus: eventSalesStatusSchema,
+  availability: ticketAvailabilitySchema,
   onSaleAt: isoDatetimeSchema.optional(),
   salesEndAt: isoDatetimeSchema.optional(),
 
@@ -62,25 +62,9 @@ export const eventDetailSchema: z.ZodObject<{
   startsAt: z.ZodISODateTime;
   endsAt: z.ZodOptional<z.ZodISODateTime>;
   timeZone: z.ZodString;
-  venue: z.ZodObject<{
-    id: z.ZodUUID;
-    name: z.ZodString;
-    address: z.ZodString;
-    city: z.ZodString;
-  }>;
-  images: z.ZodObject<{
-    cover: typeof eventImageSchema;
-    gallery: z.ZodOptional<z.ZodArray<typeof eventImageSchema>>;
-  }>;
-  ticketing: z.ZodObject<{
-    salesStatus: typeof eventSalesStatusSchema;
-    onSaleAt: z.ZodOptional<z.ZodISODateTime>;
-    salesEndAt: z.ZodOptional<z.ZodISODateTime>;
-    startingPriceMinor: z.ZodOptional<z.ZodNumber>;
-    currencyCode: z.ZodString;
-    minTicketsPerOrder: z.ZodNumber;
-    maxTicketsPerOrder: z.ZodNumber;
-  }>;
+  venue: typeof eventDetailVenueSchema;
+  images: typeof eventDetailImagesSchema;
+  ticketing: typeof eventTicketingSchema;
 }> = z.object({
   id: z.uuidv4(),
   slug: z.string(),
