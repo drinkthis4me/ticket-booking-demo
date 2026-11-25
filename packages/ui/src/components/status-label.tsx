@@ -1,30 +1,33 @@
 import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+import { cva } from "class-variance-authority";
+import type { EventLifecycleDto, TicketAvailabilityDto } from "@ticket-booking/types";
 import { cn } from "cn";
+
+type StatusLabelVariant = EventLifecycleDto | TicketAvailabilityDto;
 
 const statusLabelVariants = cva("type-caption", {
   variants: {
     variant: {
-      available: "text-slate",
-      low: "text-signal",
-      "sold-out": "text-slate",
       upcoming: "text-brand-ink",
-      "on-sale": "text-brand-ink",
+      ongoing: "text-brand-ink",
       ended: "text-slate",
       cancelled: "text-slate",
+      not_available: "text-brand-ink",
+      available: "text-slate",
+      low: "text-signal",
+      sold_out: "text-slate",
+      temporarily_unavailable: "text-slate",
     },
-  },
-  defaultVariants: {
-    variant: "available",
   },
 });
 
-/** Text-first availability label. No pill, dot, or background. */
-function StatusLabel({
-  className,
-  variant = "available",
-  ...props
-}: React.ComponentProps<"span"> & VariantProps<typeof statusLabelVariants>) {
+type StatusLabelProps = Omit<React.ComponentProps<"span">, "children"> & {
+  variant: StatusLabelVariant;
+  children: React.ReactNode;
+};
+
+/** Text-first DTO status label. No pill, dot, border, background, or glyph. */
+function StatusLabel({ className, variant, ...props }: StatusLabelProps) {
   return (
     <span
       data-slot="status-label"
@@ -36,3 +39,4 @@ function StatusLabel({
 }
 
 export { StatusLabel, statusLabelVariants };
+export type { StatusLabelVariant };

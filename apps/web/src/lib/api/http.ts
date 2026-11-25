@@ -1,6 +1,7 @@
 "use client";
 
 import { ofetch } from "ofetch";
+import { apiBaseUrl } from "./api-base-url";
 
 /**
  * Same-origin API client for the NestJS server.
@@ -12,7 +13,7 @@ import { ofetch } from "ofetch";
  * WARNING: For client use only. Server-to-server request must use `serverApiRequest` (See `apps\web\src\lib\api\server-http.ts`)
  */
 export const apiRequest = ofetch.create({
-  baseURL: "/api/v1",
+  baseURL: apiBaseUrl(),
   headers: {
     Accept: "application/json",
   },

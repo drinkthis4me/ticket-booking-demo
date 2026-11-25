@@ -42,7 +42,17 @@
       "dependsOn": ["^build"]
     },
     "e2e": {
-      "passThroughEnv": ["PLAYWRIGHT_*"]
+      "dependsOn": ["^build"],
+      "cache": false,
+      "passThroughEnv": ["PLAYWRIGHT_*"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "apps/web/src/**",
+        "apps/web/package.json",
+        "apps/server/src/**",
+        "apps/server/package.json",
+        "packages/*/src/**"
+      ]
     }
   }
 }

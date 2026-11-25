@@ -1,17 +1,16 @@
 "use client";
 
 import { startTransition } from "react";
-import { useRouter } from "next/navigation";
+
 import { signOutAction } from "@/features/auth/lib/actions";
-import { routes } from "@/lib/routes";
-import { useAuthStore } from "@/store/auth-store";
+import { useAuthStore } from "@/providers/auth-store-provider";
 
 /**
- * Calls the sign-out Server Action and mirrors it locally. The local state is
- * cleared even if the action fails so a stale user never lingers in the UI.
+ * Calls the sign-out Server Action and mirrors it locally for immediate
+ * feedback. The action expires the cookie and owns the navigation; the
+ * destination's session hydration confirms the signed-out state.
  */
 export function useSignOut() {
-  const router = useRouter();
   const clearAuthStore = useAuthStore((state) => state.signOut);
 
   return function handleSignOut() {
@@ -22,8 +21,6 @@ export function useSignOut() {
         // The endpoint is idempotent; local sign-out should still complete.
       } finally {
         clearAuthStore();
-        router.replace(routes.home);
-        router.refresh();
       }
     });
   };

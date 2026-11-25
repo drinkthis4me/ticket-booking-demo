@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { actionMock } = vi.hoisted(() => ({ actionMock: vi.fn() }));
@@ -10,7 +10,7 @@ vi.mock("@/lib/api/http", () => ({
 import type { SignUpAction } from "@/features/auth/lib/auth-action-state";
 import { apiRequest } from "@/lib/api/http";
 import { routes } from "@/lib/routes";
-import { useAuthStore } from "@/store/auth-store";
+import { renderWithAuthStore } from "@/test/auth-store-test-utils";
 
 import { SignUpForm } from "./sign-up-form";
 
@@ -39,11 +39,10 @@ describe("SignUpForm", () => {
       email: "james@example.com",
     });
     vi.mocked(apiRequest).mockResolvedValue(undefined);
-    useAuthStore.setState({ user: null });
   });
 
   it("renders the three fields and the terms links", () => {
-    render(<SignUpForm action={action} />);
+    renderWithAuthStore(<SignUpForm action={action} />);
 
     expect(screen.getByLabelText("Email")).toBeTruthy();
     expect(screen.getByLabelText("Password")).toBeTruthy();
@@ -55,7 +54,7 @@ describe("SignUpForm", () => {
   });
 
   it("reports mismatched passwords in the error summary without calling the action", async () => {
-    render(<SignUpForm action={action} />);
+    renderWithAuthStore(<SignUpForm action={action} />);
 
     fireEvent.change(screen.getByLabelText("Email"), {
       target: { value: "james@example.com" },
@@ -73,7 +72,7 @@ describe("SignUpForm", () => {
   });
 
   it("shows the verification-required message without signing the visitor in", async () => {
-    render(<SignUpForm action={action} />);
+    const { store } = renderWithAuthStore(<SignUpForm action={action} />);
 
     submitValidForm();
 
@@ -88,11 +87,11 @@ describe("SignUpForm", () => {
       "james@example.com",
     );
     expect(screen.queryByRole("button", { name: "Create account" })).toBeNull();
-    expect(useAuthStore.getState().user).toBeNull();
+    expect(store.getState().user).toBeNull();
   });
 
   it("resends a link to the submitted address, confirms, and starts the cooldown", async () => {
-    render(<SignUpForm action={action} />);
+    renderWithAuthStore(<SignUpForm action={action} />);
 
     submitValidForm();
 
@@ -114,7 +113,7 @@ describe("SignUpForm", () => {
   it("keeps resend available when the request fails", async () => {
     vi.mocked(apiRequest).mockRejectedValueOnce(new Error("offline"));
 
-    render(<SignUpForm action={action} />);
+    renderWithAuthStore(<SignUpForm action={action} />);
 
     submitValidForm();
 
@@ -135,7 +134,7 @@ describe("SignUpForm", () => {
       message: "An account with that email already exists",
     });
 
-    render(<SignUpForm action={action} />);
+    const { store } = renderWithAuthStore(<SignUpForm action={action} />);
 
     submitValidForm();
 
@@ -143,6 +142,6 @@ describe("SignUpForm", () => {
       "An account with that email already exists",
     );
     expect(screen.queryByText(/Verify your email to buy tickets/)).toBeNull();
-    expect(useAuthStore.getState().user).toBeNull();
+    expect(store.getState().user).toBeNull();
   });
 });

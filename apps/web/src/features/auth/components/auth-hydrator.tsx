@@ -1,21 +1,22 @@
 "use client";
 
 import { useEffect } from "react";
-import type { UserResponse } from "@ticket-booking/types";
 
-import { useAuthStore } from "@/store/auth-store";
+import type { ConfirmedSession } from "@/lib/auth/session-state";
+import { useAuthStore } from "@/providers/auth-store-provider";
 
 /**
- * Seeds the client store with the session the server confirmed via `/me`.
- * Rendering starts signed out on both server and client, so there is no
- * hydration mismatch; the store settles on the real session right after mount.
+ * Mirrors the session the server confirmed via `/me` into the client store.
+ * Rendering starts as `unknown` on both server and client, so there is no
+ * hydration mismatch; the store settles on the real session right after mount
+ * and follows every later server-confirmed change.
  */
-export function AuthHydrator({ user }: { user: UserResponse | null }) {
-  const setUser = useAuthStore((state) => state.setUser);
+export function AuthHydrator({ session }: { session: ConfirmedSession }) {
+  const setSession = useAuthStore((state) => state.setSession);
 
   useEffect(() => {
-    setUser(user);
-  }, [setUser, user]);
+    setSession(session);
+  }, [setSession, session]);
 
   return null;
 }

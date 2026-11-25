@@ -382,6 +382,13 @@ importers:
         version: 5.1.0(@types/node@26.6.6)(happy-dom@21.0.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15))
 
   packages/playwright-web:
+    dependencies:
+      '@ticket-booking/server':
+        specifier: workspace:*
+        version: link:../../apps/server
+      '@ticket-booking/web':
+        specifier: workspace:*
+        version: link:../../apps/web
     devDependencies:
       '@playwright/test':
         specifier: ^1.65.1
@@ -422,6 +429,9 @@ importers:
 
   packages/ui:
     dependencies:
+      '@ticket-booking/types':
+        specifier: workspace:*
+        version: link:../types
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1

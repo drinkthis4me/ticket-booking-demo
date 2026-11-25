@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { signInAction } from "@/features/auth/lib/actions";
 import { AuthShell } from "@/features/auth/components/auth-shell";
 import { SignInForm } from "@/features/auth/components/sign-in-form";
-import { guestOnly } from "@/lib/api/data-access-layer";
+import { SignInFormSkeleton } from "@/features/auth/components/sign-in-form-skeleton";
+import { guestOnly } from "@/lib/auth/data-access-layer";
 
 export const metadata: Metadata = {
   title: "Sign in | LiveTickets",
@@ -11,16 +13,21 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function SignInPage() {
+async function SignInContent() {
   await guestOnly();
+  return <SignInForm action={signInAction} />;
+}
 
+export default async function SignInPage() {
   return (
     <AuthShell
       title="Sign in"
       intro="Use the email address you book with."
       aside="Your tickets, order history, and entry codes in one place."
     >
-      <SignInForm action={signInAction} />
+      <Suspense fallback={<SignInFormSkeleton />}>
+        <SignInContent />
+      </Suspense>
     </AuthShell>
   );
 }

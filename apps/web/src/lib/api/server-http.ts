@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
 import { ofetch } from "ofetch";
+import { apiBaseUrl } from "./api-base-url";
 
 type OutgoingCookie = {
   name: string;
@@ -97,12 +98,6 @@ export async function applySetCookieFromResponse(response: Response): Promise<vo
       cookieStore.set(cookie);
     }
   }
-}
-
-function apiBaseUrl(): string {
-  const url = (process.env.API_URL ?? "http://localhost:3001").replace(/\/$/, "");
-
-  return `${url}/api/v1`;
 }
 
 /**

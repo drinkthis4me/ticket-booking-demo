@@ -36,7 +36,7 @@ describe("routes", () => {
 
 describe("route constant usage", () => {
   const linkSources = [
-    "src/app/page.tsx",
+    "src/app/(home)/page.tsx",
     "src/features/home/components/category-tabs.tsx",
     "src/components/site-header/compact-header.tsx",
     "src/features/home/components/event-card.tsx",

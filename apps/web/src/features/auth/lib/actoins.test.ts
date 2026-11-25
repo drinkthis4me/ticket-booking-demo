@@ -1,22 +1,47 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SignInResponse } from "@ticket-booking/types";
 
-const { cookieStore, requestHeaders, fetchMock } = vi.hoisted(() => ({
-  cookieStore: {
-    get: vi.fn(),
-    getAll: vi.fn(),
-    set: vi.fn(),
-    delete: vi.fn(),
-    has: vi.fn(),
-  },
-  requestHeaders: { get: vi.fn() },
-  fetchMock: vi.fn(),
-}));
+const {
+  cookieStore,
+  requestHeaders,
+  fetchMock,
+  redirectMock,
+  redirectType,
+  pushRedirectSentinel,
+  replaceRedirectSentinel,
+} = vi.hoisted(() => {
+  const redirectType = { push: "push", replace: "replace" };
+  // Plain sentinels with no `NEXT_REDIRECT` digest. If `redirect()` is ever
+  // moved back inside an action's try/catch, these are swallowed as ordinary
+  // errors and the action resolves with an error state instead of rejecting.
+  const pushRedirectSentinel = new Error("redirect sentinel: push");
+  const replaceRedirectSentinel = new Error("redirect sentinel: replace");
+
+  return {
+    cookieStore: {
+      get: vi.fn(),
+      getAll: vi.fn(),
+      set: vi.fn(),
+      delete: vi.fn(),
+      has: vi.fn(),
+    },
+    requestHeaders: { get: vi.fn() },
+    fetchMock: vi.fn(),
+    redirectMock: vi.fn((_path: string, type: string) => {
+      throw type === redirectType.replace ? replaceRedirectSentinel : pushRedirectSentinel;
+    }),
+    redirectType,
+    pushRedirectSentinel,
+    replaceRedirectSentinel,
+  };
+});
 
 vi.mock("next/headers", () => ({
   cookies: async () => cookieStore,
   headers: async () => requestHeaders,
 }));
+
+vi.mock("next/navigation", () => ({ redirect: redirectMock, RedirectType: redirectType }));
 
 import { forgotPasswordAction, signInAction, signOutAction, signUpAction } from "./actions";
 import {
@@ -24,6 +49,7 @@ import {
   initialSignInActionState,
   initialSignUpActionState,
 } from "@/features/auth/lib/auth-action-state";
+import { routes } from "@/lib/routes";
 
 const signedInUser: SignInResponse = {
   id: "user-1",
@@ -66,7 +92,9 @@ function apiResponse(
 
 describe("auth Server Actions", () => {
   beforeEach(() => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
     fetchMock.mockReset();
+    redirectMock.mockClear();
     cookieStore.getAll.mockReset();
     cookieStore.set.mockReset();
     requestHeaders.get.mockReset();
@@ -79,7 +107,11 @@ describe("auth Server Actions", () => {
     vi.stubGlobal("fetch", fetchMock);
   });
 
-  it("signs in through the API with normalized data and forwards the session cookie", async () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("signs in through the API, forwards the cookie, and redirects without a success state", async () => {
     fetchMock.mockResolvedValue(
       apiResponse(signedInUser, {
         setCookies: [
@@ -88,12 +120,18 @@ describe("auth Server Actions", () => {
       }),
     );
 
-    const result = await signInAction(
-      initialSignInActionState,
-      formData({ email: " James@Example.com ", password: "tickets123" }),
-    );
+    // Rejecting with the exact sentinel proves `redirect()` ran outside the
+    // try/catch: a redirect inside it would be caught and returned as an error
+    // state (or rethrown only via a digest-based framework check).
+    await expect(
+      signInAction(
+        initialSignInActionState,
+        formData({ email: " James@Example.com ", password: "tickets123" }),
+      ),
+    ).rejects.toBe(pushRedirectSentinel);
 
-    expect(result).toEqual({ status: "success", message: null, user: signedInUser });
+    expect(redirectMock).toHaveBeenCalledTimes(1);
+    expect(redirectMock).toHaveBeenCalledWith(routes.home, redirectType.push);
     expect(fetchMock).toHaveBeenCalledWith(
       "http://localhost:3001/api/v1/auth/sign-in",
       expect.objectContaining({
@@ -132,8 +170,24 @@ describe("auth Server Actions", () => {
 
     expect(result).toEqual({
       status: "error",
-      message: "Invalid email or password",
+      message: "Invalid email or password. Please check your details and try again.",
     });
+    expect(redirectMock).not.toHaveBeenCalled();
+  });
+
+  it("returns an error message for a failed sign-in request without redirecting", async () => {
+    fetchMock.mockRejectedValue(new Error("network down"));
+
+    const result = await signInAction(
+      initialSignInActionState,
+      formData({ email: "james@example.com", password: "tickets123" }),
+    );
+
+    expect(result).toEqual({
+      status: "error",
+      message: "Couldn't reach the server. Please check your internet connection and try again.",
+    });
+    expect(redirectMock).not.toHaveBeenCalled();
   });
 
   it("signs up without signing the client in or returning anything but the email", async () => {
@@ -169,6 +223,7 @@ describe("auth Server Actions", () => {
 
     expect(result).toEqual({ status: "error", message: "Passwords do not match." });
     expect(fetchMock).not.toHaveBeenCalled();
+    expect(redirectMock).not.toHaveBeenCalled();
   });
 
   it("requests a password reset through the API", async () => {
@@ -189,7 +244,7 @@ describe("auth Server Actions", () => {
     );
   });
 
-  it("signs out and copies the API's cookie deletion back to the browser", async () => {
+  it("signs out, expires the cookie, and redirects home with replace", async () => {
     fetchMock.mockResolvedValue(
       apiResponse(null, {
         status: 204,
@@ -197,7 +252,9 @@ describe("auth Server Actions", () => {
       }),
     );
 
-    await expect(signOutAction()).resolves.toBeUndefined();
+    // The redirect runs after try/catch/finally, so its sentinel escapes
+    // untouched instead of being logged as a sign-out failure.
+    await expect(signOutAction()).rejects.toBe(replaceRedirectSentinel);
 
     expect(fetchMock).toHaveBeenCalledWith(
       "http://localhost:3001/api/v1/auth/sign-out",
@@ -206,12 +263,16 @@ describe("auth Server Actions", () => {
     expect(cookieStore.set).toHaveBeenCalledWith(
       expect.objectContaining({ name: "__Host-sid", value: "", maxAge: 0 }),
     );
+    expect(redirectMock).toHaveBeenCalledTimes(1);
+    expect(redirectMock).toHaveBeenCalledWith(routes.home, redirectType.replace);
   });
 
-  it("clears the session cookie even when the sign-out request fails", async () => {
+  it("expires the cookie and redirects even when the sign-out request fails", async () => {
     fetchMock.mockRejectedValue(new Error("network down"));
 
-    await expect(signOutAction()).resolves.toBeUndefined();
+    // The failed API call is swallowed by the catch, but the redirect after
+    // the finally still throws its sentinel through to the caller.
+    await expect(signOutAction()).rejects.toBe(replaceRedirectSentinel);
 
     expect(cookieStore.set).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -224,5 +285,7 @@ describe("auth Server Actions", () => {
         maxAge: 0,
       }),
     );
+    expect(redirectMock).toHaveBeenCalledTimes(1);
+    expect(redirectMock).toHaveBeenCalledWith(routes.home, redirectType.replace);
   });
 });

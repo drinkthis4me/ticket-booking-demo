@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { redirect, RedirectType } from "next/navigation";
 import { FetchError } from "ofetch";
 import {
   forgotPasswordSchema,
@@ -18,6 +19,7 @@ import type {
   SignUpActionState,
 } from "@/features/auth/lib/auth-action-state";
 import { formString } from "@/lib/form-string";
+import { routes } from "@/lib/routes";
 import { SESSION_COOKIE_NAME } from "@/lib/session";
 import { z } from "zod";
 
@@ -29,16 +31,82 @@ function firstIssueMessage(error: ValidationError, fallback: string): string {
   return typeof message === "string" && message.length > 0 ? message : fallback;
 }
 
-function requestErrorMessage(error: unknown, fallback: string): string {
-  if (error instanceof FetchError) {
-    const data = error.data as { message?: unknown } | undefined;
+type AuthAction = "sign-in" | "sign-up" | "forgot-password";
 
-    if (typeof data?.message === "string" && data.message.length > 0) {
-      return data.message;
-    }
+interface AuthErrorCopy {
+  invalidInput: string;
+  forbidden: string;
+  rateLimited: string;
+  otherClient: string;
+  server: string;
+  fallback: string;
+}
+
+const AUTH_ERROR_COPY: Record<AuthAction, AuthErrorCopy> = {
+  "sign-in": {
+    invalidInput: "Invalid email or password. Please check your details and try again.",
+    forbidden: "Your account doesn't have permission to sign in right now.",
+    rateLimited: "Too many sign-in attempts. Please wait a moment and try again.",
+    otherClient: "We couldn't sign you in with the details provided.",
+    server: "Our sign-in service is having trouble right now. Please try again in a few minutes.",
+    fallback: "Unable to sign in right now. Please try again.",
+  },
+  "sign-up": {
+    invalidInput: "Please check your registration details and try again.",
+    forbidden: "Account registration isn't available for this request right now.",
+    rateLimited: "Too many sign-up attempts. Please wait a moment and try again.",
+    otherClient: "We couldn't create your account with the details provided.",
+    server:
+      "Our registration service is having trouble right now. Please try again in a few minutes.",
+    fallback: "Unable to create your account right now. Please try again.",
+  },
+  "forgot-password": {
+    invalidInput: "Please enter a valid email address and try again.",
+    forbidden: "Password reset isn't available for this account right now.",
+    rateLimited: "Too many reset requests. Please wait a moment and try again.",
+    otherClient: "We couldn't process your password reset request.",
+    server:
+      "Our password reset service is having trouble right now. Please try again in a few minutes.",
+    fallback: "Unable to send a reset link right now. Please try again.",
+  },
+};
+
+function authErrorMessage(code: number, action: AuthAction): string {
+  const copy = AUTH_ERROR_COPY[action];
+
+  switch (code) {
+    case 400:
+    case 401:
+      return copy.invalidInput;
+    case 403:
+      return copy.forbidden;
+    case 429:
+      return copy.rateLimited;
+    default:
+      if (code >= 400 && code < 500) {
+        return copy.otherClient;
+      }
+      if (code >= 500) {
+        return copy.server;
+      }
+      return copy.fallback;
+  }
+}
+
+function requestErrorMessage(error: unknown, action: AuthAction, fallback?: string) {
+  const resolvedFallback = fallback ?? AUTH_ERROR_COPY[action].fallback;
+
+  if (!(error instanceof FetchError)) {
+    return resolvedFallback;
   }
 
-  return error instanceof Error && error.message.length > 0 ? error.message : fallback;
+  const code = error.statusCode ?? error.status;
+
+  if (code === undefined) {
+    return "Couldn't reach the server. Please check your internet connection and try again.";
+  }
+
+  return authErrorMessage(code, action);
 }
 
 export async function signInAction(
@@ -65,13 +133,24 @@ export async function signInAction(
     const parsedBody = signInResponseSchema.safeParse(res._data);
 
     if (!parsedBody.success) {
-      return { status: "error", message: "Unexpected response format from server." };
+      return {
+        status: "error",
+        message: "We received an unexpected response format from server. Please try again.",
+      };
     }
-
-    return { status: "success", message: null, user: parsedBody.data };
   } catch (error) {
-    return { status: "error", message: requestErrorMessage(error, "Unable to sign in.") };
+    console.error("[signInAction]", error);
+
+    return {
+      status: "error",
+      message: requestErrorMessage(error, "sign-in"),
+    };
   }
+
+  // `redirect` throws, so it must stay outside the try/catch. The cookie has
+  // already been applied; the destination's RSC payload confirms the session
+  // through /me and seeds the client store.
+  redirect(routes.home, RedirectType.push);
 }
 
 const signUpSchemaWithConfirmation = z
@@ -112,14 +191,19 @@ export async function signUpAction(
     const registeredEmail = res._data?.email;
 
     if (!registeredEmail) {
-      return { status: "error", message: "Unexpected response format from server." };
+      return {
+        status: "error",
+        message: "We received an unexpected response format from server. Please try again.",
+      };
     }
 
     return { status: "success", message: null, email: registeredEmail };
   } catch (error) {
+    console.error("[signUpAction]", error);
+
     return {
       status: "error",
-      message: requestErrorMessage(error, "Unable to create the account."),
+      message: requestErrorMessage(error, "sign-up"),
     };
   }
 }
@@ -145,9 +229,11 @@ export async function forgotPasswordAction(
 
     return { status: "success", message: null, email: parsed.data.email };
   } catch (error) {
+    console.error("[forgotPasswordAction] ", error);
+
     return {
       status: "error",
-      message: requestErrorMessage(error, "Unable to send the reset link."),
+      message: requestErrorMessage(error, "forgot-password"),
     };
   }
 }
@@ -157,7 +243,8 @@ export async function signOutAction(): Promise<void> {
     const res = await serverApiRequest.raw("/auth/sign-out", { method: "POST" });
 
     await applySetCookieFromResponse(res);
-  } catch {
+  } catch (error) {
+    console.error("[signOutAction] ", error);
     // Signing out is idempotent. The client clears its local state regardless.
   } finally {
     // Always remove the local session cookie. A stale or failed API sign-out
@@ -175,4 +262,7 @@ export async function signOutAction(): Promise<void> {
       expires: new Date(0),
     });
   }
+
+  // Replace rather than push so Back never returns to a signed-in page.
+  redirect(routes.home, RedirectType.replace);
 }

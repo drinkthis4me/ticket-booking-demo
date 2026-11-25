@@ -1,5 +1,3 @@
-import type { SignInResponse } from "@ticket-booking/types";
-
 /**
  * State returned by the auth Server Actions. Each form uses one of these with
  * `useActionState`; the server owns the request, the client only reacts to the
@@ -8,8 +6,7 @@ import type { SignInResponse } from "@ticket-booking/types";
 
 export type SignInActionState =
   | { status: "idle"; message: null }
-  | { status: "error"; message: string }
-  | { status: "success"; message: null; user: SignInResponse };
+  | { status: "error"; message: string };
 
 export type SignUpActionState =
   | { status: "idle"; message: null }

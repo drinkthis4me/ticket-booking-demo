@@ -471,7 +471,7 @@ incl. fees
 
 - Price: 16/600 on rows, 28–40/600 for the event hero, tabular numerals. “From” and “incl. fees” are 12/500 Slate.
 - All prices are all-in. If a seat is $64, the customer pays $64 for that seat. Fees are itemized at checkout for disclosure but do not raise the total.
-- Show “From” only when more than one price exists. A single-price event shows the price without “From”.
+- Show “From” only when more than one price exists in surfaces that have price counts. The homepage catalog DTO exposes only a starting price, so its rows and cards show “From” whenever a starting price is published.
 - Never animate a price.
 - No struck-through prices, no “was/now”, no resale markup language.
 
@@ -515,7 +515,7 @@ This is the most repeated object in the product. Treat changes to it as system c
 Used for “Just announced”, venue pages, and related events. Never for browse results.
 
 - No outer border, no shadow, no radius, no background tint.
-- Image 3:2, 16px gap, date 12/500 Slate, title 20/600 two lines, venue 14 Slate. Price 16/600 when published; otherwise the on-sale date 12/500 Slate (“On sale Mar 1”).
+- Image 3:2, 16px gap, date 12/500 Slate, title 20/600 two lines, venue 14 Slate. Price 16/600 when published; omit the entire price block when no starting price is published. An on-sale date stays in the event's ticketing/status label and is not a card-price fallback.
 - Hover: title underline only. No image zoom.
 - Grid: 3-up wide, 2-up medium, 1-up compact.
 
@@ -645,9 +645,9 @@ Admin inherits the tokens and drops the marketing layer.
 
 ### 10.16 Loading, empty, and error
 
-- **Loading:** no shimmer. Reserve space, show a 12px Slate “Loading events…” line, and an indeterminate 2px ink rule under the section heading. Content replaces the rule when ready. Do not shift layout.
+- **Loading:** no shimmer. Reserve space. The homepage catalog uses one static section-shaped Suspense placeholder that mirrors the hero media/caption, category tabs, on-sale list, and announced cards, with a 2px ink rule under section headings where present and no retry control. Other lists show a 12px Slate “Loading events…” line and an indeterminate 2px ink rule under the section heading. Content replaces the loading treatment when ready. Do not shift layout.
 - **Empty:** `display-3` sentence, one explanatory line (max 52ch), one primary action. Flush left. No illustration.
-- **Error:** same layout with a 12px Signal “Something went wrong” label, plain description, and “Try again”. Never blame the user.
+- **Error:** same layout with a 12px Signal “Something went wrong” label, plain description, and “Try again”. For the homepage catalog, keep four region slots with compact copy and one shared ink-primary “Try again”; use no red fill, pill, dot-only indicator, or per-region action. Never blame the user.
 - Every data surface needs all three states designed before it ships.
 
 ---
@@ -699,7 +699,7 @@ Admin inherits the tokens and drops the marketing layer.
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Content order:** header, hero (5/7 split), category tabs, “On sale now” rows (8) with “All 275 events”, trust strip (3 columns with 1px top rules), “Just announced” cards, footer.
+**Content order:** header, hero (5/7 split), category tabs, “On sale now” rows (8) with “All 275 events”, “Just announced” cards, trust strip (3 columns with 1px top rules), footer.
 
 **Hero copy**
 
@@ -707,6 +707,7 @@ Admin inherits the tokens and drops the marketing layer.
 - Supporting: “Concerts, comedy, theater, and the games that matter, sold straight from the box office.”
 - Primary: “Browse events”. Secondary text action: “See what’s on this week”.
 - Featured caption sits below the image: date, event title, venue. Never overlaid.
+- Hero item fallback: `featuredEvent ?? events[0] ?? announcements[0]`. When all three are absent, keep the static copy and render an empty Concrete media slot with no caption.
 
 **Trust strip**
 

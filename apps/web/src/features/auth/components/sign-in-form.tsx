@@ -2,7 +2,6 @@
 
 import { startTransition, useActionState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useForm } from "@tanstack/react-form-nextjs";
 import { Button } from "@ticket-booking/ui/components/button";
 import { Field, FieldMessage, Label } from "@ticket-booking/ui/components/field";
@@ -11,7 +10,6 @@ import { Input } from "@ticket-booking/ui/components/input";
 import { initialSignInActionState, type SignInAction } from "@/features/auth/lib/auth-action-state";
 import { routes } from "@/lib/routes";
 import { textLinkClassName } from "@/lib/styles";
-import { useAuthStore } from "@/store/auth-store";
 import {
   firstFieldError,
   validateEmail,
@@ -28,22 +26,14 @@ type SignInFormProps = {
 };
 
 export function SignInForm({ action }: SignInFormProps) {
-  const router = useRouter();
-  const signIn = useAuthStore((state) => state.signIn);
   const summaryRef = useRef<HTMLDivElement>(null);
   const [actionState, formAction, pending] = useActionState(action, initialSignInActionState);
 
   useEffect(() => {
-    if (actionState.status === "success") {
-      signIn(actionState.user);
-      router.push(routes.home);
-      return;
-    }
-
     if (actionState.status === "error") {
       requestAnimationFrame(() => summaryRef.current?.focus());
     }
-  }, [actionState, router, signIn]);
+  }, [actionState]);
 
   function focusSummary() {
     requestAnimationFrame(() => summaryRef.current?.focus());

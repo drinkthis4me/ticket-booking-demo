@@ -13,7 +13,7 @@ import {
 } from "@ticket-booking/ui/components/sheet";
 
 import { useSignOut } from "@/features/auth/hooks/use-sign-out";
-import { useAuthStore } from "@/store/auth-store";
+import { useAuthStore } from "@/providers/auth-store-provider";
 import { browseHref, routes } from "@/lib/routes";
 
 type Mode = "menu" | "search";

@@ -12,13 +12,14 @@ import {
 } from "@ticket-booking/ui/components/dropdown-menu";
 
 import { useSignOut } from "@/features/auth/hooks/use-sign-out";
-import { useAuthStore } from "@/store/auth-store";
+import { useAuthStore } from "@/providers/auth-store-provider";
 import { routes } from "@/lib/routes";
 import { navLinkClassName } from "@/lib/styles";
 
 /**
- * Wide-header account control. Signed out, it is the plain sign-in link;
- * signed in, it is a bordered menu with the email, My tickets, and Sign out.
+ * Wide-header account control.
+ * For signed-out user, it is the plain sign-in link;
+ * For signed-in user, it is a bordered menu with the email, My tickets, and Sign out.
  */
 export function AccountMenu() {
   const user = useAuthStore((state) => state.user);

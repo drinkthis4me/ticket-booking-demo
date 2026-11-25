@@ -23,11 +23,15 @@ interface VerifyEmailPageProps {
   }>;
 }
 
-export default async function VerifyEmailPage({ searchParams }: VerifyEmailPageProps) {
+async function VerifyEmailLoader({ searchParams }: VerifyEmailPageProps) {
   const { token } = await searchParams;
+  return <VerifyEmail token={token ?? ""} />;
+}
+
+export default function VerifyEmailPage({ searchParams }: VerifyEmailPageProps) {
   return (
     <Suspense fallback={<VerifyEmailFallback />}>
-      <VerifyEmail token={token ?? ""} />
+      <VerifyEmailLoader searchParams={searchParams} />
     </Suspense>
   );
 }

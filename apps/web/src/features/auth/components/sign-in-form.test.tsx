@@ -1,43 +1,24 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-
-const { push, actionMock } = vi.hoisted(() => ({ push: vi.fn(), actionMock: vi.fn() }));
-
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push }),
-}));
-
-import type { SignInResponse } from "@ticket-booking/types";
 
 import type { SignInAction } from "@/features/auth/lib/auth-action-state";
 import { routes } from "@/lib/routes";
-import { useAuthStore } from "@/store/auth-store";
+import { renderWithAuthStore } from "@/test/auth-store-test-utils";
+
+const { actionMock } = vi.hoisted(() => ({ actionMock: vi.fn() }));
 
 import { SignInForm } from "./sign-in-form";
-
-const signedInUser: SignInResponse = {
-  id: "user-1",
-  email: "james@example.com",
-  emailVerified: false,
-  name: null,
-  role: [],
-  createdAt: "2026-01-01T00:00:00.000Z",
-  updatedAt: "2026-01-01T00:00:00.000Z",
-  mfaRequired: false,
-};
 
 const action = actionMock as unknown as SignInAction;
 
 describe("SignInForm", () => {
   beforeEach(() => {
-    push.mockReset();
     actionMock.mockReset();
-    actionMock.mockResolvedValue({ status: "success", message: null, user: signedInUser });
-    useAuthStore.setState({ user: null });
+    actionMock.mockResolvedValue({ status: "idle", message: null });
   });
 
   it("renders the fields and account links", () => {
-    render(<SignInForm action={action} />);
+    renderWithAuthStore(<SignInForm action={action} />);
 
     expect(screen.getByLabelText("Email")).toBeTruthy();
     expect(screen.getByLabelText("Password")).toBeTruthy();
@@ -50,7 +31,7 @@ describe("SignInForm", () => {
   });
 
   it("validates a field on blur", async () => {
-    render(<SignInForm action={action} />);
+    renderWithAuthStore(<SignInForm action={action} />);
 
     const email = screen.getByLabelText("Email");
 
@@ -63,7 +44,7 @@ describe("SignInForm", () => {
   });
 
   it("shows an error summary and moves focus to it on submit", async () => {
-    render(<SignInForm action={action} />);
+    renderWithAuthStore(<SignInForm action={action} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 
@@ -75,8 +56,9 @@ describe("SignInForm", () => {
     expect(actionMock).not.toHaveBeenCalled();
   });
 
-  it("signs in from the action result and stores the full user", async () => {
-    render(<SignInForm action={action} />);
+  it("submits through the action without navigating or changing the session itself", async () => {
+    const { store } = renderWithAuthStore(<SignInForm action={action} />);
+    const pathBeforeSubmit = window.location.pathname;
 
     fireEvent.change(screen.getByLabelText("Email"), {
       target: { value: " James@Example.com " },
@@ -86,13 +68,15 @@ describe("SignInForm", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith(routes.home));
+    await waitFor(() => expect(actionMock).toHaveBeenCalledTimes(1));
 
     const formData = actionMock.mock.calls[0]?.[1] as FormData | undefined;
 
     expect(formData?.get("email")).toBe("James@Example.com");
     expect(formData?.get("password")).toBe("tickets123");
-    expect(useAuthStore.getState().user).toEqual(signedInUser);
+    expect(window.location.pathname).toBe(pathBeforeSubmit);
+    expect(store.getState().status).toBe("guest");
+    expect(store.getState().user).toBeNull();
   });
 
   it("surfaces an action error without signing in", async () => {
@@ -101,7 +85,7 @@ describe("SignInForm", () => {
       message: "Invalid email or password",
     });
 
-    render(<SignInForm action={action} />);
+    const { store } = renderWithAuthStore(<SignInForm action={action} />);
 
     fireEvent.change(screen.getByLabelText("Email"), {
       target: { value: "james@example.com" },
@@ -112,7 +96,7 @@ describe("SignInForm", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 
     expect((await screen.findByRole("alert")).textContent).toContain("Invalid email or password");
-    expect(useAuthStore.getState().user).toBeNull();
-    expect(push).not.toHaveBeenCalled();
+    expect(store.getState().status).toBe("guest");
+    expect(store.getState().user).toBeNull();
   });
 });

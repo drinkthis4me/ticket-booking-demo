@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 
 import {
   formatAnnouncementDate,
@@ -27,6 +27,13 @@ describe("formatDateStamp", () => {
       weekday: "Sat",
       monthDay: "Mar 13",
     });
+  });
+});
+
+describe("date helper signatures", () => {
+  it("requires an explicit reference date", () => {
+    expectTypeOf(formatRowDate).parameters.toEqualTypeOf<[string | Date, string, Date]>();
+    expectTypeOf(formatAnnouncementDate).parameters.toEqualTypeOf<[string | Date, string, Date]>();
   });
 });
 
@@ -91,5 +98,30 @@ describe("formatPrice", () => {
   it("returns plain strings ready for tabular figures", () => {
     expect(formatPrice(134500)).toBe("$1,345");
     expect(formatPrice(134500)).not.toContain("\u00a0");
+  });
+
+  it("reads TWD minor values as whole dollars", () => {
+    expect(formatPrice(6400, "TWD")).toBe("NT$6,400");
+    expect(formatPrice(12850, "TWD")).toBe("NT$12,850");
+  });
+
+  it("does not force cents for TWD even when asked", () => {
+    expect(formatPrice(12800, "TWD", { alwaysShowCents: true })).toBe("NT$12,800");
+  });
+
+  it("reads JPY minor values as whole yen", () => {
+    expect(formatPrice(6400, "JPY")).toBe("¥6,400");
+  });
+
+  it("keeps two-decimal minor units for EUR", () => {
+    expect(formatPrice(4250, "EUR")).toBe("€42.50");
+  });
+
+  it("reads KWD minor values with three fraction digits", () => {
+    expect(formatPrice(1234, "KWD").replace(/\s/g, " ")).toBe("KWD 1.234");
+  });
+
+  it("rejects an invalid currency code with a RangeError", () => {
+    expect(() => formatPrice(1234, "NOPE")).toThrow(RangeError);
   });
 });

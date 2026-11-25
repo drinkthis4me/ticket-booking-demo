@@ -9,6 +9,10 @@
     "e2e:ui": "playwright test --ui",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "@ticket-booking/server": "workspace:*",
+    "@ticket-booking/web": "workspace:*"
+  },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "@ticket-booking/typescript-config": "workspace:*",

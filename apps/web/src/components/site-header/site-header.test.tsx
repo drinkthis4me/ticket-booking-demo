@@ -1,13 +1,14 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { routes, searchHref } from "@/lib/routes";
+import { renderWithAuthStore } from "@/test/auth-store-test-utils";
 
 import { SiteHeader } from "./site-header";
 
 describe("SiteHeader", () => {
   it("renders one banner with the wordmark and primary navigation", () => {
-    render(<SiteHeader />);
+    renderWithAuthStore(<SiteHeader />);
 
     expect(screen.getAllByRole("banner")).toHaveLength(1);
     expect(screen.getByRole("link", { name: "LiveTickets" }).getAttribute("href")).toBe(
@@ -26,7 +27,7 @@ describe("SiteHeader", () => {
   });
 
   it("renders the labeled 320px search form with a Search action", () => {
-    const { container } = render(<SiteHeader />);
+    const { container } = renderWithAuthStore(<SiteHeader />);
 
     const form = container.querySelector("search form");
 
@@ -41,14 +42,14 @@ describe("SiteHeader", () => {
   });
 
   it("keeps the compact menu and search triggers available", () => {
-    render(<SiteHeader />);
+    renderWithAuthStore(<SiteHeader />);
 
     expect(screen.getByRole("button", { name: "Menu" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Search events" })).toBeTruthy();
   });
 
   it("stays sticky, opaque, and below a 1px rule", () => {
-    const { container } = render(<SiteHeader />);
+    const { container } = renderWithAuthStore(<SiteHeader />);
     const header = container.querySelector("header");
 
     expect(header?.className).toContain("sticky");
@@ -59,7 +60,7 @@ describe("SiteHeader", () => {
   });
 
   it("adds no H1 of its own", () => {
-    render(<SiteHeader />);
+    renderWithAuthStore(<SiteHeader />);
 
     expect(screen.queryAllByRole("heading", { level: 1 })).toHaveLength(0);
   });

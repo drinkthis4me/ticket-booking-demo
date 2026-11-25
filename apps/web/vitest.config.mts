@@ -9,12 +9,12 @@ export default defineConfig({
     environment: "happy-dom",
     isolate: false,
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
-    setupFiles: ["./vitest.setup.ts"],
+    setupFiles: ["./src/test/vitest.setup.ts"],
   },
   resolve: {
     tsconfigPaths: true,
     alias: {
-      "server-only": fileURLToPath(new URL("./tests/__mocks__/server-only.ts", import.meta.url)),
+      "server-only": fileURLToPath(new URL("./src/test/__mocks__/server-only.ts", import.meta.url)),
     },
   },
 });

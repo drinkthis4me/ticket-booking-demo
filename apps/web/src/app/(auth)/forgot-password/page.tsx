@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { forgotPasswordAction } from "@/features/auth/lib/actions";
 import { AuthShell } from "@/features/auth/components/auth-shell";
 import { ForgotPasswordForm } from "@/features/auth/components/forgot-password-form";
-import { guestOnly } from "@/lib/api/data-access-layer";
+import { ForgotPasswordFormSkeleton } from "@/features/auth/components/forgot-password-form-skeleton";
+import { guestOnly } from "@/lib/auth/data-access-layer";
 
 export const metadata: Metadata = {
   title: "Forgot password | LiveTickets",
@@ -11,16 +13,21 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function ForgotPasswordPage() {
+async function ForgotPasswordContent() {
   await guestOnly();
+  return <ForgotPasswordForm action={forgotPasswordAction} />;
+}
 
+export default async function ForgotPasswordPage() {
   return (
     <AuthShell
       title="Forgot password"
       intro="Enter the email address you use for LiveTickets and we’ll send a reset link."
       aside="The link works once and expires in 30 minutes."
     >
-      <ForgotPasswordForm action={forgotPasswordAction} />
+      <Suspense fallback={<ForgotPasswordFormSkeleton />}>
+        <ForgotPasswordContent />
+      </Suspense>
     </AuthShell>
   );
 }

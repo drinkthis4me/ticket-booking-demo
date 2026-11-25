@@ -35,7 +35,7 @@ function moreThanTwelveMonthsAway(date: Date, now: Date) {
 }
 
 /** Row and card date: `Sat, Mar 13`, with the year only beyond 12 months. */
-export function formatRowDate(iso: DateInput, timeZone: string, now: Date = new Date()) {
+export function formatRowDate(iso: DateInput, timeZone: string, now: Date) {
   const date = toDate(iso);
   const options: Intl.DateTimeFormatOptions = {
     weekday: "short",
@@ -51,7 +51,7 @@ export function formatRowDate(iso: DateInput, timeZone: string, now: Date = new 
 }
 
 /** Editorial card date, using the same 12-month year rule as rows. */
-export function formatAnnouncementDate(iso: DateInput, timeZone: string, now: Date = new Date()) {
+export function formatAnnouncementDate(iso: DateInput, timeZone: string, now: Date) {
   return formatRowDate(iso, timeZone, now);
 }
 
@@ -68,20 +68,42 @@ export function formatEventDateTime(iso: DateInput, timeZone: string) {
 }
 
 /**
- * All-in price. Whole dollars print `$64`; pass `alwaysShowCents` for totals
- * and line items that must show the exact amount (`$128.00`).
+ * Number of decimal places in the stored minor unit. The API stores TWD in
+ * whole dollars even though ISO 4217 gives it two digits; every other currency
+ * uses the standard currency digits (USD/EUR: 2, JPY: 0, KWD: 3).
+ */
+function currencyFractionDigits(currency: string) {
+  if (currency === "TWD") {
+    return 0;
+  }
+
+  return (
+    new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency,
+    }).resolvedOptions().maximumFractionDigits ?? 2
+  );
+}
+
+/**
+ * All-in price in the currency's own minor unit. Whole amounts print `$64`;
+ * pass `alwaysShowCents` for totals that need the currency's full precision
+ * (`$128.00`, but `NT$12,800` for whole-TWD amounts).
  */
 export function formatPrice(
   minor: number,
   currency = "USD",
   options?: { alwaysShowCents?: boolean },
 ) {
-  const showCents = options?.alwaysShowCents === true || minor % 100 !== 0;
+  const fractionDigits = currencyFractionDigits(currency);
+  const amount = minor / 10 ** fractionDigits;
+  const showFraction =
+    fractionDigits > 0 && (options?.alwaysShowCents === true || !Number.isInteger(amount));
 
   return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
-    minimumFractionDigits: showCents ? 2 : 0,
-    maximumFractionDigits: showCents ? 2 : 0,
-  }).format(minor / 100);
+    minimumFractionDigits: showFraction ? fractionDigits : 0,
+    maximumFractionDigits: showFraction ? fractionDigits : 0,
+  }).format(amount);
 }

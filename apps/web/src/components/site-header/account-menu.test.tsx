@@ -1,13 +1,8 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { replaceMock, signOutMock } = vi.hoisted(() => ({
-  replaceMock: vi.fn(),
+const { signOutMock } = vi.hoisted(() => ({
   signOutMock: vi.fn(),
-}));
-
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: replaceMock }),
 }));
 
 vi.mock("@/features/auth/lib/actions", () => ({
@@ -17,7 +12,7 @@ vi.mock("@/features/auth/lib/actions", () => ({
 import type { SignInResponse } from "@ticket-booking/types";
 
 import { routes } from "@/lib/routes";
-import { useAuthStore } from "@/store/auth-store";
+import { renderWithAuthStore } from "@/test/auth-store-test-utils";
 
 import { AccountMenu } from "./account-menu";
 
@@ -43,50 +38,43 @@ async function openMenu() {
 
 describe("AccountMenu", () => {
   beforeEach(() => {
-    replaceMock.mockReset();
     signOutMock.mockReset();
     signOutMock.mockResolvedValue(undefined);
-    useAuthStore.setState({ user: null });
   });
 
   it("shows the sign-in link when signed out", () => {
-    render(<AccountMenu />);
+    renderWithAuthStore(<AccountMenu />);
 
     expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe(routes.signIn);
   });
 
   it("shows the account trigger when signed in", async () => {
-    useAuthStore.setState({ user: signedInUser });
-
-    render(<AccountMenu />);
+    const { store } = renderWithAuthStore(<AccountMenu />, { user: signedInUser });
 
     expect(screen.getByRole("button", { name: "Account" })).toBeTruthy();
     expect((await openMenu()).textContent).toContain(signedInUser.email);
+    expect(store.getState().user).toEqual(signedInUser);
   });
 
-  it("calls the sign-out action, clears local state, and returns home", async () => {
-    useAuthStore.setState({ user: signedInUser });
-
-    render(<AccountMenu />);
+  it("calls the sign-out action and clears the store to guest", async () => {
+    const { store } = renderWithAuthStore(<AccountMenu />, { user: signedInUser });
     await openMenu();
 
     fireEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
 
     await waitFor(() => expect(signOutMock).toHaveBeenCalledTimes(1));
-    expect(useAuthStore.getState().user).toBeNull();
-    expect(replaceMock).toHaveBeenCalledWith(routes.home);
+    await waitFor(() => expect(store.getState().status).toBe("guest"));
+    expect(store.getState().user).toBeNull();
   });
 
-  it("clears local state even when sign-out fails", async () => {
+  it("clears the store to guest even when sign-out fails", async () => {
     signOutMock.mockRejectedValueOnce(new Error("network down"));
-    useAuthStore.setState({ user: signedInUser });
-
-    render(<AccountMenu />);
+    const { store } = renderWithAuthStore(<AccountMenu />, { user: signedInUser });
     await openMenu();
 
     fireEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
 
-    await waitFor(() => expect(useAuthStore.getState().user).toBeNull());
-    expect(replaceMock).toHaveBeenCalledWith(routes.home);
+    await waitFor(() => expect(store.getState().status).toBe("guest"));
+    expect(store.getState().user).toBeNull();
   });
 });
