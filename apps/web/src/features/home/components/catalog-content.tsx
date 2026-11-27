@@ -65,7 +65,7 @@ export async function CatalogContent() {
           </div>
 
           {events.length > 0 ? (
-            <ul className="border-ash mt-6 border-b">
+            <ul className="border-ash mt-6 space-y-4 border-b">
               {events.map((event) => (
                 <li key={event.id}>
                   <EventRow event={event} />
