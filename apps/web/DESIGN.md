@@ -649,6 +649,7 @@ Admin inherits the tokens and drops the marketing layer.
 - **Empty:** `display-3` sentence, one explanatory line (max 52ch), one primary action. Flush left. No illustration.
 - **Error:** same layout with a 12px Signal “Something went wrong” label, plain description, and “Try again”. For the homepage catalog, keep four region slots with compact copy and one shared ink-primary “Try again”; use no red fill, pill, dot-only indicator, or per-region action. Never blame the user.
 - Every data surface needs all three states designed before it ships.
+- Full-page failures use the ledger-notice layout in 11.13 and 11.14. They inherit no marketing hero and no illustration.
 
 ---
 
@@ -1033,6 +1034,60 @@ Route: `/verify-email?token=verification_token`.
 - Validation is inline and blocks publish. Cancelling an event requires a typed confirmation.
 - Empty states and audit metadata use the same tokens; no new colors.
 
+### 11.13 Global error
+
+**Job:** recover from a failure in the root layout or template, where the normal header and footer cannot be trusted.
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│ LiveTickets                                                          │
+├──────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  500              Something went wrong                              │
+│  ────────────────────────────────────────────────                    │
+│  We couldn’t load this page.                                         │
+│  Try again. If you were buying tickets, check My tickets             │
+│  before paying again.                                                │
+│                                                                      │
+│  [ Try again ]    My tickets                                         │
+│                                                                      │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+- Rendered from `app/global-error.tsx`. It replaces the root layout, so it owns its `<html>`, `<body>`, Archivo font, and `globals.css` import. Its document title is “Something went wrong | LiveTickets”.
+- Minimal 56px compact / 64px wide header: wordmark only, flush left, 1px Ash bottom rule. No search, navigation, account menu, or footer.
+- Content starts 32px below the header on compact and 48px on wide. A 1px Ash top rule carries the tabular `500` code on the left and the 12px Signal label “Something went wrong” on the right. The H1 follows at `display-2`, 32px compact / 48px wide from the rule.
+- Copy: “We couldn’t load this page.” and “Try again. If you were buying tickets, check My tickets before paying again.”
+- Actions: ink-primary “Try again” calls `retry()`. “My tickets” is a text link, not a second button. No digest, stack trace, error message, or raw status text is shown to the customer.
+- The page never centers, never blames the user, and never claims that money did or did not move.
+- Log the error to the console from an effect. Production error messages from Server Components are generic; use the digest in server logs, never in this UI.
+
+### 11.14 Not found
+
+**Job:** explain that the URL has no page and offer a route back into the catalog.
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│ LiveTickets        Events  Venues  My tickets          Search  Sign in│
+├──────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  404                                                                 │
+│  ────────────────────────────────────────────────                    │
+│  This page isn’t here.                                               │
+│  The link may be out of date. Browse current events to find          │
+│  your next night out.                                                │
+│                                                                      │
+│  [ Browse events ]    Go home                                        │
+│                                                                      │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+- Rendered from `app/not-found.tsx` inside the root layout. Normal header, footer, session state, and typography remain available. Metadata title: “Page not found | LiveTickets”; Next injects `noindex`.
+- The 7-column ledger-notice block is identical to 11.13 except that the rule carries only the tabular `404` code. No Signal label: an unmatched URL is not a service failure.
+- Copy: “This page isn’t here.” and “The link may be out of date. Browse current events to find your next night out.”
+- Actions: ink-primary “Browse events” and a “Go home” text link. Do not invent a search box, illustration, or suggested events on this page.
+- Compact: full-width block, 32px top padding, 32px from the rule to the heading, actions inline when they fit and wrap with 16px separation. Wide: 48px top padding, 48px heading offset, actions inline with 24px separation.
+
 ---
 
 ## 12. Responsive behavior
@@ -1386,6 +1441,8 @@ Before shipping any screen:
 - [ ] Resend cooldown and confirmation dialog behave as specified in 11.10.
 - [ ] The verify page handles expired and error responses with an email field and a “Send a new link” action; success points to sign-in.
 - [ ] Buying requires a verified account; browsing and seat selection do not.
+- [ ] The global error owns its document, fonts, and styles, and its only primary action calls `retry()`.
+- [ ] The not-found page keeps the normal header and footer, uses `display-2`, and has no illustration or giant status numeral.
 
 ---
 
