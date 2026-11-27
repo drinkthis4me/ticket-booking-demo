@@ -1,9 +1,10 @@
 import { test as base, Page } from "@playwright/test";
 import { getAdminCredentials, AdminCredentials } from "@/helpers/admin-credentials";
+import { signInViaApi } from "@/auth/helpers";
 
 type AuthFixtures = {
   adminCredentials: AdminCredentials;
-  signInAsAdmin: (page?: Page) => Promise<void>;
+  signInAsSeededUser: (page?: Page) => Promise<{ email: string }>;
 };
 
 export const test = base.extend<AuthFixtures>({
@@ -11,13 +12,15 @@ export const test = base.extend<AuthFixtures>({
     await use(getAdminCredentials());
   },
 
-  signInAsAdmin: async ({ page, adminCredentials }, use) => {
+  signInAsSeededUser: async ({ page, playwright }, use) => {
     const login = async (targetPage: Page = page) => {
-      await targetPage.goto("/sign-in");
-      await targetPage.getByLabel(/email/i).fill(adminCredentials.email);
-      await targetPage.getByLabel(/password/i).fill(adminCredentials.password);
-      await targetPage.getByRole("button", { name: /sign in/i }).click();
-      await targetPage.waitForURL((url) => url.pathname === "/");
+      const { email } = await signInViaApi(
+        playwright.request,
+        targetPage.context(),
+        test.info().workerIndex,
+      );
+      await targetPage.goto("/");
+      return { email };
     };
 
     await use(login);

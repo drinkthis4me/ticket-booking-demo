@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-
-import { fillField, TEST_PASSWORD, uniqueEmail } from "./helpers";
+import { TEST_PASSWORD, uniqueEmail } from "./helpers";
+import { fillField } from "@/helpers/form-inputs";
 
 test.describe("/sign-up", () => {
   test("shows the sign-up form and sign-in link", async ({ page }) => {

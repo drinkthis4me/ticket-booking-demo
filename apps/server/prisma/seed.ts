@@ -1,7 +1,8 @@
 import "dotenv/config";
-import { PasswordHasher } from "@nestjs/authentication";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
+import { seedAdminAccount } from "./admin-account";
+import { seedE2eAccounts } from "./e2e-accounts";
 import { createSeedPlan } from "./seed-data";
 
 const connectionString = process.env.DATABASE_URL;
@@ -12,27 +13,11 @@ if (!connectionString) {
 
 const adapter = new PrismaPg({ connectionString });
 const prisma = new PrismaClient({ adapter });
-const passwordHasher = new PasswordHasher();
 
 async function main() {
-  const passwordHash = await passwordHasher.hash("password");
+  await seedAdminAccount(prisma);
 
-  const admin = await prisma.user.upsert({
-    where: { email: "admin@test.org" },
-    update: {
-      role: ["customer", "admin"],
-      passwordHash,
-    },
-    create: {
-      email: "admin@test.org",
-      emailVerified: true,
-      passwordHash,
-      role: ["customer", "admin"],
-      name: "Admin",
-    },
-  });
-
-  console.log(`Seeded admin user: ${admin.email} (id: ${admin.id})`);
+  await seedE2eAccounts(prisma);
 
   const plan = createSeedPlan();
 

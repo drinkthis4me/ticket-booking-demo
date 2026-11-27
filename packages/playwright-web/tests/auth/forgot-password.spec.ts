@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-
-import { fillField, uniqueEmail } from "./helpers.js";
+import { uniqueEmail } from "./helpers";
+import { fillField } from "@/helpers/form-inputs";
 
 test.describe("/forgot-password", () => {
   test("shows the reset-link request form", async ({ page }) => {

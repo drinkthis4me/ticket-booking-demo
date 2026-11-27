@@ -1,5 +1,7 @@
 import { test, expect } from "@/fixtures/auth.fixture";
-import { fillField, uniqueEmail } from "./helpers";
+import { expectGuestHeader, expectSignedInHeader, signOutFromHeader } from "@/auth/header-auth";
+import { uniqueEmail } from "./helpers";
+import { fillField } from "@/helpers/form-inputs";
 
 test.describe("/sign-in", () => {
   test("shows the sign-in form and account links", async ({ page }) => {
@@ -50,14 +52,10 @@ test.describe("/sign-in", () => {
     await page.getByRole("button", { name: "Sign in" }).click();
 
     await expect(page).toHaveURL("/");
-    await expect(page.getByRole("button", { name: "Account" })).toBeVisible();
+    await expectSignedInHeader(page, adminCredentials.email);
 
-    await page.getByRole("button", { name: "Account" }).click();
+    await signOutFromHeader(page);
 
-    await expect(page.getByText(adminCredentials.email, { exact: true })).toBeVisible();
-
-    await page.getByRole("menuitem", { name: "Sign out" }).click();
-
-    await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toBeVisible();
+    await expectGuestHeader(page);
   });
 });
