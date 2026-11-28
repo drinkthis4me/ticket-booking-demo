@@ -8,7 +8,7 @@ import { Field, FieldMessage, Label } from "@ticket-booking/ui/components/field"
 import { Input } from "@ticket-booking/ui/components/input";
 import { validateEmail } from "@/features/auth/lib/auth-validation";
 import { useCountDown } from "@/hooks/use-count-down";
-import { apiRequest } from "@/lib/api/http";
+import { clientApiRequest } from "@/lib/api/client-http";
 import { routes } from "@/lib/routes";
 import { textLinkClassName } from "@/lib/styles";
 
@@ -46,7 +46,7 @@ export function VerifyEmail({ token }: VerifyEmailProps) {
       setStatus("pending");
 
       try {
-        await apiRequest("/auth/email-verification/verify", {
+        await clientApiRequest("/auth/email-verification/verify", {
           method: "POST",
           body: { token: tokenValue },
           signal: controller.signal,
@@ -82,7 +82,7 @@ export function VerifyEmail({ token }: VerifyEmailProps) {
     setResendLoading(true);
 
     try {
-      await apiRequest("/auth/email-verification/send", {
+      await clientApiRequest("/auth/email-verification/send", {
         method: "POST",
         body: { email: email.trim() },
       });

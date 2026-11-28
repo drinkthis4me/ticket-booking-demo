@@ -18,12 +18,13 @@ import {
   sableArcade,
 } from "../../../test/fixtures/catalog";
 
-const { loadHomeCatalog, loadCatalogNow } = vi.hoisted(() => ({
+const { loadHomeCatalog, loadCurrentDateMock } = vi.hoisted(() => ({
   loadHomeCatalog: vi.fn(),
-  loadCatalogNow: vi.fn(),
+  loadCurrentDateMock: vi.fn(),
 }));
 
-vi.mock("@/features/home/lib/catalog-loader", () => ({ loadHomeCatalog, loadCatalogNow }));
+vi.mock("@/features/home/lib/catalog-loader", () => ({ loadHomeCatalog }));
+vi.mock("@/lib/date/current-date-loader", () => ({ loadCurrentDate: loadCurrentDateMock }));
 
 import { CatalogContent } from "./catalog-content";
 
@@ -35,8 +36,8 @@ async function renderCatalogResult(catalogResult: CatalogResult) {
 
   expect(loadHomeCatalog).toHaveBeenCalledTimes(1);
   expect(loadHomeCatalog).toHaveBeenCalledWith();
-  expect(loadCatalogNow).toHaveBeenCalledTimes(1);
-  expect(loadCatalogNow).toHaveBeenCalledWith();
+  expect(loadCurrentDateMock).toHaveBeenCalledTimes(1);
+  expect(loadCurrentDateMock).toHaveBeenCalledWith();
 
   return result;
 }
@@ -58,8 +59,8 @@ function sectionFor(name: string) {
 describe("CatalogContent", () => {
   beforeEach(() => {
     loadHomeCatalog.mockReset();
-    loadCatalogNow.mockReset();
-    loadCatalogNow.mockResolvedValue(fixedNow);
+    loadCurrentDateMock.mockReset();
+    loadCurrentDateMock.mockResolvedValue(fixedNow);
   });
 
   it("reads the cached catalog once and renders all DTO-backed regions", async () => {
@@ -76,6 +77,12 @@ describe("CatalogContent", () => {
     const onSale = sectionFor("On sale now");
     expect(within(onSale).getByText(`${catalogTotal} events`)).toBeTruthy();
     expect(within(onSale).getAllByRole("link")).toHaveLength(eventsOnSale.length + 1);
+
+    const rowList = onSale.querySelector("ul")!;
+
+    expect(rowList.className).toContain("mt-6 flex flex-col gap-4 border-b");
+    expect(rowList.className).not.toContain("space-y-4");
+    expect(rowList.querySelectorAll("li")).toHaveLength(eventsOnSale.length);
     eventsOnSale.forEach((event) => {
       const row = screen.getByRole("link", { name: new RegExp(event.title) });
 
@@ -106,7 +113,7 @@ describe("CatalogContent", () => {
     expect(container.textContent).not.toContain("Something went wrong");
   });
 
-  it("uses the cached catalog clock for announcement card dates", async () => {
+  it("uses the shared cached current date for announcement card dates", async () => {
     await renderCatalog(fullCatalog);
 
     const justAnnounced = sectionFor("Just announced");

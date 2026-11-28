@@ -9,7 +9,7 @@ const footerGroups = [
   {
     title: "Events",
     links: [
-      { label: "All events", href: routes.browse },
+      { label: "All events", href: routes.events },
       { label: "Concerts", href: categoryHref("concerts") },
       { label: "Comedy", href: categoryHref("comedy") },
       { label: "Theater", href: categoryHref("theater") },

@@ -2,11 +2,11 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { FetchError } from "ofetch";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/api/http", () => ({
-  apiRequest: vi.fn(),
+vi.mock("@/lib/api/client-http", () => ({
+  clientApiRequest: vi.fn(),
 }));
 
-import { apiRequest } from "@/lib/api/http";
+import { clientApiRequest } from "@/lib/api/client-http";
 import { routes } from "@/lib/routes";
 
 import { VerifyEmail } from "./verify-email";
@@ -57,13 +57,13 @@ async function expectErrorState() {
 
 describe("VerifyEmail", () => {
   beforeEach(() => {
-    vi.mocked(apiRequest).mockReset();
+    vi.mocked(clientApiRequest).mockReset();
   });
 
   it("shows the pending button without a spinner and verifies the token with an AbortSignal", async () => {
     const pending = deferred<void>();
 
-    vi.mocked(apiRequest).mockReturnValue(pending.promise as never);
+    vi.mocked(clientApiRequest).mockReturnValue(pending.promise as never);
 
     const { unmount } = render(<VerifyEmail token="abc123" />);
     const button = screen.getByRole("button", { name: "Verifying…" });
@@ -75,14 +75,14 @@ describe("VerifyEmail", () => {
     expect(screen.queryByRole("link")).toBeNull();
 
     await waitFor(() =>
-      expect(apiRequest).toHaveBeenCalledWith("/auth/email-verification/verify", {
+      expect(clientApiRequest).toHaveBeenCalledWith("/auth/email-verification/verify", {
         method: "POST",
         body: { token: "abc123" },
         signal: expect.any(AbortSignal),
       }),
     );
 
-    const signal = vi.mocked(apiRequest).mock.calls[0]?.[1]?.signal;
+    const signal = vi.mocked(clientApiRequest).mock.calls[0]?.[1]?.signal;
 
     expect(signal).toBeInstanceOf(AbortSignal);
     expect(signal?.aborted).toBe(false);
@@ -93,7 +93,7 @@ describe("VerifyEmail", () => {
   });
 
   it("shows the public success copy and a single sign-in link", async () => {
-    vi.mocked(apiRequest).mockResolvedValue(undefined);
+    vi.mocked(clientApiRequest).mockResolvedValue(undefined);
 
     render(<VerifyEmail token="abc123" />);
 
@@ -105,7 +105,7 @@ describe("VerifyEmail", () => {
   });
 
   it("shows the expired copy and the public resend form", async () => {
-    vi.mocked(apiRequest).mockRejectedValue(fetchError(400));
+    vi.mocked(clientApiRequest).mockRejectedValue(fetchError(400));
 
     render(<VerifyEmail token="expired" />);
 
@@ -116,7 +116,7 @@ describe("VerifyEmail", () => {
   });
 
   it("blocks empty and invalid email addresses before sending", async () => {
-    vi.mocked(apiRequest).mockRejectedValue(fetchError(400));
+    vi.mocked(clientApiRequest).mockRejectedValue(fetchError(400));
 
     render(<VerifyEmail token="expired" />);
 
@@ -131,12 +131,12 @@ describe("VerifyEmail", () => {
       await screen.findByText("Enter a valid email address, like name@example.com."),
     ).toBeTruthy();
 
-    expect(apiRequest).toHaveBeenCalledTimes(1);
+    expect(clientApiRequest).toHaveBeenCalledTimes(1);
   });
 
   it("resends from the expired state, confirms, and starts the cooldown", async () => {
-    vi.mocked(apiRequest).mockRejectedValueOnce(fetchError(400));
-    vi.mocked(apiRequest).mockResolvedValueOnce(undefined);
+    vi.mocked(clientApiRequest).mockRejectedValueOnce(fetchError(400));
+    vi.mocked(clientApiRequest).mockResolvedValueOnce(undefined);
 
     render(<VerifyEmail token="expired" />);
 
@@ -145,7 +145,7 @@ describe("VerifyEmail", () => {
     fireEvent.click(screen.getByRole("button", { name: "Send a new link" }));
 
     await waitFor(() =>
-      expect(apiRequest).toHaveBeenCalledWith("/auth/email-verification/send", {
+      expect(clientApiRequest).toHaveBeenCalledWith("/auth/email-verification/send", {
         method: "POST",
         body: { email: "alex@example.com" },
       }),
@@ -165,8 +165,8 @@ describe("VerifyEmail", () => {
   });
 
   it("keeps the resend form available when sending fails", async () => {
-    vi.mocked(apiRequest).mockRejectedValueOnce(fetchError(400));
-    vi.mocked(apiRequest).mockRejectedValueOnce(new Error("offline"));
+    vi.mocked(clientApiRequest).mockRejectedValueOnce(fetchError(400));
+    vi.mocked(clientApiRequest).mockRejectedValueOnce(new Error("offline"));
 
     render(<VerifyEmail token="expired" />);
 
@@ -174,7 +174,7 @@ describe("VerifyEmail", () => {
     fillEmail("alex@example.com");
     fireEvent.click(screen.getByRole("button", { name: "Send a new link" }));
 
-    await waitFor(() => expect(apiRequest).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(clientApiRequest).toHaveBeenCalledTimes(2));
 
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.queryByText("Check spam if you don't see it within a minute.")).toBeNull();
@@ -184,7 +184,7 @@ describe("VerifyEmail", () => {
   });
 
   it("shows the public error alert with a support link and resend form", async () => {
-    vi.mocked(apiRequest).mockRejectedValue(new Error("boom"));
+    vi.mocked(clientApiRequest).mockRejectedValue(new Error("boom"));
 
     render(<VerifyEmail token="abc123" />);
 
@@ -192,7 +192,7 @@ describe("VerifyEmail", () => {
   });
 
   it("maps non-400 FetchError failures to the public error state", async () => {
-    vi.mocked(apiRequest).mockRejectedValue(fetchError(500));
+    vi.mocked(clientApiRequest).mockRejectedValue(fetchError(500));
 
     render(<VerifyEmail token="abc123" />);
 
@@ -202,7 +202,7 @@ describe("VerifyEmail", () => {
   it("shows the error state without calling the API when the token is missing", () => {
     render(<VerifyEmail token="" />);
 
-    expect(apiRequest).not.toHaveBeenCalled();
+    expect(clientApiRequest).not.toHaveBeenCalled();
     expect(screen.getByRole("alert").textContent).toContain(ERROR_COPY);
     expect(screen.getByRole("heading", { name: "Something went wrong" })).toBeTruthy();
     expectResendForm();

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readWebSource } from "@/test/source";
 
 import { screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,7 +7,7 @@ import { renderWithAuthStore } from "@/test/auth-store-test-utils";
 
 const { guestOnly } = vi.hoisted(() => ({ guestOnly: vi.fn() }));
 
-vi.mock("@/lib/auth/data-access-layer", () => ({ guestOnly }));
+vi.mock("@/lib/auth/data-access-layer", () => ({ guestOnly, resolveSession: vi.fn() }));
 vi.mock("@/features/auth/lib/actions", () => ({ signUpAction: vi.fn() }));
 
 import SignUpPage from "./page";
@@ -41,7 +41,7 @@ describe("SignUpPage", () => {
   });
 
   it("imports and wires only the sign-up skeleton as the Suspense fallback", () => {
-    const source = readFileSync("src/app/(auth)/sign-up/page.tsx", "utf8");
+    const source = readWebSource("src/app/(auth)/sign-up/page.tsx");
 
     expect(source).toContain(
       'import { SignUpFormSkeleton } from "@/features/auth/components/sign-up-form-skeleton"',

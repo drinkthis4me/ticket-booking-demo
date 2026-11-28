@@ -16,12 +16,13 @@ import {
   fullCatalog,
 } from "../../test/fixtures/catalog";
 
-const { loadHomeCatalog, loadCatalogNow } = vi.hoisted(() => ({
+const { loadHomeCatalog, loadCurrentDateMock } = vi.hoisted(() => ({
   loadHomeCatalog: vi.fn(),
-  loadCatalogNow: vi.fn(),
+  loadCurrentDateMock: vi.fn(),
 }));
 
-vi.mock("@/features/home/lib/catalog-loader", () => ({ loadHomeCatalog, loadCatalogNow }));
+vi.mock("@/features/home/lib/catalog-loader", () => ({ loadHomeCatalog }));
+vi.mock("@/lib/date/current-date-loader", () => ({ loadCurrentDate: loadCurrentDateMock }));
 
 // Turn the async Server Component into a Suspense-compatible child for RTL.
 vi.mock("@/features/home/components/catalog-content", async (importOriginal) => {
@@ -82,8 +83,8 @@ async function renderHome() {
 describe("HomePage", () => {
   beforeEach(() => {
     loadHomeCatalog.mockReset();
-    loadCatalogNow.mockReset();
-    loadCatalogNow.mockResolvedValue(fixedNow);
+    loadCurrentDateMock.mockReset();
+    loadCurrentDateMock.mockResolvedValue(fixedNow);
     catalogResult = Promise.resolve(readyCatalog());
     loadHomeCatalog.mockImplementation(() => catalogResult);
   });
@@ -190,11 +191,11 @@ describe("HomePage", () => {
     expect(grid?.className).toContain("lg:grid-cols-3");
   });
 
-  it("reads the cached catalog clock and uses it for announcement dates", async () => {
+  it("reads the shared cached current date and uses it for announcement dates", async () => {
     await renderHome();
 
-    expect(loadCatalogNow).toHaveBeenCalled();
-    expect(loadCatalogNow).toHaveBeenCalledWith();
+    expect(loadCurrentDateMock).toHaveBeenCalled();
+    expect(loadCurrentDateMock).toHaveBeenCalledWith();
 
     const justAnnounced = sectionFor("Just announced");
 

@@ -8,7 +8,7 @@ import { renderWithAuthStore } from "@/test/auth-store-test-utils";
 
 const { resolveSession } = vi.hoisted(() => ({ resolveSession: vi.fn() }));
 
-vi.mock("@/lib/auth/data-access-layer", () => ({ resolveSession }));
+vi.mock("@/lib/auth/data-access-layer", () => ({ resolveSession, guestOnly: vi.fn() }));
 
 import { SessionHydrator } from "./session-hydrator";
 

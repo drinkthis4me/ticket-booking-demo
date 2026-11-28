@@ -31,12 +31,19 @@ export function CatalogSkeleton() {
             <span className="type-display-3">On sale now</span>
             <span className="type-small text-slate">&nbsp;</span>
           </div>
-          <ul className="border-ash mt-6 border-b" data-slot="events-skeleton" aria-hidden="true">
+          <ul
+            className="border-ash mt-6 flex flex-col gap-4 border-b"
+            data-slot="events-skeleton"
+            aria-hidden="true"
+          >
             {[0, 1, 2, 3].map((row) => (
-              <li key={row} className="border-ash flex h-20 items-center gap-3 border-t md:h-22">
-                <div className="bg-concrete size-12 shrink-0 md:size-14" />
-                <div className="bg-concrete h-8 w-12 shrink-0" />
-                <div className="flex-1 space-y-2">
+              <li
+                key={row}
+                className="border-ash flex min-h-25 items-center gap-3 border-t md:min-h-30"
+              >
+                <div className="bg-concrete h-25 w-25 shrink-0 md:h-30 md:w-30" />
+                <div className="bg-concrete h-8 w-25 shrink-0 md:h-8 md:w-16" />
+                <div className="flex flex-1 flex-col gap-2">
                   <div className="bg-concrete h-4 w-2/3" />
                   <div className="bg-concrete h-3 w-1/2" />
                 </div>
@@ -57,7 +64,7 @@ export function CatalogSkeleton() {
           >
             {[0, 1, 2].map((card) => (
               <div key={card}>
-                <div className="bg-concrete aspect-3/2" />
+                <div className="bg-concrete aspect-video" />
                 <div className="mt-4 space-y-2">
                   <div className="bg-concrete h-3 w-20" />
                   <div className="bg-concrete h-5 w-3/4" />

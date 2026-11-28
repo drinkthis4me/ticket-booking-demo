@@ -1,8 +1,8 @@
 import type { EventSummaryDto } from "@ticket-booking/types";
 import Link from "next/link";
 
-import { MediaFrame } from "@/features/home/components/media-frame";
-import { Price } from "@/features/home/components/price";
+import { MediaFrame } from "@/features/event/media-frame";
+import { Price } from "@/features/event/price";
 import { formatAnnouncementDate } from "@/lib/format";
 import { eventHref } from "@/lib/routes";
 

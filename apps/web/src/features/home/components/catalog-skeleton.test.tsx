@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readWebSource } from "@/test/source";
 
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -13,6 +13,12 @@ describe("CatalogSkeleton", () => {
     expect(container.querySelector('[data-slot="hero-media-skeleton"]')).not.toBeNull();
     expect(container.querySelector('[data-slot="categories-skeleton"]')).not.toBeNull();
     expect(container.querySelector('[data-slot="events-skeleton"]')?.children).toHaveLength(4);
+    expect(container.querySelector('[data-slot="events-skeleton"]')?.className).toContain(
+      "mt-6 flex flex-col gap-4 border-b",
+    );
+    expect(container.querySelector('[data-slot="events-skeleton"]')?.className).not.toContain(
+      "space-y-4",
+    );
     expect(container.querySelector('[data-slot="announcements-skeleton"]')?.children).toHaveLength(
       3,
     );
@@ -35,7 +41,7 @@ describe("CatalogSkeleton", () => {
 
   it("has no motion, gradient, spinner, or retry control", () => {
     const { container } = render(<CatalogSkeleton />);
-    const source = readFileSync("src/features/home/components/catalog-skeleton.tsx", "utf8");
+    const source = readWebSource("src/features/home/components/catalog-skeleton.tsx");
 
     expect(container.querySelector("button, svg")).toBeNull();
     expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();

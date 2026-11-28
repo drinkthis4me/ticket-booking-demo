@@ -16,7 +16,7 @@ const { resolveSession, sessionHydration } = vi.hoisted(() => ({
   sessionHydration: { fail: false },
 }));
 
-vi.mock("@/lib/auth/data-access-layer", () => ({ resolveSession }));
+vi.mock("@/lib/auth/data-access-layer", () => ({ resolveSession, guestOnly: vi.fn() }));
 
 // Make the async Server Component Suspense-compatible for RTL's client renderer.
 vi.mock("@/features/auth/components/session-hydrator", async (importOriginal) => {

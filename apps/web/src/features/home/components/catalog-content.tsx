@@ -3,10 +3,11 @@ import Link from "next/link";
 import { CatalogUnavailable } from "@/features/home/components/catalog-unavailable";
 import { CategoryTabs } from "@/features/home/components/category-tabs";
 import { EmptyState } from "@/features/home/components/empty-state";
-import { EventCard } from "@/features/home/components/event-card";
-import { EventRow } from "@/features/home/components/event-row";
-import { MediaFrame } from "@/features/home/components/media-frame";
-import { loadCatalogNow, loadHomeCatalog } from "@/features/home/lib/catalog-loader";
+import { EventCards } from "@/features/event/event-cards";
+import { EventRows } from "@/features/event/event-rows";
+import { MediaFrame } from "@/features/event/media-frame";
+import { loadHomeCatalog } from "@/features/home/lib/catalog-loader";
+import { loadCurrentDate } from "@/lib/date/current-date-loader";
 import { formatEventDateTime } from "@/lib/format";
 import { browseHref, eventHref } from "@/lib/routes";
 
@@ -15,7 +16,7 @@ const textLinkClassName =
 
 /** One cached catalog read feeds all four catalog-driven homepage regions. */
 export async function CatalogContent() {
-  const [catalogResult, now] = await Promise.all([loadHomeCatalog(), loadCatalogNow()]);
+  const [catalogResult, now] = await Promise.all([loadHomeCatalog(), loadCurrentDate()]);
 
   if (catalogResult.status === "unavailable") {
     return <CatalogUnavailable message={catalogResult.message} />;
@@ -65,13 +66,7 @@ export async function CatalogContent() {
           </div>
 
           {events.length > 0 ? (
-            <ul className="border-ash mt-6 space-y-4 border-b">
-              {events.map((event) => (
-                <li key={event.id}>
-                  <EventRow event={event} />
-                </li>
-              ))}
-            </ul>
+            <EventRows events={events} />
           ) : (
             <EmptyState
               title="No events on sale yet"
@@ -91,11 +86,7 @@ export async function CatalogContent() {
         <section className="py-12 md:py-16">
           <h2 className="type-display-3">Just announced</h2>
           {announcements.length > 0 ? (
-            <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-              {announcements.map((announcement) => (
-                <EventCard key={announcement.id} announcement={announcement} now={now} />
-              ))}
-            </div>
+            <EventCards events={announcements} now={now} />
           ) : (
             <EmptyState
               title="Nothing just announced"

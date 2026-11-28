@@ -181,8 +181,20 @@ describe("EventRow", () => {
 
     const link = screen.getByRole("link");
 
-    expect(link.className).toContain("min-h-20");
+    expect(link.className).toContain("min-h-25");
     expect(link.className).not.toMatch(/(?:^|\s)h-20(?:\s|$)/);
+  });
+
+  it("renders a thumbnail at least 100px tall", () => {
+    render(<EventRow event={miraSol} />);
+
+    const link = screen.getByRole("link");
+    const thumbWrapper = link.querySelector("div.w-25");
+
+    expect(thumbWrapper).not.toBeNull();
+    expect(thumbWrapper?.className).toContain("w-25");
+    expect(thumbWrapper?.className).toContain("md:w-30");
+    expect(thumbWrapper?.querySelector("img, [data-slot='media-fallback']")).not.toBeNull();
   });
 
   it("spans the compact title over both text columns and narrows it at md", () => {
@@ -192,14 +204,15 @@ describe("EventRow", () => {
     const title = screen.getByText(miraSol.title);
     const priceCell = Array.from(link.children).find((cell) => cell.textContent?.includes("$64"));
 
-    expect(link.className).toContain("grid-cols-[48px_minmax(0,1fr)_auto]");
-    expect(link.className).toContain("md:grid-cols-[auto_minmax(0,1fr)_120px]");
+    expect(link.className).toContain("grid-cols-[100px_minmax(0,1fr)_auto]");
+    expect(link.className).toContain("md:grid-cols-[120px_minmax(0,1fr)_120px]");
+    expect(link.className).toContain("md:min-h-30");
     expect(title.className).toContain("col-[2/4]");
     expect(title.className).toContain("row-[1/2]");
     expect(title.className).toContain("md:col-[2/3]");
     expect(priceCell?.className).toContain("col-[3/4]");
-    expect(priceCell?.className).toContain("row-[2/4]");
-    expect(priceCell?.className).toContain("md:row-[1/4]");
+    expect(priceCell?.className).toContain("row-[2/5]");
+    expect(priceCell?.className).toContain("md:row-[1/5]");
   });
 
   it("keeps Concrete hover, the title underline, and the inset focus ring without motion", () => {

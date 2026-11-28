@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { routes, searchHref } from "@/lib/routes";
+import { routes } from "@/lib/routes";
 import { renderWithAuthStore } from "@/test/auth-store-test-utils";
 
 import { SiteHeader } from "./site-header";
@@ -18,7 +18,7 @@ describe("SiteHeader", () => {
     const nav = screen.getByRole("navigation", { name: "Main" });
 
     expect(nav).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Events" }).getAttribute("href")).toBe(routes.browse);
+    expect(screen.getByRole("link", { name: "Events" }).getAttribute("href")).toBe(routes.events);
     expect(screen.getByRole("link", { name: "Venues" }).getAttribute("href")).toBe(routes.venues);
     expect(screen.getByRole("link", { name: "My tickets" }).getAttribute("href")).toBe(
       routes.tickets,
@@ -26,26 +26,24 @@ describe("SiteHeader", () => {
     expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe(routes.signIn);
   });
 
-  it("renders the labeled 320px search form with a Search action", () => {
+  it("does not render an inline search form or field", () => {
     const { container } = renderWithAuthStore(<SiteHeader />);
 
-    const form = container.querySelector("search form");
-
-    expect(form?.getAttribute("action")).toBe(searchHref());
-    expect(form?.getAttribute("method")).toBe("get");
-
-    const input = screen.getByLabelText("Search events, artists, venues");
-
-    expect(input.getAttribute("name")).toBe("q");
-    expect(input.className).toContain("w-80");
-    expect(screen.getByRole("button", { name: "Search" })).toBeTruthy();
+    expect(container.querySelector("search")).toBeNull();
+    expect(container.querySelector("form")).toBeNull();
+    expect(screen.queryByRole("searchbox")).toBeNull();
+    expect(screen.queryByLabelText("Search events, artists, venues")).toBeNull();
   });
 
-  it("keeps the compact menu and search triggers available", () => {
+  it("keeps the compact menu and the dialog search launcher available", () => {
     renderWithAuthStore(<SiteHeader />);
 
     expect(screen.getByRole("button", { name: "Menu" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Search events" })).toBeTruthy();
+
+    const search = screen.getByRole("button", { name: "Search events" });
+
+    expect(search.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(search.getAttribute("aria-expanded")).toBe("false");
   });
 
   it("stays sticky, opaque, and below a 1px rule", () => {

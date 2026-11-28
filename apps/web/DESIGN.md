@@ -314,7 +314,7 @@ Wide page, 12 columns, rails at 32px:
 - a paper panel with a 1px ink border,
 - sheets anchored to the viewport edge.
 
-Popovers, dropdowns, and autocomplete panels: white, 1px ink border, no offset shadow, no rounded corners. Modals: full-screen sheet under 768px; centered panel with a 1px ink border at 768px and above, max-width 560px, with 24px padding. The backdrop is an ink overlay at 48% opacity; no backdrop blur.
+Popovers, dropdowns, and autocomplete panels: white, 1px ink border, no offset shadow, no rounded corners. Modals: full-screen sheet under 768px; centered panel with a 1px ink border at 768px and above, max-width 560px, with 24px padding. The search dialog follows the same rule. The backdrop is an ink overlay at 48% opacity; no backdrop blur.
 
 **Z-index**
 
@@ -338,13 +338,13 @@ Popovers, dropdowns, and autocomplete panels: white, 1px ink border, no offset s
 
 Images are content. They show the artist, the room, or the work, not lifestyle staging.
 
-| Slot            | Ratio                         | Treatment                       |
-| --------------- | ----------------------------- | ------------------------------- |
-| Home hero       | 16:9 wide, 4:3 compact        | `object-fit: cover`, no overlay |
-| Event detail    | 3:2                           | `object-fit: cover`             |
-| Editorial cards | 3:2                           | `object-fit: cover`             |
-| Row thumbnail   | 1:1, 56px wide / 48px compact | `object-fit: cover`             |
-| Venue page      | 3:2                           | `object-fit: cover`             |
+| Slot            | Ratio                           | Treatment                       |
+| --------------- | ------------------------------- | ------------------------------- |
+| Home hero       | 16:9 wide, 4:3 compact          | `object-fit: cover`, no overlay |
+| Event detail    | 3:2                             | `object-fit: cover`             |
+| Editorial cards | 3:2                             | `object-fit: cover`             |
+| Row thumbnail   | 1:1, 120px wide / 100px compact | `object-fit: cover`             |
+| Venue page      | 3:2                             | `object-fit: cover`             |
 
 - No text on images. Captions and dates sit below on paper, never over the photo.
 - No gradients, duotones, color washes, rounded corners, borders, or shadows on images.
@@ -443,12 +443,12 @@ All buttons: radius 0, 1px border (transparent when unfilled), sentence-case lab
 
 ### 10.4 Search
 
-- Wide header: a 320px field with a 20px search icon and the visible label “Search events, artists, venues” (label can sit above the field at 12px; no placeholder-as-label).
-- Compact: a search icon button in the header opens a full-screen sheet with the input focused and a “Cancel” text action.
-- Typeahead panel: white, 1px ink border, no shadow. Results grouped as Events, Venues, Cities. Each row 56px, left-aligned, no thumbnails. Keyboard: arrow keys, Enter, Escape. Footer: “See all 24 results”.
-- Debounce 200ms. Show a 12px Slate “Searching…” line, never a spinner inside the field.
-- Browse page search: one 48px field and a separate 48px “Search” primary button, 8px apart. No attached input group.
-- Empty query submits to the full browse index; it does not error.
+- The header has no search field. One control sits before the account menu: a 44px icon-only button below `lg`; from `lg`, the same control shows a 20px search icon and the label “Search” in a 40px secondary button. Both open the same dialog. The label changes with the breakpoint; it does not animate open.
+- The dialog uses the standard modal sizing: a full-screen sheet under 768px; from 768px, a centered panel with a 1px ink border, max-width 560px and 24px padding. Content stays left-aligned: title “Search events”, a 12px Slate description, the visible 12px label “Search events, artists, venues” above one 48px input, then a primary “Search” button and a “Cancel” text action. A close icon sits top-right. Backdrop is ink at 48%, no blur, no shadow.
+- The input is focused on open. Escape and Cancel close the dialog and return focus to the trigger.
+- Submitting navigates to `/events?search=…` with the trimmed, encoded terms. An empty query submits to the full browse index; it does not error. This is a fresh search, so it drops stale category, city, and date filters.
+- Browse page search: one 48px field and a separate 48px “Search” primary button, 8px apart. No attached input group. The field is prefilled from `?search=` and preserves the other active filters when submitted.
+- No typeahead panel in v1. The applied query is reported by the results title and its removable chip, not by suggestions inside the dialog.
 
 ### 10.5 Tabs and filters
 
@@ -492,30 +492,31 @@ Low availability requires an inventory threshold from the API (≤10% of section
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│ [56]  Sat       Mira Sol: Night Bloom Tour              $64          │
-│       Mar 13    Meridian Theatre, Washington, DC        incl. fees   │
+│ [100]           Mira Sol: Night Bloom Tour              $64          │
+│                 Meridian Theatre, Washington, DC        incl. fees   │
+│                 Sat, Mar 13                                          │
 │                 Low availability                                     │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-- One 1px Ash top rule per row; the list container adds the bottom rule. No individual card borders.
-- Thumbnail 56px square, 16px gap.
-- Date stamp: 64px column. Weekday 12/600 ink; month and day 12/500 Slate. Tabular. This stamp is the brand signature and repeats in booking history and order summaries; the ticket itself uses the full date.
+- One 1px Ash top rule per row, with a 16px vertical gap between rows; the list container adds the bottom rule. No individual card borders.
+- Thumbnail 100px square, 16px gap; 120px square from `md`.
 - Title 20/600, two lines max.
 - Venue and city 14 Slate, one line.
-- Availability 12 Signal or Slate, below the venue on every breakpoint, so the price column stays clean.
+- Date stamp: one line, 12/500 Slate, tabular ("Sat, Mar 13"), below the venue on every breakpoint.
+- Availability 12 Signal or Slate, below the date, so the price column stays clean.
 - Price column right-aligned, 120px, 16/600 with a 12px “incl. fees” note.
 - Entire row is one link. Hover: Concrete background and the title underlines. Focus: inset 2px ink outline. No chevron, no transform.
-- Compact: thumbnail 48px, title 20/600 (`title-1`), price right-aligned, date stamp 48px; 80px row height.
+- Compact: thumbnail 100px, title 20/600 (`title-1`), date stamp under venue, price right-aligned; minimum row height 100px compact / 120px wide (the row grows to fit a two-line title).
 
 This is the most repeated object in the product. Treat changes to it as system changes.
 
 ### 10.8 Event card (editorial only)
 
-Used for “Just announced”, venue pages, and related events. Never for browse results.
+Used for “Just announced”, venue pages, related events, and — via the Rows/Cards view toggle — browse results.
 
 - No outer border, no shadow, no radius, no background tint.
-- Image 3:2, 16px gap, date 12/500 Slate, title 20/600 two lines, venue 14 Slate. Price 16/600 when published; omit the entire price block when no starting price is published. An on-sale date stays in the event's ticketing/status label and is not a card-price fallback.
+- Image 16:9, 16px gap, date 12/500 Slate, title 20/600 two lines, venue 14 Slate. Price 16/600 when published; omit the entire price block when no starting price is published. Cards are an editorial view available on browse results via the Rows/Cards view toggle; rows remain the default ledger.
 - Hover: title underline only. No image zoom.
 - Grid: 3-up wide, 2-up medium, 1-up compact.
 
@@ -663,7 +664,7 @@ Admin inherits the tokens and drops the marketing layer.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
-│ LiveTickets        Events  Venues  My tickets          Search  Sign in │
+│ LiveTickets        Events  Venues  My tickets       [ Search ]  Sign in │
 ├────────────────────────────────────────────────────────────────────────┤
 │                                                                        │
 │  The seat                                     ┌──────────────────────┐ │
@@ -749,11 +750,12 @@ Admin inherits the tokens and drops the marketing layer.
 - Title: category name, or `Results for “mira sol”`. `display-2`. The results list starts immediately below; no hero image, no intro paragraph.
 - Result count: “42 events in Washington, DC”, 14 Slate.
 - Active filter chips above the results header, 8px gap.
-- Results: event rows, 20 per page, “Show 20 more” secondary. Keep scroll position. Total count remains visible.
+- The header search control is a launcher, not a field. The 48px field below the summary is the only visible input on this page; submitting it keeps the other active filters.
+- Results: event rows by default, with a 16px vertical gap between rows and a toggle to switch to editorial cards. 20 per page, “Show 20 more” secondary. Keep scroll position. Total count remains visible.
 - “Clear all” at the top of the rail and in the empty state.
 - Sort label above the control. No icon-only sort.
 - Compact: full-width search, “Filters (2)” + sort row, chips scroll horizontally, rows full width, filter sheet with sticky Apply.
-- Loading: 2px rule plus “Loading events…” and reserved row space.
+- Loading: scoped `EventListSkeleton` reserves the active row or card geometry; no whole-page “Loading events…” copy.
 - Empty: “No events match those filters. Try a different city or date.” Primary “Clear filters”, secondary “Browse all events”.
 - Error: “We couldn’t load events. Try again.” with retry.
 - Sold-out events stay in results and are labeled. Hiding them makes the catalog look smaller and the status misleading.
@@ -1068,7 +1070,7 @@ Route: `/verify-email?token=verification_token`.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│ LiveTickets        Events  Venues  My tickets          Search  Sign in│
+│ LiveTickets        Events  Venues  My tickets       [ Search ]  Sign in│
 ├──────────────────────────────────────────────────────────────────────┤
 │                                                                      │
 │  404                                                                 │
@@ -1092,24 +1094,24 @@ Route: `/verify-email?token=verification_token`.
 
 ## 12. Responsive behavior
 
-| Element           | Compact <768                                                        | Medium 768–1023                          | Wide ≥1024                                       |
-| ----------------- | ------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------ |
-| Header            | 56px; wordmark 20px; “Menu” text button; search icon; no inline nav | 64px; inline nav begins                  | 64px; search field 320px; account and My tickets |
-| Home hero         | Stacked; title 40; image 4:3                                        | 4/4 split; title 64                      | 5/7 split; title 96                              |
-| Category tabs     | Horizontal scroll, no scrollbar                                     | All visible                              | All visible                                      |
-| Filters           | Bottom sheet, sticky Apply                                          | 3-column rail                            | 3-column rail, sticky                            |
-| Event row         | 80px; thumb 48; price right; availability under venue               | 88px; thumb 56; availability under venue | 88px; availability under venue                   |
-| Editorial cards   | 1-up                                                                | 2-up                                     | 3-up                                             |
-| Event detail      | Stacked; CTA bar fixed bottom                                       | Media 4 / info 4                         | Media 7 / info 5                                 |
-| Seat map          | Full-width, pannable; list view prominent                           | Map 5 / summary 3                        | Map 8 / summary 4                                |
-| Order summary     | Seat map: bottom sheet, 88px collapsed. Checkout: 64px total bar.   | Sidebar 3 cols                           | Sticky sidebar 4 cols                            |
-| Checkout          | Single column; summary collapses; sticky pay                        | Form 5 / summary 3                       | Form 7 / summary 5                               |
-| Confirmation      | Stub full width, QR 160                                             | Stub / copy                              | Stub 6 / copy 6                                  |
-| Venue page        | Stacked; image 3:2                                                  | Media 4 / facts 4                        | Media 7 / facts 5                                |
-| Sign in / account | Full-width form                                                     | Form 4 / support 4                       | Form 5 / support 7                               |
-| Waiting room      | Centered 480; position 40                                           | Centered 480; position 64                | Centered 480; position 96                        |
-| Footer            | Stacked groups                                                      | 2 columns                                | 4 groups × 3 cols                                |
-| Admin             | Not supported                                                       | Not supported; desktop only              | Full                                             |
+| Element           | Compact <768                                                             | Medium 768–1023                           | Wide ≥1024                                           |
+| ----------------- | ------------------------------------------------------------------------ | ----------------------------------------- | ---------------------------------------------------- |
+| Header            | 56px; wordmark 20px; “Menu” text button; 44px search icon; no inline nav | 64px; inline nav begins; 44px search icon | 64px; icon + “Search” button; account and My tickets |
+| Home hero         | Stacked; title 40; image 4:3                                             | 4/4 split; title 64                       | 5/7 split; title 96                                  |
+| Category tabs     | Horizontal scroll, no scrollbar                                          | All visible                               | All visible                                          |
+| Filters           | Bottom sheet, sticky Apply                                               | 3-column rail                             | 3-column rail, sticky                                |
+| Event row         | 80px; thumb 48; price right; availability under venue                    | 88px; thumb 56; availability under venue  | 88px; availability under venue                       |
+| Editorial cards   | 1-up                                                                     | 2-up                                      | 3-up                                                 |
+| Event detail      | Stacked; CTA bar fixed bottom                                            | Media 4 / info 4                          | Media 7 / info 5                                     |
+| Seat map          | Full-width, pannable; list view prominent                                | Map 5 / summary 3                         | Map 8 / summary 4                                    |
+| Order summary     | Seat map: bottom sheet, 88px collapsed. Checkout: 64px total bar.        | Sidebar 3 cols                            | Sticky sidebar 4 cols                                |
+| Checkout          | Single column; summary collapses; sticky pay                             | Form 5 / summary 3                        | Form 7 / summary 5                                   |
+| Confirmation      | Stub full width, QR 160                                                  | Stub / copy                               | Stub 6 / copy 6                                      |
+| Venue page        | Stacked; image 3:2                                                       | Media 4 / facts 4                         | Media 7 / facts 5                                    |
+| Sign in / account | Full-width form                                                          | Form 4 / support 4                        | Form 5 / support 7                                   |
+| Waiting room      | Centered 480; position 40                                                | Centered 480; position 64                 | Centered 480; position 96                            |
+| Footer            | Stacked groups                                                           | 2 columns                                 | 4 groups × 3 cols                                    |
+| Admin             | Not supported                                                            | Not supported; desktop only               | Full                                                 |
 
 Also verify at 320px width (no horizontal page scroll), 200% zoom, and landscape mobile at 667px height with the on-screen keyboard open during checkout. Inputs must remain reachable above the keyboard.
 
@@ -1374,7 +1376,7 @@ Replace the current theme values in `packages/ui/src/styles/globals.css`. Keep s
 ### 15.4 Component ownership
 
 - `packages/ui`: Button, Input, Select, Checkbox, Dialog, Sheet, Tabs, Table, StatusLabel, Toast, Separator.
-- `apps/web`: EventRow, EventCard, DateStamp, Price, AvailabilityLabel, SeatMap, SeatLegend, OrderSummary, HoldTimer, TicketStub, QrBlock, FilterRail, SearchCombobox, VenueFacts, SignInForm, WaitingRoom.
+- `apps/web`: EventRow, EventCard, DateStamp, Price, AvailabilityLabel, SeatMap, SeatLegend, OrderSummary, HoldTimer, TicketStub, QrBlock, FilterRail, SearchDialog, VenueFacts, SignInForm, WaitingRoom.
 - Build EventRow and DateStamp first; every listing surface depends on them.
 - Do not add radius or shadow props to shared primitives. If a consumer needs them, the design is wrong.
 

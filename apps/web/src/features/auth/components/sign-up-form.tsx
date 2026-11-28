@@ -8,7 +8,7 @@ import { Field, FieldMessage, Label } from "@ticket-booking/ui/components/field"
 import { Input } from "@ticket-booking/ui/components/input";
 import { initialSignUpActionState, type SignUpAction } from "@/features/auth/lib/auth-action-state";
 import { useCountDown } from "@/hooks/use-count-down";
-import { apiRequest } from "@/lib/api/http";
+import { clientApiRequest } from "@/lib/api/client-http";
 import { routes } from "@/lib/routes";
 import { textLinkClassName } from "@/lib/styles";
 import {
@@ -68,7 +68,7 @@ export function SignUpForm({ action }: SignUpFormProps) {
     setResendPending(true);
 
     try {
-      await apiRequest("/auth/email-verification/send", {
+      await clientApiRequest("/auth/email-verification/send", {
         method: "POST",
         body: { email: actionState.email },
       });

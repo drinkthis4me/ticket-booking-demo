@@ -14,8 +14,11 @@ the visual language.
   announced" cards, and a trust strip.
 - **Authentication** — sign-in, sign-up, and forgot-password pages using
   Server Actions, Zod validation, and shared form components.
-- **Shared shell** — responsive header (navigation, search, account menu) and
-  footer (link groups and newsletter field) rendered by the root layout.
+- **Shared shell** — responsive header (navigation, search launcher, account
+  menu) and footer (link groups and newsletter field) rendered by the root
+  layout. The search launcher opens the standard dialog (full screen below
+  `md`, centered panel above) that submits to `/events?search=…`; the `/events`
+  page owns the only persistent search field.
 - **API bridge** — same-origin browser requests through Next.js rewrites plus a
   server-only client that forwards session cookies for Server Components and
   Server Actions.

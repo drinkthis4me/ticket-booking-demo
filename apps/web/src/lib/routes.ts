@@ -15,8 +15,6 @@ export const routes = {
   forgotPassword: "/forgot-password",
   clearSession: "/api/auth/session/clear",
   account: "/account",
-  browse: "/events",
-  search: "/search",
   about: "/about",
   careers: "/careers",
   press: "/press",
@@ -40,16 +38,16 @@ export function venueHref(slug: string) {
 
 /** Browse results filtered to one category. */
 export function categoryHref(slug: string) {
-  return `${routes.browse}?category=${encodeURIComponent(slug)}`;
+  return `${routes.events}?category=${encodeURIComponent(slug)}`;
 }
 
 /** Browse results, optionally limited to a date range. */
 export function browseHref(options?: { range?: BrowseRange }) {
-  return options?.range ? `${routes.browse}?range=${options.range}` : routes.browse;
+  return options?.range ? `${routes.events}?range=${options.range}` : routes.events;
 }
 
-/** Search results for a query, or the empty search index. */
+/** Search results for a query, or the browse index. */
 export function searchHref(query?: string) {
   const trimmed = query?.trim();
-  return trimmed ? `${routes.search}?q=${encodeURIComponent(trimmed)}` : routes.search;
+  return trimmed ? `${routes.events}?search=${encodeURIComponent(trimmed)}` : routes.events;
 }

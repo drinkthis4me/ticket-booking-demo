@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { actionMock } = vi.hoisted(() => ({ actionMock: vi.fn() }));
 
-vi.mock("@/lib/api/http", () => ({
-  apiRequest: vi.fn(),
+vi.mock("@/lib/api/client-http", () => ({
+  clientApiRequest: vi.fn(),
 }));
 
 import type { SignUpAction } from "@/features/auth/lib/auth-action-state";
-import { apiRequest } from "@/lib/api/http";
+import { clientApiRequest } from "@/lib/api/client-http";
 import { routes } from "@/lib/routes";
 import { renderWithAuthStore } from "@/test/auth-store-test-utils";
 
@@ -32,13 +32,13 @@ function submitValidForm() {
 describe("SignUpForm", () => {
   beforeEach(() => {
     actionMock.mockReset();
-    vi.mocked(apiRequest).mockReset();
+    vi.mocked(clientApiRequest).mockReset();
     actionMock.mockResolvedValue({
       status: "success",
       message: null,
       email: "james@example.com",
     });
-    vi.mocked(apiRequest).mockResolvedValue(undefined);
+    vi.mocked(clientApiRequest).mockResolvedValue(undefined);
   });
 
   it("renders the three fields and the terms links", () => {
@@ -100,7 +100,7 @@ describe("SignUpForm", () => {
     fireEvent.click(resend);
 
     await waitFor(() =>
-      expect(apiRequest).toHaveBeenCalledWith("/auth/email-verification/send", {
+      expect(clientApiRequest).toHaveBeenCalledWith("/auth/email-verification/send", {
         method: "POST",
         body: { email: "james@example.com" },
       }),
@@ -111,7 +111,7 @@ describe("SignUpForm", () => {
   });
 
   it("keeps resend available when the request fails", async () => {
-    vi.mocked(apiRequest).mockRejectedValueOnce(new Error("offline"));
+    vi.mocked(clientApiRequest).mockRejectedValueOnce(new Error("offline"));
 
     renderWithAuthStore(<SignUpForm action={action} />);
 
@@ -121,7 +121,7 @@ describe("SignUpForm", () => {
 
     fireEvent.click(resend);
 
-    await waitFor(() => expect(apiRequest).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(clientApiRequest).toHaveBeenCalledTimes(1));
     expect(screen.queryByText("Check spam if you don't see it within a minute.")).toBeNull();
     expect((screen.getByRole("button", { name: "Resend" }) as HTMLButtonElement).disabled).toBe(
       false,

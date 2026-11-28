@@ -31,7 +31,7 @@ describe("SiteFooter", () => {
     render(<SiteFooter />);
 
     expect(screen.getByRole("link", { name: "All events" }).getAttribute("href")).toBe(
-      routes.browse,
+      routes.events,
     );
     expect(screen.getByRole("link", { name: "Concerts" }).getAttribute("href")).toBe(
       categoryHref("concerts"),

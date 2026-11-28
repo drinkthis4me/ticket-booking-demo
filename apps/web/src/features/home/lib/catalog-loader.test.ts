@@ -12,7 +12,7 @@ const { catalogRequest, cacheLife, cacheTag } = vi.hoisted(() => ({
 
 vi.mock("next/cache", () => ({ cacheLife, cacheTag }));
 
-vi.mock("@/lib/api/catalog-http", () => ({ catalogRequest }));
+vi.mock("@/lib/api/http", () => ({ apiRequest: catalogRequest }));
 
 import { loadHomeCatalog } from "./catalog-loader";
 

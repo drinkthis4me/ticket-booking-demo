@@ -17,16 +17,14 @@ describe("CompactHeader", () => {
     signOutMock.mockResolvedValue(undefined);
   });
 
-  it("renders two 44px icon triggers with explicit labels", () => {
+  it("renders the 44px menu icon trigger with an explicit label", () => {
     renderWithAuthStore(<CompactHeader />);
 
     const menu = screen.getByRole("button", { name: "Menu" });
-    const search = screen.getByRole("button", { name: "Search events" });
 
     expect(menu.className).toContain("h-11");
     expect(menu.className).toContain("w-11");
-    expect(search.className).toContain("h-11");
-    expect(search.className).toContain("w-11");
+    expect(screen.queryByRole("button", { name: "Search events" })).toBeNull();
   });
 
   describe("Menu sheet", () => {
@@ -39,7 +37,7 @@ describe("CompactHeader", () => {
 
       expect(within(dialog).getByRole("heading", { name: "Menu" })).toBeTruthy();
       expect(within(dialog).getByRole("link", { name: "Events" }).getAttribute("href")).toBe(
-        routes.browse,
+        routes.events,
       );
       expect(within(dialog).getByRole("link", { name: "Venues" }).getAttribute("href")).toBe(
         routes.venues,
@@ -62,6 +60,20 @@ describe("CompactHeader", () => {
       fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
 
       await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    });
+
+    it("closes the menu sheet on Escape and returns focus to the trigger", async () => {
+      renderWithAuthStore(<CompactHeader />);
+
+      const trigger = screen.getByRole("button", { name: "Menu" });
+
+      fireEvent.click(trigger);
+      await screen.findByRole("dialog");
+
+      fireEvent.keyDown(document, { key: "Escape", code: "Escape" });
+
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      expect(document.activeElement).toBe(trigger);
     });
 
     it("signs out from the sheet and clears the store to guest", async () => {
@@ -94,60 +106,6 @@ describe("CompactHeader", () => {
 
       await waitFor(() => expect(store.getState().status).toBe("guest"));
       expect(store.getState().user).toBeNull();
-    });
-  });
-
-  describe("Search sheet", () => {
-    it("opens one sheet with the focused search form", async () => {
-      renderWithAuthStore(<CompactHeader />);
-
-      fireEvent.click(screen.getByRole("button", { name: "Search events" }));
-
-      const dialog = await screen.findByRole("dialog");
-      const input = within(dialog).getByLabelText("Search events, artists, venues");
-
-      await waitFor(() => expect(document.activeElement).toBe(input));
-      expect(within(dialog).getByRole("button", { name: "Search" })).toBeTruthy();
-      expect(within(dialog).getByRole("button", { name: "Cancel" })).toBeTruthy();
-      expect(screen.getAllByRole("dialog")).toHaveLength(1);
-    });
-
-    it("closes the sheet on Escape and returns focus to the trigger", async () => {
-      renderWithAuthStore(<CompactHeader />);
-
-      const trigger = screen.getByRole("button", { name: "Menu" });
-
-      fireEvent.click(trigger);
-      await screen.findByRole("dialog");
-
-      fireEvent.keyDown(document, { key: "Escape", code: "Escape" });
-
-      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-      expect(document.activeElement).toBe(trigger);
-    });
-
-    it("closes the search sheet from Cancel", async () => {
-      renderWithAuthStore(<CompactHeader />);
-
-      fireEvent.click(screen.getByRole("button", { name: "Search events" }));
-
-      const dialog = await screen.findByRole("dialog");
-
-      fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
-
-      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    });
-
-    it("closes the sheet from close button", async () => {
-      renderWithAuthStore(<CompactHeader />);
-
-      fireEvent.click(screen.getByRole("button", { name: "Search events" }));
-
-      const dialog = await screen.findByRole("dialog");
-
-      fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
-
-      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     });
   });
 });

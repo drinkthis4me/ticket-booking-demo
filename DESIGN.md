@@ -319,7 +319,7 @@ Wide page, 12 columns, 24px gutters:
 | Sheet / dialog          | 40  |
 | Toast                   | 50  |
 
-Popovers and autocomplete: white, 1px ink border, no offset shadow. Dialogs: full-screen sheet below 768, centered panel with 1px ink border at 768 and above, max 560px, 24px padding, ink backdrop at 48% with no blur.
+Popovers and autocomplete: white, 1px ink border, no offset shadow. Dialogs: full-screen sheet below 768, centered panel with 1px ink border at 768 and above, max 560px, 24px padding, ink backdrop at 48% with no blur. The search dialog follows the same rule.
 
 The sticky header has a 1px bottom rule and an opaque paper surface. No blur, transparency, or shadow on scroll.
 
@@ -331,12 +331,12 @@ The sticky header has a 1px bottom rule and an opaque paper surface. No blur, tr
 
 Images are content. They show the artist, the room, or the work — never lifestyle staging.
 
-| Slot           | Ratio                         | Treatment                  |
-| -------------- | ----------------------------- | -------------------------- |
-| Home hero      | 4:3 compact, 16:9 from `md`   | `object-cover`, no overlay |
-| Event detail   | 3:2                           | `object-cover`             |
-| Editorial card | 3:2                           | `object-cover`             |
-| Row thumbnail  | 1:1, 56px wide / 48px compact | `object-cover`             |
+| Slot           | Ratio                           | Treatment                  |
+| -------------- | ------------------------------- | -------------------------- |
+| Home hero      | 4:3 compact, 16:9 from `md`     | `object-cover`, no overlay |
+| Event detail   | 3:2                             | `object-cover`             |
+| Editorial card | 3:2                             | `object-cover`             |
+| Row thumbnail  | 1:1, 120px wide / 100px compact | `object-cover`             |
 
 - No text over images. Captions and dates sit below on paper.
 - No gradients, duotones, washes, rounded corners, borders, or shadows on images.
@@ -430,12 +430,12 @@ Ink text, 1px underline at 3px offset, hover 2px. No color change. Inline action
 
 ### 11.4 Search
 
-- Wide header: a 320px field with a visible label "Search events, artists, venues"; label above at 12px, never a placeholder standing in for it.
-- Compact: an icon button opens a full-screen sheet with the input focused and a "Cancel" text action.
-- Typeahead: white, 1px ink border, no shadow. Groups: Events, Venues, Cities. Rows 56px, no thumbnails. Arrow keys, Enter, Escape. Footer "See all 24 results".
-- Debounce 200ms. Show a 12px Slate "Searching…" line, never a spinner inside the field.
-- Browse: one 48px field and a separate 48px primary Search button, 8px apart. No attached input group.
-- An empty query submits to the full index; it is not an error.
+- The header has no search field. One search control sits before the account menu: a 44px icon-only button below `lg`, and an icon with the label "Search" at `lg` and above. Both open the same dialog. The label appears by breakpoint, not as an animated expansion.
+- The search dialog follows the standard dialog sizing: a full-screen sheet below 768, and a centered panel with a 1px ink border, max 560px and 24px padding at 768 and above. Content stays left-aligned: `Search events` title, a 12px Slate description, the visible 12px label "Search events, artists, venues" above one 48px input, then a primary Search button and a Cancel text action. A close icon sits top-right. Ink backdrop at 48%, no blur, no shadow, radius 0.
+- The input is focused when the dialog opens. Escape and Cancel close it and return focus to the trigger.
+- Submitting navigates to `/events?search=<encoded terms>`. An empty query goes to `/events`, not to an error. This is a fresh search, so it drops stale category, city, and date filters; the `/events` field refines the current results instead.
+- Browse owns the only persistent field: one 48px field and a separate 48px primary Search button, 8px apart, prefilled from `?search=`. No attached input group.
+- No typeahead or inline suggestions in v1. Searching is one explicit submit; the applied query is reported by the results title and its removable chip.
 
 ### 11.5 Tabs and filters
 
@@ -478,19 +478,20 @@ Low availability requires an inventory threshold from the API (≤10% of section
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│ [56]  Sat       Mira Sol: Night Bloom Tour              $64          │
-│       Mar 13    Meridian Theatre, Washington, DC        incl. fees   │
+│ [100]           Mira Sol: Night Bloom Tour              $64          │
+│                 Meridian Theatre, Washington, DC        incl. fees   │
+│                 Sat, Mar 13                                          │
 │                 Low availability                                     │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-- One 1px Ash top rule per row; the list container supplies the bottom rule. No card borders.
-- Thumbnail 56px square, 16px gap. Date stamp 64px column: weekday 12/600 ink over month and day 12/500 Slate, tabular.
+- One 1px Ash top rule per row, with a 16px vertical gap between rows; the list container supplies the bottom rule. No card borders.
+- Thumbnail 100px square, 16px gap; 120px square from `md`. Date stamp is a one-line 12/500 Slate tabular label ("Sat, Mar 13") under the venue line.
 - Title 20/600, two lines maximum. Venue and city 14 Slate, one line.
 - Availability sits below the venue at every breakpoint so the price column stays clean.
 - Price column right-aligned, 120px, 16/600 with a 12px "incl. fees" note.
 - The whole row is one link. Hover: Concrete background and title underline. Focus: inset 2px ink outline. No chevron, no transform.
-- Compact: 48px thumbnail, 48px date stamp, price right-aligned, 80px row height.
+- Compact: 100px thumbnail, date stamp under venue, price right-aligned; minimum row height 100px compact / 120px wide (the row grows to fit a two-line title).
 
 The date stamp repeats in booking history and order summaries. The ticket itself uses the full date. This is the most repeated object in the product; treat changes to it as system changes.
 
@@ -598,7 +599,7 @@ Job: show what is on sale now and establish that this is the official box office
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
-│ LiveTickets        Events  Venues  My tickets          Search  Sign in │
+│ LiveTickets        Events  Venues  My tickets       [ Search ]  Sign in │
 ├────────────────────────────────────────────────────────────────────────┤
 │                                                                        │
 │  The seat                                     ┌──────────────────────┐ │
@@ -651,7 +652,8 @@ Job: show what is on sale now and establish that this is the official box office
 - Title is the category name or `Results for “mira sol”` at `display-2`. No hero image, no intro paragraph.
 - Count: "42 events in Washington, DC", 14 Slate.
 - Active filter chips above the results header, 8px gap.
-- Results are event rows, 20 per page, "Show 20 more" secondary. Keep scroll position; the total count stays visible.
+- The header search control is a launcher, not a field. This page's 48px field is the only visible input; submitting it keeps the other active filters.
+- Results default to event rows (the ledger) with a 16px vertical gap between rows, and a toggle to switch to editorial cards. 20 per page, "Show 20 more" secondary. Keep scroll position; the total count stays visible.
 - "Clear all" at the top of the rail and in the empty state.
 - Compact: full-width search, a "Filters (2)" and sort row, chips scroll horizontally, filter sheet with sticky Apply.
 - Sold-out events stay listed and labeled. Hiding them shrinks the catalog and misleads.
@@ -721,20 +723,20 @@ Job: show what is on sale now and establish that this is the official box office
 
 ## 13. Responsive behavior
 
-| Element         | Compact <768                                 | Medium 768–1023     | Wide ≥1024                        |
-| --------------- | -------------------------------------------- | ------------------- | --------------------------------- |
-| Header          | 56px, wordmark 20px, Menu sheet, search icon | 64px, inline nav    | 64px, 320px search field, account |
-| Home hero       | Stacked, title 40, image 4:3                 | 4/4 split, title 64 | 5/7 split, title 96               |
-| Category tabs   | Horizontal scroll, no scrollbar              | All visible         | All visible                       |
-| Filters         | Bottom sheet, sticky Apply                   | 3-column rail       | 3-column rail, sticky             |
-| Event row       | 80px, thumb 48, price right                  | 88px, thumb 56      | 88px, thumb 56                    |
-| Editorial cards | 1-up                                         | 2-up                | 3-up                              |
-| Event detail    | Stacked, fixed CTA bar                       | Media 4 / info 4    | Media 7 / info 5                  |
-| Seat map        | Full width, pannable, list view prominent    | Map 5 / summary 3   | Map 8 / summary 4                 |
-| Order summary   | Bottom sheet, 88px collapsed                 | Sidebar 3 cols      | Sticky 4 cols                     |
-| Checkout        | Single column, sticky pay                    | Form 5 / summary 3  | Form 7 / summary 5                |
-| Confirmation    | Stub full width, QR 160                      | Stub / copy         | Stub 6 / copy 6                   |
-| Footer          | Stacked groups                               | 2 columns           | 4 groups × 3 cols                 |
+| Element         | Compact <768                                      | Medium 768–1023                    | Wide ≥1024                          |
+| --------------- | ------------------------------------------------- | ---------------------------------- | ----------------------------------- |
+| Header          | 56px, wordmark 20px, Menu sheet, 44px search icon | 64px, inline nav, 44px search icon | 64px, icon + Search button, account |
+| Home hero       | Stacked, title 40, image 4:3                      | 4/4 split, title 64                | 5/7 split, title 96                 |
+| Category tabs   | Horizontal scroll, no scrollbar                   | All visible                        | All visible                         |
+| Filters         | Bottom sheet, sticky Apply                        | 3-column rail                      | 3-column rail, sticky               |
+| Event row       | 80px, thumb 48, price right                       | 88px, thumb 56                     | 88px, thumb 56                      |
+| Editorial cards | 1-up                                              | 2-up                               | 3-up                                |
+| Event detail    | Stacked, fixed CTA bar                            | Media 4 / info 4                   | Media 7 / info 5                    |
+| Seat map        | Full width, pannable, list view prominent         | Map 5 / summary 3                  | Map 8 / summary 4                   |
+| Order summary   | Bottom sheet, 88px collapsed                      | Sidebar 3 cols                     | Sticky 4 cols                       |
+| Checkout        | Single column, sticky pay                         | Form 5 / summary 3                 | Form 7 / summary 5                  |
+| Confirmation    | Stub full width, QR 160                           | Stub / copy                        | Stub 6 / copy 6                     |
+| Footer          | Stacked groups                                    | 2 columns                          | 4 groups × 3 cols                   |
 
 Also verify at 320px width with no horizontal page scroll, at 200% zoom, and in landscape mobile with the on-screen keyboard open during checkout.
 

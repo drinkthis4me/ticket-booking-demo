@@ -1,12 +1,12 @@
 import Image from "next/image";
 
-import { DateStamp } from "@/features/home/components/date-stamp";
+import { DateStamp } from "@/features/event/date-stamp";
 
 export type MediaRatio = "hero" | "card" | "thumb";
 
 const ratioClasses: Record<MediaRatio, string> = {
   hero: "aspect-4/3 md:aspect-video",
-  card: "aspect-3/2",
+  card: "aspect-video",
   thumb: "aspect-square",
 };
 
@@ -54,14 +54,7 @@ export function MediaFrame({
         />
       ) : (
         <div className="absolute inset-0 flex items-end justify-start" data-slot="media-fallback">
-          {date ? (
-            <DateStamp
-              startsAt={date.startsAt}
-              timeZone={date.timeZone}
-              compact={ratio === "thumb"}
-              tone="ink"
-            />
-          ) : null}
+          {date ? <DateStamp startsAt={date.startsAt} timeZone={date.timeZone} tone="ink" /> : null}
         </div>
       )}
     </div>

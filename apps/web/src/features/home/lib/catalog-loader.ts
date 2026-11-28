@@ -3,7 +3,7 @@ import { eventCatalogSchema, type EventCatalogDto } from "@ticket-booking/types"
 import { cacheLife, cacheTag } from "next/cache";
 import { FetchError } from "ofetch";
 
-import { catalogRequest } from "@/lib/api/catalog-http";
+import { apiRequest } from "@/lib/api/http";
 
 export type CatalogResult =
   | { status: "ready"; data: EventCatalogDto }
@@ -32,7 +32,7 @@ export async function loadHomeCatalog(): Promise<CatalogResult> {
     cacheLife("hours");
     cacheTag("home-catalog");
 
-    const response = await catalogRequest<EventCatalogDto>("/catalog");
+    const response = await apiRequest<EventCatalogDto>("/catalog");
 
     return { status: "ready", data: eventCatalogSchema.parse(response) };
   } catch (err) {
@@ -48,15 +48,4 @@ export async function loadHomeCatalog(): Promise<CatalogResult> {
       message: "Catalog is temporarily unavailable.",
     };
   }
-}
-
-/**
- * Stable reference date for catalog labels, refreshed on its own schedule so
- * date formatting does not inherit the catalog's cache lifetime.
- */
-export async function loadCatalogNow(): Promise<Date> {
-  "use cache";
-  cacheLife("minutes");
-
-  return new Date();
 }

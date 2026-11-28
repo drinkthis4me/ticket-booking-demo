@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readWebSource } from "@/test/source";
 
 import { screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,7 +7,7 @@ import { renderWithAuthStore } from "@/test/auth-store-test-utils";
 
 const { guestOnly } = vi.hoisted(() => ({ guestOnly: vi.fn() }));
 
-vi.mock("@/lib/auth/data-access-layer", () => ({ guestOnly }));
+vi.mock("@/lib/auth/data-access-layer", () => ({ guestOnly, resolveSession: vi.fn() }));
 vi.mock("@/features/auth/lib/actions", () => ({ forgotPasswordAction: vi.fn() }));
 
 import ForgotPasswordPage from "./page";
@@ -43,7 +43,7 @@ describe("ForgotPasswordPage", () => {
   });
 
   it("imports and wires only the forgot-password skeleton as the Suspense fallback", () => {
-    const source = readFileSync("src/app/(auth)/forgot-password/page.tsx", "utf8");
+    const source = readWebSource("src/app/(auth)/forgot-password/page.tsx");
 
     expect(source).toContain(
       'import { ForgotPasswordFormSkeleton } from "@/features/auth/components/forgot-password-form-skeleton"',

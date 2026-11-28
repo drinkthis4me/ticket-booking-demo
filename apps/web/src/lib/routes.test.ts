@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readWebSource } from "@/test/source";
 
 import { describe, expect, it } from "vitest";
 
@@ -27,10 +27,10 @@ describe("routes", () => {
   });
 
   it("builds search paths from an optional query", () => {
-    expect(searchHref()).toBe("/search");
-    expect(searchHref("   ")).toBe("/search");
-    expect(searchHref("  jazz  ")).toBe("/search?q=jazz");
-    expect(searchHref("R&B")).toBe("/search?q=R%26B");
+    expect(searchHref()).toBe("/events");
+    expect(searchHref("   ")).toBe("/events");
+    expect(searchHref("  jazz  ")).toBe("/events?search=jazz");
+    expect(searchHref("R&B")).toBe("/events?search=R%26B");
   });
 });
 
@@ -39,8 +39,8 @@ describe("route constant usage", () => {
     "src/app/(home)/page.tsx",
     "src/features/home/components/category-tabs.tsx",
     "src/components/site-header/compact-header.tsx",
-    "src/features/home/components/event-card.tsx",
-    "src/features/home/components/event-row.tsx",
+    "src/features/event/event-card.tsx",
+    "src/features/event/event-row.tsx",
     "src/components/site-footer/site-footer.tsx",
     "src/components/site-header/site-header.tsx",
     "src/components/site-header/wordmark.tsx",
@@ -48,7 +48,7 @@ describe("route constant usage", () => {
 
   it("keeps hrefs in link-bearing sources free of hardcoded paths", () => {
     for (const file of linkSources) {
-      const source = readFileSync(file, "utf8");
+      const source = readWebSource(file);
 
       expect(source, file).not.toMatch(/href=["'`]\//);
     }

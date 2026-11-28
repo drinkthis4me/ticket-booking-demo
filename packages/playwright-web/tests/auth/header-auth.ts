@@ -90,6 +90,11 @@ export async function expectGuestHeader(page: Page): Promise<void> {
   }
 
   const sheet = page.getByRole("dialog", { name: "Menu" });
+
+  // A sheet left over from sign-out can still be in its 240ms exit animation.
+  // isVisible() stays true during that window, so wait for it to unmount before
+  // opening a fresh one; otherwise the locator resolves against a closing node.
+  await expect(sheet).toBeHidden();
   await openUntilVisible(menu, sheet);
 
   await expect(sheet.getByRole("link", { name: "Sign in" })).toBeVisible();

@@ -28,7 +28,7 @@ describe("MediaFrame", () => {
     expect(image.getAttribute("data-preload")).toBe("true");
   });
 
-  it("keeps card images lazy and 3:2", () => {
+  it("keeps card images lazy and cinematic 16:9", () => {
     const { container } = render(
       <MediaFrame
         src="https://images.unsplash.com/photo-2"
@@ -40,7 +40,7 @@ describe("MediaFrame", () => {
     );
     const image = screen.getByRole("img", { name: "A crowd" });
 
-    expect(container.firstElementChild?.className).toContain("aspect-3/2");
+    expect(container.firstElementChild?.className).toContain("aspect-video");
     expect(image.getAttribute("data-preload")).toBeNull();
   });
 

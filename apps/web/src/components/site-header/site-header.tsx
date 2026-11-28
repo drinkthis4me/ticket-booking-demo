@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { Search } from "lucide-react";
-import { Button } from "@ticket-booking/ui/components/button";
 
-import { browseHref, routes, searchHref } from "@/lib/routes";
+import { browseHref, routes } from "@/lib/routes";
 import { navLinkClassName } from "@/lib/styles";
 
 import { AccountMenu } from "./account-menu";
 import { CompactHeader } from "./compact-header";
+import { SearchDialog } from "./dialog-search";
 import { Wordmark } from "./wordmark";
 
 const navigation = [
@@ -16,9 +15,9 @@ const navigation = [
 ];
 
 /**
- * Sticky opaque paper header: 56px compact, 64px from `md`. Wide navigation
- * starts at `md`; the full 320px search field appears at `lg`. Below `md` all
- * controls collapse into the single compact sheet island.
+ * Sticky opaque paper header: 56px compact, 64px from `md`. Full navigation
+ * starts at `md`; the search launcher is present at every width and opens one
+ * dialog. Compact navigation and account controls live in the menu sheet.
  */
 export function SiteHeader() {
   return (
@@ -26,8 +25,8 @@ export function SiteHeader() {
       <div className="page-container flex h-full items-center justify-between gap-6">
         <Wordmark />
 
-        <div className="hidden items-center gap-6 md:flex">
-          <nav aria-label="Main" className="flex items-center gap-6">
+        <div className="flex items-center gap-4 md:gap-6">
+          <nav aria-label="Main" className="hidden items-center gap-6 md:flex">
             {navigation.map((item) => (
               <Link key={item.label} href={item.href} className={navLinkClassName}>
                 {item.label}
@@ -35,38 +34,13 @@ export function SiteHeader() {
             ))}
           </nav>
 
-          <search className="hidden flex-col lg:flex">
-            <form action={searchHref()} method="get">
-              <label htmlFor="site-search" className="type-caption text-brand-ink mb-1 block">
-                Search events, artists, venues
-              </label>
-              <div className="flex items-center gap-2">
-                <input
-                  id="site-search"
-                  name="q"
-                  type="search"
-                  autoComplete="off"
-                  className="border-line-strong text-brand-ink placeholder:text-slate focus-visible:outline-brand-ink h-10 w-80 border bg-white px-3 text-sm focus-visible:outline-2 focus-visible:-outline-offset-2"
-                />
-                <Button type="submit" variant="secondary" size="md">
-                  Search
-                </Button>
-              </div>
-            </form>
-          </search>
+          <CompactHeader />
+          <SearchDialog />
 
-          <Link
-            href={searchHref()}
-            aria-label="Search events"
-            className="text-brand-ink hover:bg-concrete focus-visible:outline-brand-ink inline-flex h-10 w-10 items-center justify-center focus-visible:outline-2 lg:hidden"
-          >
-            <Search className="size-5" aria-hidden="true" />
-          </Link>
-
-          <AccountMenu />
+          <div className="hidden md:block">
+            <AccountMenu />
+          </div>
         </div>
-
-        <CompactHeader />
       </div>
     </header>
   );
