@@ -40,6 +40,7 @@ export const eventSummarySchema: z.ZodObject<{
   title: z.ZodString;
   category: typeof categorySlugSchema;
   startsAt: z.ZodISODateTime;
+  publishedAt: z.ZodOptional<typeof isoDatetimeSchema>;
   timeZone: z.ZodString;
   eventLifecycle: typeof eventLifecycleSchema;
   ticketing: typeof eventSummaryTicketingSchema;
@@ -51,6 +52,7 @@ export const eventSummarySchema: z.ZodObject<{
   title: z.string(),
   category: categorySlugSchema,
   startsAt: isoDatetimeSchema,
+  publishedAt: isoDatetimeSchema.optional(),
   timeZone: timeZoneSchema,
   eventLifecycle: eventLifecycleSchema,
   ticketing: eventSummaryTicketingSchema,

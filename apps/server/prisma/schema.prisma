@@ -189,7 +189,7 @@ model EventSeat {
   bookingSeat BookingSeat?
 
   @@unique([eventId, seatId])
-  @@index([eventId, status])
+  @@index([eventId, status, priceMinor])
 }
 
 model Hold {

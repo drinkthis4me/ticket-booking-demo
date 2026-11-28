@@ -231,7 +231,7 @@ describe("Swagger documentation", () => {
     expect(listEvents).toMatchObject({
       tags: [API_TAGS.Events.name],
       summary: "List events",
-      description: expect.stringContaining("pagination"),
+      description: expect.stringContaining("multi-key sorting"),
       responses: {
         "200": {
           content: {
@@ -242,7 +242,8 @@ describe("Swagger documentation", () => {
         },
       },
     });
-    expect(listEvents?.parameters).toHaveLength(6);
+    expect(listEvents?.parameters).toHaveLength(8);
+    expect(listEvents?.description).toContain("half-open interval");
     expect(listEvents?.parameters).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -267,10 +268,26 @@ describe("Swagger documentation", () => {
           schema: { type: "string" },
         }),
         expect.objectContaining({
-          name: "sortBy",
+          name: "sort",
           in: "query",
           required: false,
-          schema: { type: "string", enum: ["date", "price", "recent"], default: "recent" },
+          description: expect.stringContaining("Comma-separated sort keys"),
+          schema: expect.objectContaining({
+            type: "string",
+            default: "-recently_announced",
+          }),
+        }),
+        expect.objectContaining({
+          name: "starts_after",
+          in: "query",
+          required: false,
+          schema: expect.objectContaining({ type: "string", format: "date-time" }),
+        }),
+        expect.objectContaining({
+          name: "starts_before",
+          in: "query",
+          required: false,
+          schema: expect.objectContaining({ type: "string", format: "date-time" }),
         }),
         expect.objectContaining({
           name: "page",
@@ -322,6 +339,10 @@ describe("Swagger documentation", () => {
     const eventDetail = schemas.EventDetail as SchemaObject;
 
     expect(Object.keys(eventList.properties ?? {}).sort()).toEqual(["events", "pagination"]);
+    const eventSummary = (eventList.properties?.events as SchemaObject | undefined)?.items as
+      | SchemaObject
+      | undefined;
+    expect(eventSummary?.required).not.toContain("publishedAt");
     expect(Object.keys(eventDetail.properties ?? {}).sort()).toEqual(
       [
         "id",
@@ -353,6 +374,7 @@ describe("Swagger documentation", () => {
                 title: { type: "string" },
                 category: { type: "string" },
                 startsAt: { type: "string", format: "date-time" },
+                publishedAt: { type: "string", format: "date-time" },
                 eventLifecycle: {
                   type: "string",
                   enum: ["upcoming", "ongoing", "ended", "cancelled"],

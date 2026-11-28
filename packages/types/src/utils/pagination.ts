@@ -1,18 +1,8 @@
 import { z } from "zod";
+import { preprocessEmptyValue } from "./preprocess-empty-value";
 
 export const MAX_PAGE_SIZE = 100;
 export const DEFAULT_PAGE_SIZE = 20;
-
-// For incoming query parameters
-
-function preprocessEmptyValue(val: unknown) {
-  // ?key=val1&key=val2 -> last value wins
-  if (Array.isArray(val)) {
-    val = val.at(-1);
-  }
-  if (val === "" || val === undefined || val === null) return undefined;
-  return val;
-}
 
 export const pageQuerySchema: z.ZodPreprocess<
   z.ZodDefault<z.ZodCoercedNumber<unknown>>,
@@ -25,6 +15,7 @@ export const pageSizeQuerySchema: z.ZodPreprocess<z.ZodDefault<z.ZodCoercedNumbe
     z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
   );
 
+// For incoming query parameters
 export const paginationQuerySchema: z.ZodObject<{
   page: typeof pageQuerySchema;
   pageSize: typeof pageSizeQuerySchema;
@@ -34,7 +25,6 @@ export const paginationQuerySchema: z.ZodObject<{
 });
 
 // For outgoing pagination metadata (strict numbers, no silent default)
-
 export const paginationMetaSchema: z.ZodObject<{
   page: z.ZodInt;
   pageSize: z.ZodInt;

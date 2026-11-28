@@ -15,6 +15,7 @@ export const eventSummarySelect = {
   coverImageAlt: true,
   timeZone: true,
   startsAt: true,
+  publishedAt: true,
   endsAt: true,
   salesStartsAt: true,
   salesEndsAt: true,
@@ -44,6 +45,7 @@ export type EventSummarySource = {
   coverImageAlt: string | null;
   timeZone: string;
   startsAt: Date;
+  publishedAt: Date | null;
   endsAt: Date | null;
   salesStartsAt: Date | null;
   salesEndsAt: Date | null;

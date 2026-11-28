@@ -12,7 +12,7 @@ export function ListEventsDoc() {
     ApiOperation({
       summary: "List events",
       description:
-        "Browse published events. Supports category, city, and text filters, sorting by date, price, or recency, and page-based pagination.",
+        "Browse published events. Supports category, city, text and start-time range filters, multi-key sorting (`sort=title,-price`) and page-based pagination. Sort keys: title, price, upcoming, recently_announced; prefix with - for descending. Date-range filters use ISO-8601 timestamps with an explicit offset and a half-open interval (start <= startsAt < end).",
     }),
     ApiOkResponse({
       content: { "application/json": { schema: responseRef("EventList") } },

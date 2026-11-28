@@ -1,5 +1,9 @@
 import { NotFoundException } from "@nestjs/common";
-import { eventDetailSchema, type EventListQueryDto } from "@ticket-booking/types";
+import {
+  DEFAULT_EVENT_LIST_SORT,
+  eventDetailSchema,
+  type EventListQueryDto,
+} from "@ticket-booking/types";
 import type { PrismaService } from "@/core/prisma/prisma.service";
 import { EventPlacementType, EventStatus } from "@/generated/prisma/enums";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -25,6 +29,7 @@ function makeEvent(slug: string, overrides: Partial<EventSummarySource> = {}): E
     coverImageAlt: null,
     timeZone: "Asia/Taipei",
     startsAt: new Date("2026-07-01T10:00:00.000Z"),
+    publishedAt: new Date("2026-06-10T09:00:00.000Z"),
     endsAt: null,
     salesStartsAt: null,
     salesEndsAt: null,
@@ -57,7 +62,7 @@ function makeDetailEvent(
 }
 
 function makeQuery(overrides: Partial<EventListQueryDto> = {}): EventListQueryDto {
-  return { sortBy: "date", page: 1, pageSize: 20, ...overrides };
+  return { sort: DEFAULT_EVENT_LIST_SORT, page: 1, pageSize: 20, ...overrides };
 }
 
 /** Explicit expected DTO, independent of the production mapper. */
@@ -68,6 +73,7 @@ function expectedSummary(event: EventSummarySource) {
     title: event.name,
     category: event.category.slug,
     startsAt: event.startsAt.toISOString(),
+    publishedAt: event.publishedAt?.toISOString(),
     timeZone: event.timeZone,
     eventLifecycle: "upcoming" as const,
     ticketing: {
@@ -83,19 +89,17 @@ function expectedSummary(event: EventSummarySource) {
 }
 
 type MockPrisma = {
+  $queryRaw: ReturnType<typeof vi.fn>;
   eventPlacement: { findFirst: ReturnType<typeof vi.fn>; findMany: ReturnType<typeof vi.fn> };
-  event: {
-    findMany: ReturnType<typeof vi.fn>;
-    count: ReturnType<typeof vi.fn>;
-    findFirst: ReturnType<typeof vi.fn>;
-  };
+  event: { findMany: ReturnType<typeof vi.fn>; findFirst: ReturnType<typeof vi.fn> };
   category: { findMany: ReturnType<typeof vi.fn> };
 };
 
 function createPrismaMock(): MockPrisma {
   return {
+    $queryRaw: vi.fn(),
     eventPlacement: { findFirst: vi.fn(), findMany: vi.fn() },
-    event: { findMany: vi.fn(), count: vi.fn(), findFirst: vi.fn() },
+    event: { findMany: vi.fn(), findFirst: vi.fn() },
     category: { findMany: vi.fn() },
   };
 }
@@ -244,141 +248,80 @@ describe("EventsService public event list", () => {
 
   beforeEach(() => {
     prisma = createPrismaMock();
+    prisma.$queryRaw.mockResolvedValue([]);
     prisma.event.findMany.mockResolvedValue([]);
-    prisma.event.count.mockResolvedValue(0);
     service = new EventsService(prisma as unknown as PrismaService);
   });
 
-  it("queries published events only, with no filters for blank search input", async () => {
-    await service.findMany(makeQuery({ search: "   " }), NOW);
+  it("uses the raw sorted IDs to hydrate summaries in database order", async () => {
+    const first = makeEvent("first", { id: "11111111-1111-4111-8111-111111111111" });
+    const second = makeEvent("second", { id: "22222222-2222-4222-8222-222222222222" });
+    prisma.$queryRaw.mockResolvedValue([
+      { id: second.id, totalItems: 2 },
+      { id: first.id, totalItems: 2 },
+    ]);
+    // A plain findMany has no guaranteed order: the raw row order must win.
+    prisma.event.findMany.mockResolvedValue([first, second]);
 
+    const response = await service.findMany(makeQuery(), NOW);
+
+    expect(prisma.$queryRaw).toHaveBeenCalledTimes(1);
+    expect(prisma.event.findMany).toHaveBeenCalledTimes(1);
     expect(prisma.event.findMany).toHaveBeenCalledWith({
-      where: { status: EventStatus.PUBLISHED },
-      orderBy: [{ startsAt: "asc" }, { id: "asc" }],
-      skip: 0,
-      take: 20,
+      where: { id: { in: [second.id, first.id] } },
       select: eventSummarySelect,
     });
-    expect(prisma.event.count).toHaveBeenCalledWith({ where: { status: EventStatus.PUBLISHED } });
+    expect(response.events).toEqual([expectedSummary(second), expectedSummary(first)]);
+    expect(response.pagination).toEqual({ page: 1, pageSize: 20, totalItems: 2, totalPages: 1 });
   });
 
-  it("filters on the category slug value", async () => {
-    await service.findMany(makeQuery({ category: "comedy" }), NOW);
-
-    const where = { status: EventStatus.PUBLISHED, category: { slug: "comedy" } };
-    expect(prisma.event.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where, select: eventSummarySelect }),
-    );
-    expect(prisma.event.count).toHaveBeenCalledWith({ where });
-  });
-
-  it("filters the venue city case-insensitively with an equals comparison", async () => {
-    await service.findMany(makeQuery({ city: "taipei" }), NOW);
-
-    const where = {
-      status: EventStatus.PUBLISHED,
-      venue: { city: { equals: "taipei", mode: "insensitive" } },
-    };
-    expect(prisma.event.findMany).toHaveBeenCalledWith(expect.objectContaining({ where }));
-    expect(prisma.event.count).toHaveBeenCalledWith({ where });
-  });
-
-  it("trims the search term and searches names, descriptions and venue fields case-insensitively", async () => {
-    await service.findMany(makeQuery({ search: "  jazz night  " }), NOW);
-
-    const where = {
-      status: EventStatus.PUBLISHED,
-      OR: [
-        { name: { contains: "jazz night", mode: "insensitive" } },
-        { subtitle: { contains: "jazz night", mode: "insensitive" } },
-        { description: { contains: "jazz night", mode: "insensitive" } },
-        { venue: { name: { contains: "jazz night", mode: "insensitive" } } },
-        { venue: { city: { contains: "jazz night", mode: "insensitive" } } },
-      ],
-    };
-    expect(prisma.event.findMany).toHaveBeenCalledWith(expect.objectContaining({ where }));
-    expect(prisma.event.count).toHaveBeenCalledWith({ where });
-  });
-
-  it("sorts by date ascending with the tie-break and lets the database paginate", async () => {
-    const events = [makeEvent("first"), makeEvent("second")];
-    prisma.event.findMany.mockResolvedValue(events);
-    prisma.event.count.mockResolvedValue(2);
-
-    const response = await service.findMany(makeQuery({ page: 3, pageSize: 10 }), NOW);
-
-    expect(prisma.event.findMany).toHaveBeenCalledWith({
-      where: { status: EventStatus.PUBLISHED },
-      orderBy: [{ startsAt: "asc" }, { id: "asc" }],
-      skip: 20,
-      take: 10,
-      select: eventSummarySelect,
-    });
-    expect(response.events).toEqual(events.map(expectedSummary));
-  });
-
-  it("sorts recent events by publishedAt, then createdAt and id", async () => {
-    await service.findMany(makeQuery({ sortBy: "recent" }), NOW);
-
-    expect(prisma.event.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        orderBy: [
-          { publishedAt: { sort: "desc", nulls: "last" } },
-          { createdAt: "desc" },
-          { id: "asc" },
-        ],
+  it("passes sort, filters and offsets into the raw SQL query", async () => {
+    await service.findMany(
+      makeQuery({
+        sort: "title,-price",
+        category: "comedy",
+        city: "Taipei",
+        search: "jazz",
+        starts_after: "2026-07-01T00:00:00Z",
+        page: 3,
+        pageSize: 10,
       }),
-    );
-  });
-
-  it("sorts by cheapest available seat, puts sold-out events last and slices for pagination", async () => {
-    const cheap = makeEvent("cheap", { eventSeats: [{ priceMinor: 100000 }] });
-    const mid = makeEvent("mid", { eventSeats: [{ priceMinor: 250000 }] });
-    const expensive = makeEvent("expensive", { eventSeats: [{ priceMinor: 500000 }] });
-    const soldOut = makeEvent("sold-out", { eventSeats: [], _count: { eventSeats: 0 } });
-    prisma.event.findMany.mockResolvedValue([expensive, soldOut, cheap, mid]);
-    prisma.event.count.mockResolvedValue(4);
-
-    const response = await service.findMany(
-      makeQuery({ sortBy: "price", page: 2, pageSize: 2 }),
       NOW,
     );
 
-    expect(prisma.event.findMany).toHaveBeenCalledWith({
-      where: { status: EventStatus.PUBLISHED },
-      select: eventSummarySelect,
-    });
-    expect(prisma.event.count).not.toHaveBeenCalled();
-    expect(response.events.map((event) => event.slug)).toEqual(["expensive", "sold-out"]);
-    expect(response.pagination).toEqual({ page: 2, pageSize: 2, totalItems: 4, totalPages: 2 });
+    expect(prisma.$queryRaw).toHaveBeenCalledTimes(1);
+    const sql = prisma.$queryRaw.mock.calls[0]?.[0] as {
+      strings: string[];
+      values: unknown[];
+    };
+    const text = sql.strings.join("?");
+    expect(text).toContain(
+      'ORDER BY matched."name" ASC, matched."minPriceMinor" DESC NULLS LAST, matched."id" ASC',
+    );
+    expect(text).toContain("OFFSET ? LIMIT ?");
+    expect(sql.values).toEqual(expect.arrayContaining(["comedy", "Taipei", 20, 10]));
+    expect(prisma.event.findMany).not.toHaveBeenCalled();
   });
 
-  it("breaks price ties by start time and then id", async () => {
-    const later = makeEvent("later", {
-      id: "33333333-3333-4333-8333-333333333333",
-      startsAt: at(48),
-    });
-    const earlier = makeEvent("earlier", {
-      id: "22222222-2222-4222-8222-222222222222",
-      startsAt: at(24),
-    });
-    const sameTimeHigherId = makeEvent("higher-id", {
-      id: "44444444-4444-4444-8444-444444444444",
-      startsAt: at(24),
-    });
-    prisma.event.findMany.mockResolvedValue([later, sameTimeHigherId, earlier]);
+  it("skips IDs that were not hydrated and reports totalItems from the raw rows", async () => {
+    const found = makeEvent("found", { id: "22222222-2222-4222-8222-222222222222" });
+    prisma.$queryRaw.mockResolvedValue([
+      { id: found.id, totalItems: 45 },
+      { id: "99999999-9999-4999-8999-999999999999", totalItems: 45 },
+    ]);
+    prisma.event.findMany.mockResolvedValue([found]);
 
-    const response = await service.findMany(makeQuery({ sortBy: "price" }), NOW);
+    const response = await service.findMany(makeQuery({ page: 2, pageSize: 20 }), NOW);
 
-    expect(response.events.map((event) => event.slug)).toEqual(["earlier", "higher-id", "later"]);
+    expect(response.events).toEqual([expectedSummary(found)]);
+    expect(response.pagination).toEqual({ page: 2, pageSize: 20, totalItems: 45, totalPages: 3 });
   });
 
   it("clamps page and pageSize to a minimum of one", async () => {
     const response = await service.findMany(makeQuery({ page: -3, pageSize: 0 }), NOW);
 
-    expect(prisma.event.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ skip: 0, take: 1 }),
-    );
+    const sql = prisma.$queryRaw.mock.calls[0]?.[0] as { values: unknown[] };
+    expect(sql.values.slice(-2)).toEqual([0, 1]);
     expect(response.pagination).toEqual({
       page: 1,
       pageSize: 1,
@@ -387,29 +330,18 @@ describe("EventsService public event list", () => {
     });
   });
 
-  it("caps pageSize at 100", async () => {
+  it("caps pageSize at 100 with the matching SQL limit", async () => {
     const response = await service.findMany(makeQuery({ pageSize: 500 }), NOW);
 
-    expect(prisma.event.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ skip: 0, take: 100 }),
-    );
+    const sql = prisma.$queryRaw.mock.calls[0]?.[0] as { values: unknown[] };
+    expect(sql.values.slice(-2)).toEqual([0, 100]);
     expect(response.pagination.pageSize).toBe(100);
   });
 
-  it("reports the database count and rounds totalPages up", async () => {
-    prisma.event.count.mockResolvedValue(45);
-
-    const response = await service.findMany(makeQuery({ page: 2, pageSize: 20 }), NOW);
-
-    expect(response.pagination).toEqual({ page: 2, pageSize: 20, totalItems: 45, totalPages: 3 });
-  });
-
-  it("returns an empty list with zeroed pagination when no events match", async () => {
-    prisma.event.findMany.mockResolvedValue([]);
-    prisma.event.count.mockResolvedValue(0);
-
+  it("returns an empty list with zeroed pagination when no rows match", async () => {
     const response = await service.findMany(makeQuery(), NOW);
 
+    expect(prisma.event.findMany).not.toHaveBeenCalled();
     expect(response).toEqual({
       events: [],
       pagination: { page: 1, pageSize: 20, totalItems: 0, totalPages: 0 },

@@ -66,6 +66,7 @@ export function toEventSummary(event: EventSummarySource, now: Date = new Date()
     title: event.name,
     category: event.category.slug as CategorySlug,
     startsAt: event.startsAt.toISOString(),
+    publishedAt: event.publishedAt?.toISOString(),
     timeZone: event.timeZone,
     eventLifecycle: deriveEventLifecycle(event, now),
 

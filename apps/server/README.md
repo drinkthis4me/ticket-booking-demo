@@ -70,11 +70,11 @@ http://localhost:3001/api-json
 
 ### Events
 
-| Method | Endpoint      | Query Params                                                                 | Description                         |
-| ------ | ------------- | ---------------------------------------------------------------------------- | ----------------------------------- |
-| GET    | `/catalog`    | -                                                                            | Homepage curated content            |
-| GET    | `/events`     | `?category=concerts&city=taipei&search=Swift&sortBy=date&page=1&pageSize=20` | Search, filter, and paginate events |
-| GET    | `/events/:id` | -                                                                            | Event details                       |
+| Method | Endpoint      | Query Params                                                                                                                                                                         | Description                                                                                            |
+| ------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| GET    | `/catalog`    | -                                                                                                                                                                                    | Homepage curated content                                                                               |
+| GET    | `/events`     | `?category=concerts&city=taipei&search=Swift&sort=upcoming,-price&starts_after=2026-07-01T00%3A00%3A00%2B08%3A00&starts_before=2026-08-01T00%3A00%3A00%2B08%3A00&page=1&pageSize=20` | Filter, multi-sort (title, price, upcoming, recently_announced; `-` = descending), and paginate events |
+| GET    | `/events/:id` | -                                                                                                                                                                                    | Event details                                                                                          |
 
 ### TODO
 

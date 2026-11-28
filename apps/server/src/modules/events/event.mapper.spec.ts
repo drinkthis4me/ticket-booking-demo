@@ -29,6 +29,7 @@ function makeEvent(overrides: Partial<EventSummarySource> = {}): EventSummarySou
     coverImageAlt: "Jazz Night poster",
     timeZone: "Asia/Taipei",
     startsAt: new Date("2026-07-01T10:00:00.000Z"),
+    publishedAt: new Date("2026-06-10T09:00:00.000Z"),
     endsAt: at(3),
     salesStartsAt: at(-1),
     salesEndsAt: at(2),
@@ -68,6 +69,7 @@ describe("toEventSummary", () => {
       title: "Jazz Night",
       category: "concerts",
       startsAt: "2026-07-01T10:00:00.000Z",
+      publishedAt: "2026-06-10T09:00:00.000Z",
       timeZone: "Asia/Taipei",
       eventLifecycle: "upcoming",
       ticketing: {
@@ -80,6 +82,13 @@ describe("toEventSummary", () => {
       venue: { name: "Taipei Hall", city: "Taipei" },
       image: { src: "https://cdn.example/jazz.jpg", alt: "Jazz Night poster" },
     });
+    expect(eventSummarySchema.safeParse(summary).success).toBe(true);
+  });
+
+  it("maps a missing publishedAt to undefined", () => {
+    const summary = toEventSummary(makeEvent({ publishedAt: null }), NOW);
+
+    expect(summary.publishedAt).toBeUndefined();
     expect(eventSummarySchema.safeParse(summary).success).toBe(true);
   });
 

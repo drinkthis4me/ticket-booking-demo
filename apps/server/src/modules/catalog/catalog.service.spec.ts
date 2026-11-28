@@ -24,6 +24,7 @@ function makeEvent(id: string, slug: string, name: string): EventSummarySource {
     coverImageAlt: `${name} poster`,
     timeZone: "Asia/Taipei",
     startsAt: at(24),
+    publishedAt: at(-48),
     endsAt: at(26),
     salesStartsAt: at(-24),
     salesEndsAt: at(25),
@@ -42,6 +43,7 @@ function expectedSummary(event: EventSummarySource) {
     title: event.name,
     category: event.category.slug,
     startsAt: event.startsAt.toISOString(),
+    publishedAt: event.publishedAt?.toISOString(),
     timeZone: event.timeZone,
     eventLifecycle: "upcoming" as const,
     ticketing: {
