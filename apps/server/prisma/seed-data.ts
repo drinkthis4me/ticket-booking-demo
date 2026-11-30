@@ -24,9 +24,16 @@ type SectionDefinition = {
 
 type VenueDefinition = {
   key: string;
+  slug: string;
   name: string;
   address: string;
   city: string;
+  region: string;
+  postalCode: string;
+  mapUrl: string;
+  transitNote: string;
+  accessibilityContact: string;
+  capacity: number;
   sections: SectionDefinition[];
 };
 
@@ -46,6 +53,9 @@ type EventDefinition = {
   venue: string;
   startsInDays: number;
   durationHours: number;
+  doorsMinutesBefore?: number;
+  minimumAge?: number;
+  statusNotice?: string;
   salesStartInDays?: number;
   salesEndInDays?: number;
   publishedDaysAgo?: number;
@@ -61,7 +71,19 @@ type EventDefinition = {
 
 export type SeedPlan = {
   categories: Array<{ id: string; slug: string; name: string; sortOrder: number }>;
-  venues: Array<{ id: string; name: string; address: string; city: string }>;
+  venues: Array<{
+    id: string;
+    slug: string;
+    name: string;
+    address: string;
+    city: string;
+    region: string;
+    postalCode: string;
+    mapUrl: string;
+    transitNote: string;
+    accessibilityContact: string;
+    capacity: number;
+  }>;
   sections: Array<{
     id: string;
     venueId: string;
@@ -91,6 +113,9 @@ export type SeedPlan = {
     timeZone: string;
     startsAt: Date;
     endsAt: Date;
+    doorsAt: Date;
+    minimumAge: number | null;
+    statusNotice: string | null;
     salesStartsAt: Date | null;
     salesEndsAt: Date | null;
     publishedAt: Date | null;
@@ -126,9 +151,16 @@ const CATEGORIES = [
 const VENUES: VenueDefinition[] = [
   {
     key: "aurora",
+    slug: "aurora-arena-taipei",
     name: "Aurora Arena Taipei",
     address: "88 Songzhi Road, Xinyi District",
     city: "Taipei",
+    region: "Taipei City",
+    postalCode: "110",
+    mapUrl: "https://maps.example.com/aurora-arena-taipei",
+    transitNote: "Metro Taipei 101 Station, exit 4.",
+    accessibilityContact: "access@aurora.example",
+    capacity: 1000,
     sections: [
       {
         key: "vip",
@@ -162,9 +194,16 @@ const VENUES: VenueDefinition[] = [
   },
   {
     key: "riverbend",
+    slug: "riverbend-theatre",
     name: "Riverbend Theatre",
     address: "12 Dihua Street, Datong District",
     city: "Taipei",
+    region: "Taipei City",
+    postalCode: "103",
+    mapUrl: "https://maps.example.com/riverbend-theatre",
+    transitNote: "Metro Minquan W. Rd Station, exit 2.",
+    accessibilityContact: "access@riverbend.example",
+    capacity: 600,
     sections: [
       {
         key: "orchestra",
@@ -189,9 +228,16 @@ const VENUES: VenueDefinition[] = [
   },
   {
     key: "lantern",
+    slug: "lantern-hall",
     name: "Lantern Hall",
     address: "6 Chengdu Road, Wanhua District",
     city: "Taipei",
+    region: "Taipei City",
+    postalCode: "108",
+    mapUrl: "https://maps.example.com/lantern-hall",
+    transitNote: "Metro Ximen Station, exit 6.",
+    accessibilityContact: "access@lantern.example",
+    capacity: 600,
     sections: [
       {
         key: "stalls",
@@ -216,9 +262,16 @@ const VENUES: VenueDefinition[] = [
   },
   {
     key: "harbor",
+    slug: "harbor-lights-pavilion",
     name: "Harbor Lights Pavilion",
     address: "3 Maritime Avenue, Lingya District",
     city: "Kaohsiung",
+    region: "Kaohsiung City",
+    postalCode: "801",
+    mapUrl: "https://maps.example.com/harbor-lights-pavilion",
+    transitNote: "Light Rail C1 Station, two-minute walk.",
+    accessibilityContact: "access@harborlights.example",
+    capacity: 500,
     sections: [
       {
         key: "floor",
@@ -243,9 +296,16 @@ const VENUES: VenueDefinition[] = [
   },
   {
     key: "atlas",
+    slug: "atlas-comedy-room",
     name: "Atlas Comedy Room",
     address: "21 Lane 42, Zhongxiao East Road",
     city: "Taipei",
+    region: "Taipei City",
+    postalCode: "106",
+    mapUrl: "https://maps.example.com/atlas-comedy-room",
+    transitNote: "Metro Zhongxiao Fuxing Station, exit 3.",
+    accessibilityContact: "access@atlas.example",
+    capacity: 240,
     sections: [
       {
         key: "main",
@@ -325,6 +385,9 @@ function generatedStatus(index: number): EventStatus {
   if (index % 13 === 0) {
     return EventStatus.CANCELLED;
   }
+  if (index % 17 === 0) {
+    return EventStatus.POSTPONED;
+  }
   if (index % 9 === 0) {
     return EventStatus.DRAFT;
   }
@@ -348,6 +411,14 @@ function buildGeneratedEvents(): EventDefinition[] {
       venue: theme.venue,
       startsInDays,
       durationHours: 1.5 + (index % 5) * 0.5,
+      doorsMinutesBefore: 60,
+      minimumAge: index % 4 === 0 ? 18 : undefined,
+      statusNotice:
+        status === EventStatus.CANCELLED
+          ? "This event was cancelled. All ticket purchases are refunded in full to the original payment method."
+          : status === EventStatus.POSTPONED
+            ? "This event was postponed. A new date will be announced; all tickets remain valid or can be refunded."
+            : undefined,
       salesStartInDays: -4 - (index % 8),
       salesEndInDays: startsInDays - 1,
       // Keep the curated announcements as the three most recently published events.
@@ -381,6 +452,7 @@ const EVENTS: EventDefinition[] = [
     venue: "aurora",
     startsInDays: 45,
     durationHours: 3,
+    doorsMinutesBefore: 60,
     salesStartInDays: -21,
     salesEndInDays: 44,
     publishedDaysAgo: 18,
@@ -406,6 +478,8 @@ const EVENTS: EventDefinition[] = [
     venue: "riverbend",
     startsInDays: 52,
     durationHours: 2.5,
+    doorsMinutesBefore: 45,
+    minimumAge: 18,
     salesStartInDays: -14,
     salesEndInDays: 51,
     publishedDaysAgo: 12,
@@ -685,6 +759,9 @@ const EVENTS: EventDefinition[] = [
     venue: "aurora",
     startsInDays: 140,
     durationHours: 2.5,
+    doorsMinutesBefore: 60,
+    statusNotice:
+      "This show was cancelled. All ticket purchases are refunded in full to the original payment method.",
     salesStartInDays: -20,
     salesEndInDays: 139,
     publishedDaysAgo: 30,
@@ -724,12 +801,33 @@ function hashToUnit(input: string): number {
 export function createSeedPlan(now: Date = new Date(), newId: () => string = randomUUID): SeedPlan {
   const categories = CATEGORIES.map((category) => ({ id: newId(), ...category }));
 
-  const venues = VENUES.map(({ key: _key, name, address, city }) => ({
-    id: newId(),
-    name,
-    address,
-    city,
-  }));
+  const venues = VENUES.map(
+    ({
+      key: _key,
+      slug,
+      name,
+      address,
+      city,
+      region,
+      postalCode,
+      mapUrl,
+      transitNote,
+      accessibilityContact,
+      capacity,
+    }) => ({
+      id: newId(),
+      slug,
+      name,
+      address,
+      city,
+      region,
+      postalCode,
+      mapUrl,
+      transitNote,
+      accessibilityContact,
+      capacity,
+    }),
+  );
 
   const sections: SeedPlan["sections"] = [];
   const seats: SeedPlan["seats"] = [];
@@ -807,6 +905,9 @@ export function createSeedPlan(now: Date = new Date(), newId: () => string = ran
       timeZone: definition.timeZone ?? "Asia/Taipei",
       startsAt,
       endsAt: new Date(startsAt.getTime() + definition.durationHours * 3_600_000),
+      doorsAt: new Date(startsAt.getTime() - (definition.doorsMinutesBefore ?? 60) * 60_000),
+      minimumAge: definition.minimumAge ?? null,
+      statusNotice: definition.statusNotice ?? null,
       salesStartsAt:
         definition.salesStartInDays === undefined
           ? null

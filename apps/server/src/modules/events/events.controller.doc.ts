@@ -23,17 +23,34 @@ export function ListEventsDoc() {
   );
 }
 
+export function GetEventFiltersDoc() {
+  return applyDecorators(
+    ApiOperation({
+      summary: "Event filter options",
+      description:
+        "Return dynamic filter option values, currently the cities with published events.",
+    }),
+    ApiOkResponse({
+      content: { "application/json": { schema: responseRef("EventFilters") } },
+    }),
+  );
+}
+
 export function GetEventDoc() {
   return applyDecorators(
     ApiOperation({
       summary: "Event detail",
-      description: "Return the public detail for a published event by its slug.",
+      description:
+        "Return the public detail for an event by its id. Published, cancelled and postponed events are available; drafts are not.",
     }),
     ApiOkResponse({
       content: { "application/json": { schema: responseRef("EventDetail") } },
     }),
+    ApiBadRequestResponse({
+      description: "Invalid event id.",
+    }),
     ApiNotFoundResponse({
-      description: "No published event matches the given slug.",
+      description: "No event detail matches the given id.",
     }),
   );
 }

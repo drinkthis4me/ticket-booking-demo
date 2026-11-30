@@ -1,6 +1,7 @@
 import {
   eventCatalogSchema,
   eventDetailSchema,
+  eventFiltersSchema,
   eventListResponseSchema,
   sessionResponseSchema,
   signInResponseSchema,
@@ -16,6 +17,7 @@ export const responseSchemaComponents = {
   SignInResponse: zodToOpenApi(signInResponseSchema),
   SessionResponse: zodToOpenApi(sessionResponseSchema),
   EventCatalog: zodToOpenApi(eventCatalogSchema),
+  EventFilters: zodToOpenApi(eventFiltersSchema),
   EventList: zodToOpenApi(eventListResponseSchema),
   EventDetail: zodToOpenApi(eventDetailSchema),
 };

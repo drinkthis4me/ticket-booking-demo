@@ -168,7 +168,7 @@ describe("createSeedPlan", () => {
     );
   });
 
-  it("uses all three event statuses, including within the generated events", () => {
+  it("uses all four event statuses, including within the generated events", () => {
     const plan = makePlan();
     const allStatuses = new Set(plan.events.map((event) => event.status));
     const generatedStatuses = new Set(generatedEvents(plan).map((event) => event.status));
@@ -176,6 +176,7 @@ describe("createSeedPlan", () => {
       EventStatus.PUBLISHED,
       EventStatus.DRAFT,
       EventStatus.CANCELLED,
+      EventStatus.POSTPONED,
     ].sort();
 
     expect(allStatuses.size).toBeGreaterThan(1);
@@ -188,9 +189,11 @@ describe("createSeedPlan", () => {
       const expected =
         index % 13 === 0
           ? EventStatus.CANCELLED
-          : index % 9 === 0
-            ? EventStatus.DRAFT
-            : EventStatus.PUBLISHED;
+          : index % 17 === 0
+            ? EventStatus.POSTPONED
+            : index % 9 === 0
+              ? EventStatus.DRAFT
+              : EventStatus.PUBLISHED;
 
       expect(event.status, event.slug).toBe(expected);
     });

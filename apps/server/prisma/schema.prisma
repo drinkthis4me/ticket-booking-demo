@@ -15,6 +15,7 @@ enum EventStatus {
   DRAFT
   PUBLISHED
   CANCELLED
+  POSTPONED
 }
 
 enum EventPlacementType {
@@ -69,11 +70,18 @@ model User {
 }
 
 model Venue {
-  id        String   @id @default(uuid()) @db.Uuid
-  name      String   @db.VarChar(255)
-  address   String
-  city      String   @db.VarChar(100)
-  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  id                   String   @id @default(uuid()) @db.Uuid
+  slug                 String   @unique @db.VarChar(150)
+  name                 String   @db.VarChar(255)
+  address              String
+  city                 String   @db.VarChar(100)
+  region               String?  @db.VarChar(100)
+  postalCode           String?  @db.VarChar(20)
+  mapUrl               String?  @db.VarChar(2048)
+  transitNote          String?
+  accessibilityContact String?  @db.VarChar(255)
+  capacity             Int?
+  createdAt            DateTime @default(now()) @db.Timestamptz(6)
 
   sections Section[]
   events   Event[]
@@ -124,6 +132,10 @@ model Event {
   // Event duration, from `startsAt` to `endsAt`
   startsAt      DateTime    @db.Timestamptz(6)
   endsAt        DateTime?   @db.Timestamptz(6)
+  doorsAt       DateTime?   @db.Timestamptz(6)
+  minimumAge    Int?
+  // Refund explanation shown for cancelled or postponed events.
+  statusNotice  String?
   // Ticket sales window, from `salesStartsAt` to `salesEndsAt`
   salesStartsAt DateTime?   @db.Timestamptz(6)
   salesEndsAt   DateTime?   @db.Timestamptz(6)
@@ -136,7 +148,7 @@ model Event {
   categoryId String @db.Uuid
 
   venue      Venue            @relation(fields: [venueId], references: [id])
-  category  Category         @relation(fields: [categoryId], references: [id])
+  category   Category         @relation(fields: [categoryId], references: [id])
   eventSeats EventSeat[]
   placements EventPlacement[]
 

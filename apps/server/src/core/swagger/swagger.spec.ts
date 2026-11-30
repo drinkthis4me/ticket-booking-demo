@@ -117,7 +117,8 @@ describe("Swagger documentation", () => {
         "/api/v1/auth/sign-up",
         "/api/v1/catalog",
         "/api/v1/events",
-        "/api/v1/events/{slug}",
+        "/api/v1/events/filters",
+        "/api/v1/events/{id}",
         "/api/v1/me",
         "/health",
       ].sort(),
@@ -274,7 +275,7 @@ describe("Swagger documentation", () => {
           description: expect.stringContaining("Comma-separated sort keys"),
           schema: expect.objectContaining({
             type: "string",
-            default: "-recently_announced",
+            default: "upcoming",
           }),
         }),
         expect.objectContaining({
@@ -310,15 +311,18 @@ describe("Swagger documentation", () => {
     );
   });
 
-  it("documents the event detail route including its 404 response", async () => {
+  it("documents the event detail route including invalid and missing ids", async () => {
     const document = await createDocument();
-    const getEvent = document.paths["/api/v1/events/{slug}"]?.get;
+    const getEvent = document.paths["/api/v1/events/{id}"]?.get;
 
     expect(getEvent).toMatchObject({
       tags: [API_TAGS.Events.name],
       summary: "Event detail",
-      description: "Return the public detail for a published event by its slug.",
-      parameters: [{ name: "slug", in: "path", required: true, schema: { type: "string" } }],
+      description:
+        "Return the public detail for an event by its id. Published, cancelled and postponed events are available; drafts are not.",
+      parameters: [
+        { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
+      ],
       responses: {
         "200": {
           content: {
@@ -327,7 +331,47 @@ describe("Swagger documentation", () => {
             },
           },
         },
-        "404": { description: "No published event matches the given slug." },
+        "400": { description: "Invalid event id." },
+        "404": { description: "No event detail matches the given id." },
+      },
+    });
+  });
+
+  it("documents the event filters route with the EventFilters response", async () => {
+    const document = await createDocument();
+    const getFilters = document.paths["/api/v1/events/filters"]?.get;
+
+    expect(getFilters).toMatchObject({
+      tags: [API_TAGS.Events.name],
+      summary: "Event filter options",
+      description: expect.stringContaining("cities with published events"),
+      responses: {
+        "200": {
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/EventFilters" },
+            },
+          },
+        },
+      },
+    });
+    expect(document.components?.schemas).toMatchObject({
+      EventFilters: {
+        type: "object",
+        required: ["cities"],
+        properties: {
+          cities: {
+            type: "array",
+            items: {
+              type: "object",
+              required: ["value", "label"],
+              properties: {
+                value: { type: "string", minLength: 1 },
+                label: { type: "string", minLength: 1 },
+              },
+            },
+          },
+        },
       },
     });
   });
@@ -351,12 +395,17 @@ describe("Swagger documentation", () => {
         "subtitle",
         "description",
         "category",
+        "eventLifecycle",
         "startsAt",
         "endsAt",
+        "doorsAt",
+        "minimumAge",
+        "statusNotice",
         "timeZone",
         "venue",
         "images",
         "ticketing",
+        "sections",
       ].sort(),
     );
     expect(schemas).toMatchObject({
@@ -377,7 +426,7 @@ describe("Swagger documentation", () => {
                 publishedAt: { type: "string", format: "date-time" },
                 eventLifecycle: {
                   type: "string",
-                  enum: ["upcoming", "ongoing", "ended", "cancelled"],
+                  enum: ["upcoming", "ongoing", "ended", "cancelled", "postponed"],
                 },
                 venue: { type: "object" },
                 image: { type: "object" },
@@ -404,11 +453,13 @@ describe("Swagger documentation", () => {
           "title",
           "description",
           "category",
+          "eventLifecycle",
           "startsAt",
           "timeZone",
           "venue",
           "images",
           "ticketing",
+          "sections",
         ],
         properties: {
           id: { type: "string", format: "uuid" },
@@ -417,12 +468,20 @@ describe("Swagger documentation", () => {
           subtitle: { type: "string" },
           description: { type: "string" },
           category: { type: "object" },
+          eventLifecycle: {
+            type: "string",
+            enum: ["upcoming", "ongoing", "ended", "cancelled", "postponed"],
+          },
           startsAt: { type: "string", format: "date-time" },
           endsAt: { type: "string", format: "date-time" },
+          doorsAt: { type: "string", format: "date-time" },
+          minimumAge: { type: "integer" },
+          statusNotice: { type: "string" },
           timeZone: { type: "string" },
           venue: { type: "object" },
           images: { type: "object" },
           ticketing: { type: "object" },
+          sections: { type: "array" },
         },
       },
     });

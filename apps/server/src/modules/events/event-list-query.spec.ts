@@ -106,8 +106,15 @@ describe("buildEventListIdsQuery", () => {
     expect(values).toContain(city);
   });
 
-  it("uses descending recently_announced with NULLS LAST by default", () => {
+  it("uses ascending upcoming with an id tie-breaker by default", () => {
     const { text } = render(buildEventListIdsQuery(makeQuery()));
+
+    expect(text).toContain('ORDER BY matched."startsAt" ASC, matched."id" ASC');
+    expect(text).not.toContain('ORDER BY matched."publishedAt" DESC NULLS LAST');
+  });
+
+  it("keeps an explicit -recently_announced sort descending", () => {
+    const { text } = render(buildEventListIdsQuery(makeQuery({ sort: "-recently_announced" })));
 
     expect(text).toContain('ORDER BY matched."publishedAt" DESC NULLS LAST, matched."id" ASC');
   });

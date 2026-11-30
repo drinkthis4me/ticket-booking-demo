@@ -295,7 +295,7 @@ Wide page, 12 columns, rails at 32px:
 
 ### 6.5 Alignment
 
-- Left aligned, ragged right, everywhere. Right-align prices, totals, numeric table columns, image credits, and ticket order numbers.
+- Left aligned, ragged right, everywhere. Right-align prices, totals, numeric table columns, and ticket order numbers.
 - Only the waiting room centers its content. Dialogs may center in the viewport, but their content stays left-aligned. Everything else is flush left, including the ticket and QR block.
 - Labels sit above their values. Do not right-align form labels.
 - Buttons align to the text block they belong to, never floated against an unrelated container edge.
@@ -354,7 +354,7 @@ Images are content. They show the artist, the room, or the work, not lifestyle s
 - Hero image priority-loads. Everything else lazy-loads with reserved aspect ratio to prevent layout shift.
 - Missing image fallback: Concrete field with the date stamp in Brand Ink, aligned bottom-left. No icon, no illustration.
 - Alt text describes the subject, not the file: “Mira Sol performing under blue stage light.” Decorative thumbnails sitting next to the event title use `alt=""` to avoid repetition.
-- Credit line: 12px Slate under the image, right-aligned. Images must be licensed.
+- Use licensed images only.
 
 ### 8.2 Icons
 
@@ -513,7 +513,7 @@ This is the most repeated object in the product. Treat changes to it as system c
 
 ### 10.8 Event card (editorial only)
 
-Used for “Just announced”, venue pages, related events, and — via the Rows/Cards view toggle — browse results.
+Used for “Just announced”, venue pages, and — via the Rows/Cards view toggle — browse results.
 
 - No outer border, no shadow, no radius, no background tint.
 - Image 16:9, 16px gap, date 12/500 Slate, title 20/600 two lines, venue 14 Slate. Price 16/600 when published; omit the entire price block when no starting price is published. Cards are an editorial view available on browse results via the Rows/Cards view toggle; rows remain the default ledger.
@@ -768,7 +768,7 @@ Admin inherits the tokens and drops the marketing layer.
 ┌──────────────────────────────────────────────────────────────────────┐
 │ header                                                               │
 ├──────────────────────────────────────────────────────────────────────┤
-│ Home / Concerts / Mira Sol                                           │
+│ Home / Concerts / Mira Sol: Night Bloom Tour                         │
 │                                                                      │
 │ ┌───────────────────────────────┐   Mira Sol: Night Bloom Tour       │
 │ │                               │   Saturday, March 13, 2027,        │
@@ -793,7 +793,8 @@ Admin inherits the tokens and drops the marketing layer.
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-- Breadcrumb 12px Slate, slash separators, no chevrons.
+- Breadcrumb 12px Slate, slash separators, no chevrons. The last crumb is the full event title.
+- Route: `/events/{:slug}-{:id}`. The page fetches `GET /events/:id` and uses `slug` only to build and canonicalize the URL.
 - Title `display-2`; date line `body-lg` ink; venue line `body-lg`; doors/age `small` Slate, not joined by middots (use commas or separate lines).
 - Primary CTA “Find seats” with the from-price and “incl. fees”. Secondary text action “View venue” opens the venue page (11.9).
 - Facts use a definition list in two columns, not icon rows.
@@ -801,7 +802,6 @@ Admin inherits the tokens and drops the marketing layer.
 - Sections table: Section, Price, Availability, action. Rows 56px, 1px Ash rules, price tabular right-aligned. “View all sections” if more than 8. Selecting a section opens the map scoped to it.
 - Fee explainer: “Face value, service fee, and facility fee are itemized in checkout. The price shown here is the total.”
 - Venue block: address, map link, transit note, accessibility contact. No embedded autoplay map.
-- Related events: 3 editorial cards, same section rhythm.
 - Sticky compact CTA bar: from-price left, “Find seats” right, 64px, 1px top rule, paper.
 - States:
   - Sold out: CTA becomes “Join waitlist”, availability line Slate, no red alert.

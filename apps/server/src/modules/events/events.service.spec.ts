@@ -2,16 +2,20 @@ import { NotFoundException } from "@nestjs/common";
 import {
   DEFAULT_EVENT_LIST_SORT,
   eventDetailSchema,
+  eventFiltersSchema,
   type EventListQueryDto,
 } from "@ticket-booking/types";
 import type { PrismaService } from "@/core/prisma/prisma.service";
-import { EventPlacementType, EventStatus } from "@/generated/prisma/enums";
+import { EventPlacementType, EventSeatStatus, EventStatus } from "@/generated/prisma/enums";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eventDetailSelect, type EventDetailSource } from "./event-detail.source";
 import { eventSummarySelect, type EventSummarySource } from "./event-summary.source";
 import { EventsService } from "./events.service";
 
 const NOW = new Date("2026-06-15T12:00:00.000Z");
+const EVENT_ID = "11111111-1111-4111-8111-111111111111";
+const MISSING_EVENT_ID = "33333333-3333-4333-8333-333333333333";
+const DRAFT_EVENT_ID = "44444444-4444-4444-8444-444444444444";
 const at = (hoursFromNow: number) => new Date(NOW.getTime() + hoursFromNow * 60 * 60 * 1000);
 const activeWindow = {
   OR: [{ startsAt: null }, { startsAt: { lte: NOW } }],
@@ -20,7 +24,7 @@ const activeWindow = {
 
 function makeEvent(slug: string, overrides: Partial<EventSummarySource> = {}): EventSummarySource {
   return {
-    id: "11111111-1111-4111-8111-111111111111",
+    id: EVENT_ID,
     slug,
     name: "Event",
     status: EventStatus.PUBLISHED,
@@ -41,6 +45,55 @@ function makeEvent(slug: string, overrides: Partial<EventSummarySource> = {}): E
   };
 }
 
+const VENUE_ID = "22222222-2222-4222-8222-222222222222";
+const SECTION_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+
+type DetailSeat = EventDetailSource["eventSeats"][number];
+
+function makeDetailVenue(
+  overrides: Partial<EventDetailSource["venue"]> = {},
+): EventDetailSource["venue"] {
+  return {
+    id: VENUE_ID,
+    slug: "taipei-hall",
+    name: "Taipei Hall",
+    address: "1 Taipei Ave",
+    city: "Taipei",
+    region: null,
+    postalCode: null,
+    mapUrl: null,
+    transitNote: null,
+    accessibilityContact: null,
+    capacity: null,
+    ...overrides,
+  };
+}
+
+function makeDetailSeat(
+  overrides: Partial<DetailSeat> & { holdExpiresAt?: Date | null } = {},
+): DetailSeat {
+  const {
+    id = "seat-1",
+    priceMinor = 100000,
+    status = EventSeatStatus.AVAILABLE,
+    seat = { id: "physical-seat-1", section: { id: SECTION_ID, name: "Main Floor" } },
+    holdSeats = [],
+    holdExpiresAt = null,
+    ...rest
+  } = overrides;
+
+  return {
+    id,
+    priceMinor,
+    status,
+    seat,
+    holdSeats: holdExpiresAt
+      ? [{ id: `${id}-hold`, hold: { expiresAt: holdExpiresAt } }]
+      : holdSeats,
+    ...rest,
+  };
+}
+
 function makeDetailEvent(
   slug: string,
   overrides: Partial<EventDetailSource> = {},
@@ -50,13 +103,12 @@ function makeDetailEvent(
     ...base,
     subtitle: "A night of jazz",
     description: "Live jazz in the city.",
+    doorsAt: at(-2),
+    minimumAge: 18,
+    statusNotice: null,
     category: { slug: base.category.slug, name: base.category.name, _count: { events: 5 } },
-    venue: {
-      id: "22222222-2222-4222-8222-222222222222",
-      name: base.venue.name,
-      address: "1 Taipei Ave",
-      city: base.venue.city,
-    },
+    venue: makeDetailVenue({ name: base.venue.name, city: base.venue.city }),
+    eventSeats: [makeDetailSeat()],
     ...overrides,
   };
 }
@@ -92,6 +144,7 @@ type MockPrisma = {
   $queryRaw: ReturnType<typeof vi.fn>;
   eventPlacement: { findFirst: ReturnType<typeof vi.fn>; findMany: ReturnType<typeof vi.fn> };
   event: { findMany: ReturnType<typeof vi.fn>; findFirst: ReturnType<typeof vi.fn> };
+  venue: { findMany: ReturnType<typeof vi.fn> };
   category: { findMany: ReturnType<typeof vi.fn> };
 };
 
@@ -100,6 +153,7 @@ function createPrismaMock(): MockPrisma {
     $queryRaw: vi.fn(),
     eventPlacement: { findFirst: vi.fn(), findMany: vi.fn() },
     event: { findMany: vi.fn(), findFirst: vi.fn() },
+    venue: { findMany: vi.fn() },
     category: { findMany: vi.fn() },
   };
 }
@@ -240,6 +294,51 @@ describe("EventsService home-catalog queries", () => {
       await expect(service.findCategoriesWithCounts()).resolves.toEqual([]);
     });
   });
+
+  describe("findFilterOptions", () => {
+    const publishedVenueQuery = {
+      where: { events: { some: { status: EventStatus.PUBLISHED } } },
+      distinct: ["city"],
+      orderBy: { city: "asc" },
+      select: { city: true },
+    };
+
+    it("queries distinct cities from venues with published events", async () => {
+      prisma.venue.findMany.mockResolvedValue([]);
+
+      await expect(service.findFilterOptions()).resolves.toEqual({ cities: [] });
+      expect(prisma.venue.findMany).toHaveBeenCalledTimes(1);
+      expect(prisma.venue.findMany).toHaveBeenCalledWith(publishedVenueQuery);
+    });
+
+    it("case-insensitively deduplicates cities into deterministic value/label options", async () => {
+      const venues = [
+        { city: "Taipei" },
+        { city: "kaohsiung" },
+        { city: "TAIPEI" },
+        { city: "Kaohsiung" },
+        { city: "Taichung" },
+      ];
+      prisma.venue.findMany
+        .mockResolvedValueOnce(venues)
+        .mockResolvedValueOnce([...venues].reverse());
+
+      const first = await service.findFilterOptions();
+      const second = await service.findFilterOptions();
+
+      expect(first).toEqual(second);
+      expect(first.cities).toHaveLength(3);
+      expect(first.cities.map(({ value }) => value.toLowerCase())).toEqual([
+        "kaohsiung",
+        "taichung",
+        "taipei",
+      ]);
+      expect(first.cities.every(({ value, label }) => value === label && value.length > 0)).toBe(
+        true,
+      );
+      expect(eventFiltersSchema.safeParse(first).success).toBe(true);
+    });
+  });
 });
 
 describe("EventsService public event list", () => {
@@ -358,19 +457,21 @@ describe("EventsService event detail", () => {
     service = new EventsService(prisma as unknown as PrismaService);
   });
 
-  it("looks up the slug with a published-only where clause and the detail select", async () => {
+  const publicStatuses = [EventStatus.PUBLISHED, EventStatus.CANCELLED, EventStatus.POSTPONED];
+
+  it("looks up the id with the public statuses and the detail select", async () => {
     prisma.event.findFirst.mockResolvedValue(makeDetailEvent("jazz-night"));
 
-    await service.findBySlug("jazz-night", NOW);
+    await service.findById(EVENT_ID, NOW);
 
     expect(prisma.event.findFirst).toHaveBeenCalledTimes(1);
     expect(prisma.event.findFirst).toHaveBeenCalledWith({
-      where: { slug: "jazz-night", status: EventStatus.PUBLISHED },
+      where: { id: EVENT_ID, status: { in: publicStatuses } },
       select: eventDetailSelect,
     });
   });
 
-  it("maps the full detail contract including category count, venue and ticketing", async () => {
+  it("maps the full detail contract including category count, venue, sections and ticketing", async () => {
     const event = makeDetailEvent("jazz-night", {
       subtitle: "A night of jazz",
       description: "Live jazz in the city.",
@@ -382,7 +483,7 @@ describe("EventsService event detail", () => {
     });
     prisma.event.findFirst.mockResolvedValue(event);
 
-    const detail = await service.findBySlug("jazz-night", NOW);
+    const detail = await service.findById(EVENT_ID, NOW);
 
     expect(detail).toEqual({
       id: event.id,
@@ -391,25 +492,41 @@ describe("EventsService event detail", () => {
       subtitle: "A night of jazz",
       description: "Live jazz in the city.",
       category: { slug: "concerts", name: "Concerts", eventCount: 5 },
+      eventLifecycle: "upcoming",
       startsAt: "2026-07-01T10:00:00.000Z",
       endsAt: at(3).toISOString(),
+      doorsAt: at(-2).toISOString(),
+      minimumAge: 18,
       timeZone: "Asia/Taipei",
       venue: {
-        id: "22222222-2222-4222-8222-222222222222",
+        id: VENUE_ID,
+        slug: "taipei-hall",
         name: "Taipei Hall",
         address: "1 Taipei Ave",
         city: "Taipei",
       },
       images: { cover: { src: "", alt: "Event" } },
       ticketing: {
-        availability: "low",
+        availability: "available",
         onSaleAt: at(-1).toISOString(),
         salesEndAt: at(2).toISOString(),
         startingPriceMinor: 100000,
         currencyCode: "TWD",
         minTicketsPerOrder: 1,
         maxTicketsPerOrder: 8,
+        waitlistEnabled: false,
+        reminderEnabled: false,
       },
+      sections: [
+        {
+          id: SECTION_ID,
+          name: "Main Floor",
+          priceMinor: 100000,
+          capacity: 1,
+          availability: "available",
+          remainingCount: 1,
+        },
+      ],
     });
     expect(eventDetailSchema.safeParse(detail).success).toBe(true);
   });
@@ -419,33 +536,52 @@ describe("EventsService event detail", () => {
       salesStartsAt: at(1),
       salesEndsAt: at(2),
       endsAt: at(3),
-      eventSeats: [{ priceMinor: 250000 }],
+      eventSeats: [makeDetailSeat({ priceMinor: 250000 })],
       _count: { eventSeats: 3 },
     });
     prisma.event.findFirst.mockResolvedValue(event);
 
-    const detail = await service.findBySlug("jazz-night", NOW);
+    const detail = await service.findById(EVENT_ID, NOW);
 
     expect(detail.ticketing.availability).toBe("not_available");
     expect(detail.ticketing.startingPriceMinor).toBe(250000);
   });
 
-  it("throws NotFoundException when the slug does not match any event", async () => {
+  it("returns cancelled and postponed events with unavailable ticketing", async () => {
+    prisma.event.findFirst
+      .mockResolvedValueOnce(makeDetailEvent("cancelled-show", { status: EventStatus.CANCELLED }))
+      .mockResolvedValueOnce(makeDetailEvent("postponed-show", { status: EventStatus.POSTPONED }));
+
+    const cancelled = await service.findById(EVENT_ID, NOW);
+    const postponed = await service.findById(EVENT_ID, NOW);
+
+    expect(cancelled.eventLifecycle).toBe("cancelled");
+    expect(cancelled.ticketing.availability).toBe("not_available");
+    expect(postponed.eventLifecycle).toBe("postponed");
+    expect(postponed.ticketing.availability).toBe("not_available");
+    expect(prisma.event.findFirst).toHaveBeenCalledWith({
+      where: { id: EVENT_ID, status: { in: publicStatuses } },
+      select: eventDetailSelect,
+    });
+  });
+
+  it("throws NotFoundException when the id does not match any event", async () => {
     prisma.event.findFirst.mockResolvedValue(null);
 
-    await expect(service.findBySlug("missing", NOW)).rejects.toBeInstanceOf(NotFoundException);
-    await expect(service.findBySlug("missing", NOW)).rejects.toThrow(
-      'Event with slug "missing" was not found',
+    await expect(service.findById(MISSING_EVENT_ID, NOW)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.findById(MISSING_EVENT_ID, NOW)).rejects.toThrow(
+      `Event with id "${MISSING_EVENT_ID}" was not found`,
     );
   });
 
-  it("does not expose a draft event because the lookup is published-only", async () => {
+  it("does not expose a draft event because the lookup only allows public statuses", async () => {
     prisma.event.findFirst.mockResolvedValue(null);
 
-    await expect(service.findBySlug("draft", NOW)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.findById(DRAFT_EVENT_ID, NOW)).rejects.toBeInstanceOf(NotFoundException);
     expect(prisma.event.findFirst).toHaveBeenCalledWith({
-      where: { slug: "draft", status: EventStatus.PUBLISHED },
+      where: { id: DRAFT_EVENT_ID, status: { in: publicStatuses } },
       select: eventDetailSelect,
     });
+    expect(publicStatuses).not.toContain(EventStatus.DRAFT);
   });
 });

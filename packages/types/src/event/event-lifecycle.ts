@@ -5,6 +5,7 @@ export const EVENT_LIFECYCLE = {
   ongoing: "ongoing",
   ended: "ended",
   cancelled: "cancelled",
+  postponed: "postponed",
 } as const;
 
 export type EventLifecycleDto = (typeof EVENT_LIFECYCLE)[keyof typeof EVENT_LIFECYCLE];

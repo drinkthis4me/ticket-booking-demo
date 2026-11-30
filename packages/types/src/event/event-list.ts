@@ -13,7 +13,7 @@ export const EVENT_LIST_SORT = {
 } as const;
 export type EventListSort = (typeof EVENT_LIST_SORT)[keyof typeof EVENT_LIST_SORT];
 export const EVENT_LIST_SORT_MAX_KEYS = 3;
-export const DEFAULT_EVENT_LIST_SORT: `-${EventListSort}` = `-${EVENT_LIST_SORT.recentlyAnnounced}`;
+export const DEFAULT_EVENT_LIST_SORT: EventListSort = EVENT_LIST_SORT.upcoming;
 
 export type EventSortDirection = "asc" | "desc";
 export type EventSort = { field: EventListSort; direction: EventSortDirection };

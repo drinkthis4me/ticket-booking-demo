@@ -5,6 +5,7 @@ import { toEventDetail, toEventSummary } from "@/modules/events/event.mapper";
 import type {
   CategoryDto,
   EventDetailDto,
+  EventFiltersDto,
   EventListQueryDto,
   EventListResponse,
 } from "@ticket-booking/types";
@@ -18,6 +19,20 @@ import {
 import { eventSummarySelect, type EventSummarySource } from "./event-summary.source";
 
 const HOME_ANNOUNCEMENTS_LIMIT = 3;
+
+function toCityFilterOptions(cities: string[]): EventFiltersDto["cities"] {
+  const byCaseInsensitiveKey = new Map<string, string>();
+  const orderedCities = [...cities].sort((a, b) => a.localeCompare(b));
+
+  for (const city of orderedCities) {
+    const key = city.toLowerCase();
+    if (!byCaseInsensitiveKey.has(key)) {
+      byCaseInsensitiveKey.set(key, city);
+    }
+  }
+
+  return [...byCaseInsensitiveKey.values()].map((city) => ({ value: city, label: city }));
+}
 
 /** Placements outside their optional window are no longer curated for the homepage. */
 function activePlacementWindow(now: Date) {
@@ -67,18 +82,36 @@ export class EventsService {
     );
   }
 
-  // GET /events/:slug
-  async findBySlug(slug: string, now: Date = new Date()): Promise<EventDetailDto> {
+  // GET /events/:id
+  async findById(id: string, now: Date = new Date()): Promise<EventDetailDto> {
     const event = await this.prisma.event.findFirst({
-      where: { slug, status: EventStatus.PUBLISHED },
+      where: {
+        id,
+        // Cancelled and postponed shows keep a detail page for refund information.
+        status: {
+          in: [EventStatus.PUBLISHED, EventStatus.CANCELLED, EventStatus.POSTPONED],
+        },
+      },
       select: eventDetailSelect,
     });
 
     if (!event) {
-      throw new NotFoundException(`Event with slug "${slug}" was not found`);
+      throw new NotFoundException(`Event with id "${id}" was not found`);
     }
 
     return toEventDetail(event, now);
+  }
+
+  // GET /events/filters
+  async findFilterOptions(): Promise<EventFiltersDto> {
+    const venues = await this.prisma.venue.findMany({
+      where: { events: { some: { status: EventStatus.PUBLISHED } } },
+      distinct: ["city"],
+      orderBy: { city: "asc" },
+      select: { city: true },
+    });
+
+    return { cities: toCityFilterOptions(venues.map(({ city }) => city)) };
   }
 
   async findFeatured(now: Date = new Date()): Promise<EventSummarySource | null> {

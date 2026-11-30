@@ -29,11 +29,12 @@ describe("parseEventSort", () => {
 });
 
 describe("eventListQuerySchema sort", () => {
-  it("defaults to descending recently_announced when sort is missing", () => {
+  it("defaults to ascending upcoming when sort is missing", () => {
     const query = parseQuery();
 
+    expect(DEFAULT_EVENT_LIST_SORT).toBe(EVENT_LIST_SORT.upcoming);
     expect(query.sort).toBe(DEFAULT_EVENT_LIST_SORT);
-    expect(query.sort).toBe("-recently_announced");
+    expect(query.sort).toBe("upcoming");
     expect(query.page).toBe(1);
     expect(query.pageSize).toBe(20);
     expect(query.starts_after).toBeUndefined();

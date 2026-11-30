@@ -346,7 +346,7 @@ Images are content. They show the artist, the room, or the work — never lifest
 - Hero image priority-loads. Everything else lazy-loads with a reserved ratio.
 - Missing image: Concrete field with the date stamp in Brand Ink, bottom-left. No icon, no illustration.
 - Alt text names the subject: "Mira Sol performing under blue stage light." A thumbnail beside the event title uses `alt=""`.
-- Credit line: 12px Slate, right-aligned, licensed images only.
+- Use licensed images only.
 
 ### 9.2 Icons
 
@@ -497,7 +497,7 @@ The date stamp repeats in booking history and order summaries. The ticket itself
 
 ### 11.8 Event card (editorial only)
 
-Used for "Just announced", venue pages, and related events. Never for browse results.
+Used for "Just announced" and venue pages. Never for browse results.
 
 - No outer border, shadow, radius, or tint.
 - Image 3:2, 16px gap, date 12/500 Slate, title 20/600 two lines, venue 14 Slate. Price 16/600 when published; omit the block when no price exists.
@@ -664,7 +664,7 @@ Job: show what is on sale now and establish that this is the official box office
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│ Home / Concerts / Mira Sol                                           │
+│ Home / Concerts / Mira Sol: Night Bloom Tour                         │
 │                                                                      │
 │ ┌───────────────────────────────┐   Mira Sol: Night Bloom Tour       │
 │ │                               │   Saturday, March 13, 2027,        │

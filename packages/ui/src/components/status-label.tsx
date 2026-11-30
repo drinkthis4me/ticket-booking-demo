@@ -12,6 +12,7 @@ const statusLabelVariants = cva("type-caption", {
       ongoing: "text-brand-ink",
       ended: "text-slate",
       cancelled: "text-slate",
+      postponed: "text-slate",
       not_available: "text-brand-ink",
       available: "text-slate",
       low: "text-signal",

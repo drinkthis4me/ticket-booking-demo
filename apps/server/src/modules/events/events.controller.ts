@@ -1,10 +1,15 @@
 import { Public } from "@nestjs/authentication";
 import { Controller, Get, Param, Query } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
-import { eventListQuerySchema } from "@ticket-booking/types";
-import type { EventDetailDto, EventListQueryDto, EventListResponse } from "@ticket-booking/types";
+import { eventIdSchema, eventListQuerySchema } from "@ticket-booking/types";
+import type {
+  EventDetailDto,
+  EventFiltersDto,
+  EventListQueryDto,
+  EventListResponse,
+} from "@ticket-booking/types";
 import { API_TAGS } from "@/core/swagger/api-tags";
-import { GetEventDoc, ListEventsDoc } from "./events.controller.doc";
+import { GetEventDoc, GetEventFiltersDoc, ListEventsDoc } from "./events.controller.doc";
 import { EventsService } from "./events.service";
 
 @Public()
@@ -21,9 +26,16 @@ export class EventsController {
     return this.eventsService.findMany(query);
   }
 
-  @Get(":slug")
+  // Keep the static route ahead of the ":id" route so "filters" is not parsed as an id.
+  @Get("filters")
+  @GetEventFiltersDoc()
+  findFilters(): Promise<EventFiltersDto> {
+    return this.eventsService.findFilterOptions();
+  }
+
+  @Get(":id")
   @GetEventDoc()
-  findBySlug(@Param("slug") slug: string): Promise<EventDetailDto> {
-    return this.eventsService.findBySlug(slug);
+  findById(@Param("id", { schema: eventIdSchema }) id: string): Promise<EventDetailDto> {
+    return this.eventsService.findById(id);
   }
 }
