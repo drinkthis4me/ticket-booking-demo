@@ -26,9 +26,9 @@ export const routes = {
 
 export type BrowseRange = "this-week";
 
-/** Detail page for one event. */
-export function eventHref(slug: string) {
-  return `${routes.events}/${encodeURIComponent(slug)}`;
+/** Detail page for one event: `/events/{slug}-{id}`. */
+export function eventHref(slug: string, id: string) {
+  return `${routes.events}/${encodeURIComponent(slug)}-${id}`;
 }
 
 /** Detail page for one venue. */

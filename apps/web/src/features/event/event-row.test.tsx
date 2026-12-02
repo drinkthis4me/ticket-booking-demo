@@ -62,7 +62,7 @@ describe("EventRow", () => {
     const link = screen.getByRole("link", { name: /Mira Sol: Night Bloom Tour/ });
 
     expect(screen.getAllByRole("link")).toHaveLength(1);
-    expect(link.getAttribute("href")).toBe(eventHref(miraSol.slug));
+    expect(link.getAttribute("href")).toBe(eventHref(miraSol.slug, miraSol.id));
     expect(link.textContent).toContain("Sat");
     expect(link.textContent).toContain("Mar 13");
     expect(link.textContent).toContain("Sat, Mar 13");
@@ -111,7 +111,9 @@ describe("EventRow", () => {
     expect(status.getAttribute("data-variant")).toBe("sold_out");
     expect(status.className).toContain("text-slate");
     expect(status.className).not.toContain("text-signal");
-    expect(screen.getByRole("link").getAttribute("href")).toBe(eventHref(indigoHours.slug));
+    expect(screen.getByRole("link").getAttribute("href")).toBe(
+      eventHref(indigoHours.slug, indigoHours.id),
+    );
     expect(screen.getByRole("link").textContent).toContain("Lantern Hall, Baltimore, MD");
   });
 

@@ -190,7 +190,7 @@ describe("normalized browse query API contract", () => {
     expect(apiRequestMock).toHaveBeenCalledTimes(1);
     expect(apiRequestMock).toHaveBeenCalledWith("/events", { query });
     expect(cacheTag).toHaveBeenCalledWith("events-search");
-    expect(cacheLife).toHaveBeenCalledWith("minutes");
+    expect(cacheLife).toHaveBeenCalledWith("hours");
   });
 
   it("keeps BrowseQuery interchangeable with EventListQueryDto", () => {

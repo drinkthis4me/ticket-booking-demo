@@ -24,7 +24,7 @@ describe("EventRows", () => {
     const links = screen.getAllByRole("link");
 
     eventsOnSale.forEach((event, index) => {
-      expect(links[index]!.getAttribute("href")).toBe(eventHref(event.slug));
+      expect(links[index]!.getAttribute("href")).toBe(eventHref(event.slug, event.id));
       expect(links[index]!.textContent).toContain(event.title);
       expect(links[index]!.textContent).toContain(`${event.venue.name}, ${event.venue.city}`);
     });
@@ -54,10 +54,10 @@ describe("EventRows", () => {
     expect(reorderedItems[0]!.querySelector("a")).toBe(secondLink);
     expect(reorderedItems[1]!.querySelector("a")).toBe(firstLink);
     expect(reorderedItems[0]!.querySelector("a")?.getAttribute("href")).toBe(
-      eventHref(soldOutEvent.slug),
+      eventHref(soldOutEvent.slug, soldOutEvent.id),
     );
     expect(reorderedItems[1]!.querySelector("a")?.getAttribute("href")).toBe(
-      eventHref(lowAvailabilityEvent.slug),
+      eventHref(lowAvailabilityEvent.slug, lowAvailabilityEvent.id),
     );
   });
 });

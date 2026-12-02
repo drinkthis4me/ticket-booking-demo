@@ -17,7 +17,7 @@ type EventCardProps = {
 export function EventCard({ announcement, now }: EventCardProps) {
   return (
     <Link
-      href={eventHref(announcement.slug)}
+      href={eventHref(announcement.slug, announcement.id)}
       className="group focus-visible:outline-brand-ink block focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       <MediaFrame

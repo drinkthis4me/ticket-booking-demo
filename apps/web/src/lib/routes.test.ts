@@ -15,8 +15,12 @@ describe("routes", () => {
   });
 
   it("builds encoded event and venue detail paths", () => {
-    expect(eventHref("mira-sol")).toBe("/events/mira-sol");
-    expect(eventHref("night market")).toBe("/events/night%20market");
+    expect(eventHref("mira-sol", "6f1c2b9a-4d3e-4f5a-8b7c-1d2e3f4a5b6c")).toBe(
+      "/events/mira-sol-6f1c2b9a-4d3e-4f5a-8b7c-1d2e3f4a5b6c",
+    );
+    expect(eventHref("night market", "6f1c2b9a-4d3e-4f5a-8b7c-1d2e3f4a5b6c")).toBe(
+      "/events/night%20market-6f1c2b9a-4d3e-4f5a-8b7c-1d2e3f4a5b6c",
+    );
     expect(venueHref("atlas-room")).toBe("/venues/atlas-room");
   });
 

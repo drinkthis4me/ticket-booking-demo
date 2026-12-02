@@ -30,7 +30,9 @@ describe("EventCards", () => {
     const links = screen.getAllByRole("link");
 
     announcements.forEach((announcement, index) => {
-      expect(links[index]!.getAttribute("href")).toBe(eventHref(announcement.slug));
+      expect(links[index]!.getAttribute("href")).toBe(
+        eventHref(announcement.slug, announcement.id),
+      );
       expect(links[index]!.textContent).toContain(announcement.title);
       expect(links[index]!.textContent).toContain(
         `${announcement.venue.name}, ${announcement.venue.city}`,
@@ -68,8 +70,12 @@ describe("EventCards", () => {
     expect(reorderedCards).toHaveLength(2);
     expect(reorderedCards[0]).toBe(secondLink);
     expect(reorderedCards[1]).toBe(firstLink);
-    expect(reorderedCards[0]!.getAttribute("href")).toBe(eventHref(copperLineRevue.slug));
-    expect(reorderedCards[1]!.getAttribute("href")).toBe(eventHref(sableArcade.slug));
+    expect(reorderedCards[0]!.getAttribute("href")).toBe(
+      eventHref(copperLineRevue.slug, copperLineRevue.id),
+    );
+    expect(reorderedCards[1]!.getAttribute("href")).toBe(
+      eventHref(sableArcade.slug, sableArcade.id),
+    );
   });
 
   it("renders card content including the image fallback for an empty image source", () => {

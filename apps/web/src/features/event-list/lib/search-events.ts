@@ -35,7 +35,7 @@ export async function searchEvents(searchParams: EventListQueryDto): Promise<Sea
   }
 
   try {
-    cacheLife("minutes");
+    cacheLife("hours");
     cacheTag("events-search");
 
     const response = await apiRequest<EventListResponse>("/events", {

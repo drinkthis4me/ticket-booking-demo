@@ -27,7 +27,7 @@ export function EventRow({ event }: EventRowProps) {
 
   return (
     <Link
-      href={eventHref(event.slug)}
+      href={eventHref(event.slug, event.id)}
       className="group border-ash hover:bg-concrete focus-visible:outline-brand-ink grid min-h-25 grid-cols-[100px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-t focus-visible:outline-2 focus-visible:-outline-offset-2 md:min-h-30 md:grid-cols-[120px_minmax(0,1fr)_120px] md:gap-x-4 md:gap-y-0"
     >
       <div className="col-[1/2] row-[1/5] self-center">

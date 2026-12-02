@@ -44,7 +44,7 @@ export async function CatalogContent() {
               {formatEventDateTime(hero.startsAt, hero.timeZone)}
             </p>
             <Link
-              href={eventHref(hero.slug)}
+              href={eventHref(hero.slug, hero.id)}
               className="type-title-1 text-brand-ink focus-visible:outline-brand-ink mt-1 block underline-offset-[3px] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               {hero.title}

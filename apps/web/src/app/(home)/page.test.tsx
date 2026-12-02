@@ -14,6 +14,7 @@ import {
   eventsOnSale,
   featuredEvent,
   fullCatalog,
+  notAvailableEvent,
 } from "../../test/fixtures/catalog";
 
 const { loadHomeCatalog, loadCurrentDateMock } = vi.hoisted(() => ({
@@ -158,14 +159,16 @@ describe("HomePage", () => {
     expect(rows).toHaveLength(eventsOnSale.length);
 
     eventsOnSale.forEach((event) => {
-      expect(section.querySelector(`a[href="${eventHref(event.slug)}"]`)).not.toBeNull();
+      expect(section.querySelector(`a[href="${eventHref(event.slug, event.id)}"]`)).not.toBeNull();
     });
 
     expect(within(section).getByText("Low availability")).toBeTruthy();
     expect(within(section).getByText("Sold out")).toBeTruthy();
     expect(within(section).getByText("On sale Feb 1")).toBeTruthy();
 
-    const noPrice = section.querySelector(`a[href="${eventHref("capital-derby")}"]`);
+    const noPrice = section.querySelector(
+      `a[href="${eventHref(notAvailableEvent.slug, notAvailableEvent.id)}"]`,
+    );
     expect(noPrice?.textContent).not.toMatch(/\$/);
 
     expect(
@@ -184,7 +187,9 @@ describe("HomePage", () => {
 
     expect(cards).toHaveLength(fullCatalog.announcements.length);
     fullCatalog.announcements.forEach((announcement) => {
-      expect(section.querySelector(`a[href="${eventHref(announcement.slug)}"]`)).not.toBeNull();
+      expect(
+        section.querySelector(`a[href="${eventHref(announcement.slug, announcement.id)}"]`),
+      ).not.toBeNull();
     });
     expect(grid?.className).toContain("grid-cols-1");
     expect(grid?.className).toContain("md:grid-cols-2");
@@ -224,7 +229,9 @@ describe("HomePage", () => {
   it("uses the date-stamp fallback when a catalog event has no image", async () => {
     await renderHome();
 
-    const row = sectionFor("On sale now").querySelector(`a[href="${eventHref("capital-derby")}"]`);
+    const row = sectionFor("On sale now").querySelector(
+      `a[href="${eventHref(notAvailableEvent.slug, notAvailableEvent.id)}"]`,
+    );
 
     expect(row?.querySelector('[data-slot="media-fallback"]')).not.toBeNull();
   });

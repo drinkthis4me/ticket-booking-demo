@@ -20,7 +20,7 @@ describe("EventCard", () => {
     const link = screen.getByRole("link", { name: /Sable Arcade/ });
     const image = screen.getByRole("img", { name: sableArcade.image.alt });
 
-    expect(link.getAttribute("href")).toBe(eventHref(sableArcade.slug));
+    expect(link.getAttribute("href")).toBe(eventHref(sableArcade.slug, sableArcade.id));
     expect(link.textContent).toContain("Sat, Apr 3");
     expect(link.textContent).toContain(`${sableArcade.venue.name}, ${sableArcade.venue.city}`);
     expect(link.textContent).toContain("$45");

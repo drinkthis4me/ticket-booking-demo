@@ -2,12 +2,13 @@ import Image from "next/image";
 
 import { DateStamp } from "@/features/event/date-stamp";
 
-export type MediaRatio = "hero" | "card" | "thumb";
+export type MediaRatio = "hero" | "card" | "thumb" | "detail";
 
 const ratioClasses: Record<MediaRatio, string> = {
   hero: "aspect-4/3 md:aspect-video",
   card: "aspect-video",
   thumb: "aspect-square",
+  detail: "aspect-3/2",
 };
 
 type MediaFrameProps = {
@@ -49,7 +50,7 @@ export function MediaFrame({
           fill
           sizes={sizes}
           preload={preload}
-          loading={loading}
+          loading={preload ? "eager" : loading}
           className="object-cover"
         />
       ) : (

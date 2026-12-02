@@ -87,7 +87,7 @@ describe("CatalogContent", () => {
       const row = screen.getByRole("link", { name: new RegExp(event.title) });
 
       expect(row.textContent).toContain(`${event.venue.name}, ${event.venue.city}`);
-      expect(row.getAttribute("href")).toBe(eventHref(event.slug));
+      expect(row.getAttribute("href")).toBe(eventHref(event.slug, event.id));
     });
     expect(within(onSale).getByText("Low availability")).toBeTruthy();
     expect(within(onSale).getByText("Sold out")).toBeTruthy();
@@ -139,7 +139,9 @@ describe("CatalogContent", () => {
       `${featuredEvent.venue.name}, ${featuredEvent.venue.city}`,
     );
     expect(caption?.textContent).toContain("Sat, Mar 13, 8:00 PM ET");
-    expect(caption?.querySelector(`a[href="${eventHref(featuredEvent.slug)}"]`)).not.toBeNull();
+    expect(
+      caption?.querySelector(`a[href="${eventHref(featuredEvent.slug, featuredEvent.id)}"]`),
+    ).not.toBeNull();
   });
 
   it("falls back to events[0] when featuredEvent is null", async () => {
