@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { EventDetailDto, EventSectionDto } from "@ticket-booking/types";
+import type { SectionInventoryDto } from "@ticket-booking/types";
 import { Button } from "@ticket-booking/ui/components/button";
 import { StatusLabel } from "@ticket-booking/ui/components/status-label";
 
@@ -11,9 +11,7 @@ import { sectionAvailabilityLabel } from "../lib/format-event-detail";
 
 const VISIBLE_SECTION_LIMIT = 8;
 
-type SectionTicketing = Pick<EventDetailDto["ticketing"], "reminderEnabled" | "waitlistEnabled">;
-
-function SectionAvailability({ section }: { section: EventSectionDto }) {
+function SectionAvailability({ section }: { section: SectionInventoryDto }) {
   const state = sectionAvailabilityLabel(section);
 
   if (state.kind === "count") {
@@ -23,28 +21,23 @@ function SectionAvailability({ section }: { section: EventSectionDto }) {
   return <StatusLabel variant={state.variant}>{state.label}</StatusLabel>;
 }
 
-function sectionAction(section: EventSectionDto, ticketing: SectionTicketing) {
+function sectionAction(section: SectionInventoryDto) {
   switch (section.availability) {
     case "available":
     case "low":
       return { label: "Select", disabled: false };
     case "sold_out":
-      return ticketing.waitlistEnabled
-        ? { label: "Join waitlist", disabled: false }
-        : { label: "Sold out", disabled: true };
+      return { label: "Sold out", disabled: true };
     case "not_available":
-      return ticketing.reminderEnabled
-        ? { label: "Set reminder", disabled: false }
-        : { label: "Not available", disabled: true };
+      return { label: "Not available", disabled: true };
     case "temporarily_unavailable":
       return { label: "Unavailable", disabled: true };
   }
 }
 
 interface EventDetailSectionsProps {
-  sections: EventSectionDto[];
+  sections: SectionInventoryDto[];
   currencyCode: string;
-  ticketing: SectionTicketing;
 }
 
 /**
@@ -52,11 +45,7 @@ interface EventDetailSectionsProps {
  * collapsed behind "View all sections". Row and map actions are placeholders
  * until the seat-selection route lands.
  */
-export function EventDetailSections({
-  sections,
-  currencyCode,
-  ticketing,
-}: EventDetailSectionsProps) {
+export function EventDetailSections({ sections, currencyCode }: EventDetailSectionsProps) {
   const [expanded, setExpanded] = useState(false);
 
   if (sections.length === 0) {
@@ -93,7 +82,7 @@ export function EventDetailSections({
           </thead>
           <tbody>
             {visibleSections.map((section) => {
-              const action = sectionAction(section, ticketing);
+              const action = sectionAction(section);
 
               return (
                 <tr key={section.id} className="border-ash h-14 border-b align-middle">

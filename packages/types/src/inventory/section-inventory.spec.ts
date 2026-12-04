@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { eventSectionSchema } from "./index";
+import { sectionInventorySchema } from "./section-inventory";
 
 const VALID_ID = "11111111-1111-4111-8111-111111111111";
 
 function parseSection(input: unknown) {
-  return eventSectionSchema.parse(input);
+  return sectionInventorySchema.parse(input);
 }
 
-describe("eventSectionSchema", () => {
+describe("sectionInventorySchema", () => {
   it("accepts a section with only the required fields and leaves the optionals undefined", () => {
     const section = parseSection({
       id: VALID_ID,
@@ -101,6 +101,6 @@ describe("eventSectionSchema", () => {
       { id: VALID_ID, name: "Main", capacity: 1, availability: "available", remainingCount: 1.5 },
     ],
   ])("rejects %s", (_case, input) => {
-    expect(eventSectionSchema.safeParse(input).success).toBe(false);
+    expect(sectionInventorySchema.safeParse(input).success).toBe(false);
   });
 });

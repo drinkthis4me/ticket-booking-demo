@@ -29,7 +29,6 @@ export const featuredEvent: EventSummaryDto = {
   timeZone: "America/New_York",
   eventLifecycle: "upcoming",
   ticketing: {
-    availability: "low",
     isDiscounted: false,
     startingPriceMinor: 6400,
     currencyCode: "USD",
@@ -47,7 +46,6 @@ export const lowAvailabilityEvent: EventSummaryDto = {
   timeZone: "America/New_York",
   eventLifecycle: "upcoming",
   ticketing: {
-    availability: "low",
     isDiscounted: false,
     startingPriceMinor: 6400,
     currencyCode: "USD",
@@ -65,7 +63,6 @@ export const soldOutEvent: EventSummaryDto = {
   timeZone: "America/New_York",
   eventLifecycle: "upcoming",
   ticketing: {
-    availability: "sold_out",
     isDiscounted: false,
     startingPriceMinor: 3200,
     currencyCode: "USD",
@@ -83,7 +80,6 @@ export const notAvailableEvent: EventSummaryDto = {
   timeZone: "America/New_York",
   eventLifecycle: "upcoming",
   ticketing: {
-    availability: "not_available",
     isDiscounted: false,
     onSaleAt: "2027-02-01T10:00:00-05:00",
     currencyCode: "USD",
@@ -107,7 +103,6 @@ export const sableArcade: EventSummaryDto = {
   timeZone: "America/New_York",
   eventLifecycle: "upcoming",
   ticketing: {
-    availability: "available",
     isDiscounted: false,
     startingPriceMinor: 4500,
     currencyCode: "USD",
@@ -125,7 +120,6 @@ export const copperLineRevue: EventSummaryDto = {
   timeZone: "America/New_York",
   eventLifecycle: "upcoming",
   ticketing: {
-    availability: "not_available",
     isDiscounted: false,
     onSaleAt: "2027-02-01T10:00:00-05:00",
     currencyCode: "USD",
@@ -143,7 +137,6 @@ export const northwestNightMarket: EventSummaryDto = {
   timeZone: "America/New_York",
   eventLifecycle: "upcoming",
   ticketing: {
-    availability: "available",
     isDiscounted: false,
     startingPriceMinor: 2800,
     currencyCode: "USD",

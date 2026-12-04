@@ -23,9 +23,9 @@ export const eventSummarySelect = {
   venue: { select: { name: true, city: true } },
   eventSeats: {
     where: { status: EventSeatStatus.AVAILABLE },
-    orderBy: { priceMinor: "asc" },
+    orderBy: { priceTier: { priceMinor: "asc" } },
     take: 1,
-    select: { priceMinor: true },
+    select: { priceTier: { select: { priceMinor: true } } },
   },
   _count: {
     select: {
@@ -51,6 +51,6 @@ export type EventSummarySource = {
   salesEndsAt: Date | null;
   category: { slug: string; name: string };
   venue: { name: string; city: string };
-  eventSeats: Array<{ priceMinor: number }>;
+  eventSeats: Array<{ priceTier: { priceMinor: number } }>;
   _count: { eventSeats: number };
 };

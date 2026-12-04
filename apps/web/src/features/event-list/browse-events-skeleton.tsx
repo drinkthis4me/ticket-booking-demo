@@ -2,7 +2,6 @@ import { Skeleton } from "@ticket-booking/ui/components/skeleton";
 
 import { EventListSkeleton } from "./components/event-list-skeleton";
 
-/** Shell reserved for the initial hard load only. */
 export function BrowseEventsSkeleton() {
   return (
     <div data-slot="browse-events-skeleton" className="mx-auto max-w-7xl px-4 py-8 md:px-8">

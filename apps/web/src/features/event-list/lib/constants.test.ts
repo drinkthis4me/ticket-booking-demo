@@ -1,32 +1,26 @@
 import type { CategorySlug } from "@ticket-booking/types";
 import { describe, expect, it } from "vitest";
 
-import { BROWSE_CATEGORIES, BROWSE_CITIES, categoryName } from "./constants";
-
-describe("BROWSE_CITIES", () => {
-  it("uses the static city list until a cities endpoint is available", () => {
-    expect(BROWSE_CITIES).toEqual(["Taipei", "Kaohsiung"]);
-  });
-});
+import { BROWSE_CATEGORIES, categoryLabel } from "./constants";
 
 describe("BROWSE_CATEGORIES", () => {
-  it("uses the static category list until a categories endpoint is available", () => {
+  it("derives browse categories from the shared category slugs", () => {
     expect(BROWSE_CATEGORIES).toEqual([
-      { slug: "concerts", name: "Concerts" },
-      { slug: "comedy", name: "Comedy" },
-      { slug: "theater", name: "Theater" },
-      { slug: "sports", name: "Sports" },
-      { slug: "festivals", name: "Festivals" },
+      { value: "concerts", label: "Concerts" },
+      { value: "comedy", label: "Comedy" },
+      { value: "theater", label: "Theater" },
+      { value: "sports", label: "Sports" },
+      { value: "festivals", label: "Festivals" },
     ]);
   });
 });
 
-describe("categoryName", () => {
+describe("categoryLabel", () => {
   it("returns the display name for a known slug", () => {
-    expect(categoryName("festivals")).toBe("Festivals");
+    expect(categoryLabel("festivals")).toBe("Festivals");
   });
 
-  it("falls back to the slug when the slug is unknown", () => {
-    expect(categoryName("unknown" as CategorySlug)).toBe("unknown");
+  it("capitalizes an unknown slug as a fallback", () => {
+    expect(categoryLabel("unknown" as CategorySlug)).toBe("Unknown");
   });
 });

@@ -1,4 +1,4 @@
-import { categoryName } from "../lib/constants";
+import { categoryLabel } from "../lib/constants";
 import type { CategorySlug } from "@ticket-booking/types";
 
 import { FilterChip } from "./filter-chip";
@@ -9,5 +9,5 @@ interface CategoryChipProps {
 }
 
 export function CategoryChip({ category, href }: CategoryChipProps) {
-  return <FilterChip label={categoryName(category)} href={href} />;
+  return <FilterChip label={categoryLabel(category)} href={href} />;
 }

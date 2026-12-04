@@ -20,6 +20,28 @@ type SectionDefinition = {
   seatType: SeatType;
   /** Natural keys such as "A1" that should be marked accessible. */
   accessibleSeats?: string[];
+  /** Top-left origin of the section's seat grid in venue map coordinates. */
+  originX: number;
+  originY: number;
+  /** Spacing between seat centers (and seat cell size) in map units. */
+  seatGap?: number;
+  paddingX?: number;
+  paddingTop?: number;
+  paddingBottom?: number;
+  mapPath: string;
+  labelX: number;
+  labelY: number;
+};
+
+type VenueMapElementDefinition = {
+  type: "STAGE" | "PITCH" | "COURT" | "AISLE" | "ENTRANCE" | "OTHER";
+  name: string | null;
+  sortOrder: number;
+  mapPath?: string | null;
+  x?: number | null;
+  y?: number | null;
+  width?: number | null;
+  height?: number | null;
 };
 
 type VenueDefinition = {
@@ -34,6 +56,9 @@ type VenueDefinition = {
   transitNote: string;
   accessibilityContact: string;
   capacity: number;
+  mapWidth: number;
+  mapHeight: number;
+  mapElements: VenueMapElementDefinition[];
   sections: SectionDefinition[];
 };
 
@@ -83,6 +108,8 @@ export type SeedPlan = {
     transitNote: string;
     accessibilityContact: string;
     capacity: number;
+    mapWidth: number | null;
+    mapHeight: number | null;
   }>;
   sections: Array<{
     id: string;
@@ -90,12 +117,15 @@ export type SeedPlan = {
     name: string;
     description: string;
     sortOrder: number;
+    mapPath: string | null;
+    labelX: number | null;
+    labelY: number | null;
   }>;
   seats: Array<{
     id: string;
     sectionId: string;
     rowLabel: string;
-    seatNumber: string;
+    seatNumber: number;
     seatType: SeatType;
     positionX: number;
     positionY: number;
@@ -130,11 +160,31 @@ export type SeedPlan = {
     endsAt: Date | null;
     eventId: string;
   }>;
+  eventPriceTiers: Array<{
+    id: string;
+    eventId: string;
+    name: string;
+    description: string | null;
+    priceMinor: number;
+    sortOrder: number;
+  }>;
+  mapElements: Array<{
+    id: string;
+    venueId: string;
+    type: "STAGE" | "PITCH" | "COURT" | "AISLE" | "ENTRANCE" | "OTHER";
+    name: string | null;
+    sortOrder: number;
+    mapPath: string | null;
+    x: number | null;
+    y: number | null;
+    width: number | null;
+    height: number | null;
+  }>;
   eventSeats: Array<{
     id: string;
     eventId: string;
     seatId: string;
-    priceMinor: number;
+    priceTierId: string;
     status: EventSeatStatus;
     soldAt: Date | null;
   }>;
@@ -150,172 +200,416 @@ const CATEGORIES = [
 
 const VENUES: VenueDefinition[] = [
   {
-    key: "aurora",
-    slug: "aurora-arena-taipei",
-    name: "Aurora Arena Taipei",
-    address: "88 Songzhi Road, Xinyi District",
-    city: "Taipei",
-    region: "Taipei City",
-    postalCode: "110",
-    mapUrl: "https://maps.example.com/aurora-arena-taipei",
-    transitNote: "Metro Taipei 101 Station, exit 4.",
-    accessibilityContact: "access@aurora.example",
-    capacity: 1000,
+    key: "atlas",
+    slug: "rectangular-hall",
+    name: "Kaohsiung Exhibition Center",
+    address: "No. 29, Chenggong 2nd Rd",
+    city: "Kaohsiung",
+    region: "Kaohsiung City",
+    postalCode: "806",
+    mapUrl: "https://maps.example.com/rectangular-hall",
+    transitNote: "Kaohsiung Exhibition Center light rail station",
+    accessibilityContact: "access@rectangular.example",
+    capacity: 320,
+    mapWidth: 900,
+    mapHeight: 760,
+    mapElements: [
+      { type: "STAGE", name: "Main Stage", sortOrder: 1, x: 300, y: 20, width: 300, height: 55 },
+      { type: "AISLE", name: "Center Aisle", sortOrder: 2, x: 386, y: 110, width: 30, height: 594 },
+      { type: "AISLE", name: "Cross Aisle", sortOrder: 3, x: 60, y: 392, width: 682, height: 30 },
+    ],
     sections: [
       {
-        key: "vip",
-        name: "VIP Front",
-        description: "Reserved seats closest to the stage.",
+        key: "a1",
+        name: "A1",
+        description: "Front-left section.",
         sortOrder: 1,
-        rows: 2,
-        seatsPerRow: 10,
-        seatType: SeatType.VIP,
-      },
-      {
-        key: "floor",
-        name: "Main Floor",
-        description: "Standard floor seating.",
-        sortOrder: 2,
-        rows: 4,
+        rows: 8,
         seatsPerRow: 10,
         seatType: SeatType.STANDARD,
         accessibleSeats: ["A1", "A2"],
+        originX: 60,
+        originY: 110,
+        seatGap: 28,
+        paddingX: 18,
+        paddingTop: 34,
+        paddingBottom: 14,
+        mapPath: "M 60 110 H 376 V 382 H 60 Z",
+        labelX: 218,
+        labelY: 128,
       },
       {
-        key: "balcony",
-        name: "Upper Balcony",
-        description: "Elevated panoramic view.",
-        sortOrder: 3,
-        rows: 4,
+        key: "a2",
+        name: "A2",
+        description: "Front-right section.",
+        sortOrder: 2,
+        rows: 8,
         seatsPerRow: 10,
         seatType: SeatType.STANDARD,
+        accessibleSeats: ["A1", "A2"],
+        originX: 426,
+        originY: 110,
+        seatGap: 28,
+        paddingX: 18,
+        paddingTop: 34,
+        paddingBottom: 14,
+        mapPath: "M 426 110 H 742 V 382 H 426 Z",
+        labelX: 584,
+        labelY: 128,
+      },
+      {
+        key: "b1",
+        name: "B1",
+        description: "Back-left section.",
+        sortOrder: 3,
+        rows: 8,
+        seatsPerRow: 10,
+        seatType: SeatType.STANDARD,
+        originX: 60,
+        originY: 432,
+        seatGap: 28,
+        paddingX: 18,
+        paddingTop: 34,
+        paddingBottom: 14,
+        mapPath: "M 60 432 H 376 V 704 H 60 Z",
+        labelX: 218,
+        labelY: 450,
+      },
+      {
+        key: "b2",
+        name: "B2",
+        description: "Back-right section.",
+        sortOrder: 4,
+        rows: 8,
+        seatsPerRow: 10,
+        seatType: SeatType.STANDARD,
+        originX: 426,
+        originY: 432,
+        seatGap: 28,
+        paddingX: 18,
+        paddingTop: 34,
+        paddingBottom: 14,
+        mapPath: "M 426 432 H 742 V 704 H 426 Z",
+        labelX: 584,
+        labelY: 450,
       },
     ],
   },
   {
     key: "riverbend",
-    slug: "riverbend-theatre",
-    name: "Riverbend Theatre",
+    slug: "grand-theater",
+    name: "Grand Theater",
     address: "12 Dihua Street, Datong District",
     city: "Taipei",
     region: "Taipei City",
     postalCode: "103",
-    mapUrl: "https://maps.example.com/riverbend-theatre",
+    mapUrl: "https://maps.example.com/grand-theater",
     transitNote: "Metro Minquan W. Rd Station, exit 2.",
-    accessibilityContact: "access@riverbend.example",
-    capacity: 600,
+    accessibilityContact: "access@grandtheater.example",
+    capacity: 1032,
+    mapWidth: 1200,
+    mapHeight: 900,
+    mapElements: [
+      { type: "STAGE", name: "Main Stage", sortOrder: 1, x: 450, y: 20, width: 300, height: 60 },
+    ],
     sections: [
+      // A tier (front, VIP) - 6 rows x 8 seats = 48 each
       {
-        key: "orchestra",
-        name: "Orchestra",
-        description: "Main audience seating near the stage.",
+        key: "a1",
+        name: "A1",
+        description: "Front-left premium section.",
         sortOrder: 1,
-        rows: 3,
+        rows: 6,
+        seatsPerRow: 8,
+        seatType: SeatType.VIP,
+        originX: 190,
+        originY: 120,
+        seatGap: 28,
+        paddingX: 18,
+        paddingTop: 34,
+        paddingBottom: 14,
+        mapPath: "M 190 120 H 450 V 336 H 190 Z",
+        labelX: 320,
+        labelY: 138,
+      },
+      {
+        key: "a2",
+        name: "A2",
+        description: "Front-center premium section.",
+        sortOrder: 2,
+        rows: 6,
+        seatsPerRow: 8,
+        seatType: SeatType.VIP,
+        originX: 470,
+        originY: 120,
+        seatGap: 28,
+        paddingX: 18,
+        paddingTop: 34,
+        paddingBottom: 14,
+        mapPath: "M 470 120 H 730 V 336 H 470 Z",
+        labelX: 600,
+        labelY: 138,
+      },
+      {
+        key: "a3",
+        name: "A3",
+        description: "Front-right premium section.",
+        sortOrder: 3,
+        rows: 6,
+        seatsPerRow: 8,
+        seatType: SeatType.VIP,
+        originX: 750,
+        originY: 120,
+        seatGap: 28,
+        paddingX: 18,
+        paddingTop: 34,
+        paddingBottom: 14,
+        mapPath: "M 750 120 H 1010 V 336 H 750 Z",
+        labelX: 880,
+        labelY: 138,
+      },
+      // B tier (middle) - 8 rows x 12 seats = 96 each
+      {
+        key: "b1",
+        name: "B1",
+        description: "Middle-left section.",
+        sortOrder: 4,
+        rows: 8,
         seatsPerRow: 12,
         seatType: SeatType.STANDARD,
-        accessibleSeats: ["A1"],
+        originX: 100,
+        originY: 360,
+        seatGap: 24,
+        paddingX: 16,
+        paddingTop: 32,
+        paddingBottom: 14,
+        mapPath: "M 100 360 H 420 V 598 H 100 Z",
+        labelX: 260,
+        labelY: 378,
       },
       {
-        key: "mezzanine",
-        name: "Mezzanine",
-        description: "Raised rear seating with a clear view.",
-        sortOrder: 2,
-        rows: 2,
+        key: "b2",
+        name: "B2",
+        description: "Middle-center section.",
+        sortOrder: 5,
+        rows: 8,
         seatsPerRow: 12,
-        seatType: SeatType.VIP,
-      },
-    ],
-  },
-  {
-    key: "lantern",
-    slug: "lantern-hall",
-    name: "Lantern Hall",
-    address: "6 Chengdu Road, Wanhua District",
-    city: "Taipei",
-    region: "Taipei City",
-    postalCode: "108",
-    mapUrl: "https://maps.example.com/lantern-hall",
-    transitNote: "Metro Ximen Station, exit 6.",
-    accessibilityContact: "access@lantern.example",
-    capacity: 600,
-    sections: [
-      {
-        key: "stalls",
-        name: "Stalls",
-        description: "Main audience seating.",
-        sortOrder: 1,
-        rows: 4,
-        seatsPerRow: 10,
-        seatType: SeatType.STANDARD,
-        accessibleSeats: ["A1"],
-      },
-      {
-        key: "gallery",
-        name: "Gallery",
-        description: "Side gallery seating.",
-        sortOrder: 2,
-        rows: 2,
-        seatsPerRow: 10,
-        seatType: SeatType.VIP,
-      },
-    ],
-  },
-  {
-    key: "harbor",
-    slug: "harbor-lights-pavilion",
-    name: "Harbor Lights Pavilion",
-    address: "3 Maritime Avenue, Lingya District",
-    city: "Kaohsiung",
-    region: "Kaohsiung City",
-    postalCode: "801",
-    mapUrl: "https://maps.example.com/harbor-lights-pavilion",
-    transitNote: "Light Rail C1 Station, two-minute walk.",
-    accessibilityContact: "access@harborlights.example",
-    capacity: 500,
-    sections: [
-      {
-        key: "floor",
-        name: "Floor",
-        description: "Open floor and seated blocks.",
-        sortOrder: 1,
-        rows: 3,
-        seatsPerRow: 10,
         seatType: SeatType.STANDARD,
         accessibleSeats: ["A1", "A2"],
+        originX: 440,
+        originY: 360,
+        seatGap: 24,
+        paddingX: 16,
+        paddingTop: 32,
+        paddingBottom: 14,
+        mapPath: "M 440 360 H 760 V 598 H 440 Z",
+        labelX: 600,
+        labelY: 378,
       },
       {
-        key: "balcony",
-        name: "Balcony",
-        description: "Elevated viewing deck.",
-        sortOrder: 2,
-        rows: 2,
-        seatsPerRow: 10,
+        key: "b3",
+        name: "B3",
+        description: "Middle-right section.",
+        sortOrder: 6,
+        rows: 8,
+        seatsPerRow: 12,
         seatType: SeatType.STANDARD,
+        originX: 780,
+        originY: 360,
+        seatGap: 24,
+        paddingX: 16,
+        paddingTop: 32,
+        paddingBottom: 14,
+        mapPath: "M 780 360 H 1100 V 598 H 780 Z",
+        labelX: 940,
+        labelY: 378,
+      },
+      // C tier (back) - 10 rows x 12 seats = 120 each
+      {
+        key: "c1",
+        name: "C1",
+        description: "Back far-left section.",
+        sortOrder: 7,
+        rows: 10,
+        seatsPerRow: 12,
+        seatType: SeatType.STANDARD,
+        originX: 50,
+        originY: 630,
+        seatGap: 16,
+        paddingX: 10,
+        paddingTop: 26,
+        paddingBottom: 10,
+        mapPath: "M 50 630 H 262 V 826 H 50 Z",
+        labelX: 156,
+        labelY: 646,
+      },
+      {
+        key: "c2",
+        name: "C2",
+        description: "Back left-center section.",
+        sortOrder: 8,
+        rows: 10,
+        seatsPerRow: 12,
+        seatType: SeatType.STANDARD,
+        originX: 272,
+        originY: 630,
+        seatGap: 16,
+        paddingX: 10,
+        paddingTop: 26,
+        paddingBottom: 10,
+        mapPath: "M 272 630 H 484 V 826 H 272 Z",
+        labelX: 378,
+        labelY: 646,
+      },
+      {
+        key: "c3",
+        name: "C3",
+        description: "Back center section.",
+        sortOrder: 9,
+        rows: 10,
+        seatsPerRow: 12,
+        seatType: SeatType.STANDARD,
+        originX: 494,
+        originY: 630,
+        seatGap: 16,
+        paddingX: 10,
+        paddingTop: 26,
+        paddingBottom: 10,
+        mapPath: "M 494 630 H 706 V 826 H 494 Z",
+        labelX: 600,
+        labelY: 646,
+      },
+      {
+        key: "c4",
+        name: "C4",
+        description: "Back right-center section.",
+        sortOrder: 10,
+        rows: 10,
+        seatsPerRow: 12,
+        seatType: SeatType.STANDARD,
+        originX: 716,
+        originY: 630,
+        seatGap: 16,
+        paddingX: 10,
+        paddingTop: 26,
+        paddingBottom: 10,
+        mapPath: "M 716 630 H 928 V 826 H 716 Z",
+        labelX: 822,
+        labelY: 646,
+      },
+      {
+        key: "c5",
+        name: "C5",
+        description: "Back far-right section.",
+        sortOrder: 11,
+        rows: 10,
+        seatsPerRow: 12,
+        seatType: SeatType.STANDARD,
+        originX: 938,
+        originY: 630,
+        seatGap: 16,
+        paddingX: 10,
+        paddingTop: 26,
+        paddingBottom: 10,
+        mapPath: "M 938 630 H 1150 V 826 H 938 Z",
+        labelX: 1044,
+        labelY: 646,
       },
     ],
   },
   {
-    key: "atlas",
-    slug: "atlas-comedy-room",
-    name: "Atlas Comedy Room",
-    address: "21 Lane 42, Zhongxiao East Road",
+    key: "aurora",
+    slug: "national-stadium",
+    name: "National Stadium",
+    address: "88 Songzhi Road, Xinyi District",
     city: "Taipei",
     region: "Taipei City",
-    postalCode: "106",
-    mapUrl: "https://maps.example.com/atlas-comedy-room",
-    transitNote: "Metro Zhongxiao Fuxing Station, exit 3.",
-    accessibilityContact: "access@atlas.example",
-    capacity: 240,
+    postalCode: "110",
+    mapUrl: "https://maps.example.com/national-stadium",
+    transitNote: "Metro Taipei 101 Station, exit 4.",
+    accessibilityContact: "access@nationalstadium.example",
+    capacity: 7000,
+    mapWidth: 1800,
+    mapHeight: 1200,
+    mapElements: [
+      { type: "PITCH", name: "Pitch", sortOrder: 1, x: 550, y: 350, width: 700, height: 500 },
+    ],
     sections: [
       {
-        key: "main",
-        name: "Main Room",
-        description: "Intimate cabaret seating.",
+        key: "north",
+        name: "North Stand",
+        description: "North end stand behind the goal.",
         sortOrder: 1,
-        rows: 3,
-        seatsPerRow: 8,
+        rows: 25,
+        seatsPerRow: 60,
         seatType: SeatType.STANDARD,
-        accessibleSeats: ["A1"],
+        accessibleSeats: ["A1", "A2", "A3", "A4"],
+        originX: 660,
+        originY: 90,
+        seatGap: 8,
+        paddingX: 10,
+        paddingTop: 26,
+        paddingBottom: 10,
+        mapPath: "M 660 90 H 1160 V 326 H 660 Z",
+        labelX: 910,
+        labelY: 104,
+      },
+      {
+        key: "west",
+        name: "West Stand",
+        description: "West sideline stand.",
+        sortOrder: 2,
+        rows: 25,
+        seatsPerRow: 80,
+        seatType: SeatType.STANDARD,
+        accessibleSeats: ["A1", "A2", "A3", "A4"],
+        originX: 40,
+        originY: 482,
+        seatGap: 6,
+        paddingX: 10,
+        paddingTop: 26,
+        paddingBottom: 10,
+        mapPath: "M 40 482 H 540 V 668 H 40 Z",
+        labelX: 290,
+        labelY: 496,
+      },
+      {
+        key: "east",
+        name: "East Stand",
+        description: "East sideline stand.",
+        sortOrder: 3,
+        rows: 25,
+        seatsPerRow: 80,
+        seatType: SeatType.STANDARD,
+        accessibleSeats: ["A1", "A2", "A3", "A4"],
+        originX: 1260,
+        originY: 482,
+        seatGap: 6,
+        paddingX: 10,
+        paddingTop: 26,
+        paddingBottom: 10,
+        mapPath: "M 1260 482 H 1760 V 668 H 1260 Z",
+        labelX: 1510,
+        labelY: 496,
+      },
+      {
+        key: "south",
+        name: "South Stand",
+        description: "South end stand behind the goal.",
+        sortOrder: 4,
+        rows: 25,
+        seatsPerRow: 60,
+        seatType: SeatType.STANDARD,
+        accessibleSeats: ["A1", "A2", "A3", "A4"],
+        originX: 660,
+        originY: 890,
+        seatGap: 8,
+        paddingX: 10,
+        paddingTop: 26,
+        paddingBottom: 10,
+        mapPath: "M 660 890 H 1160 V 1126 H 660 Z",
+        labelX: 910,
+        labelY: 904,
       },
     ],
   },
@@ -343,14 +637,14 @@ const GENERATED_PHOTOS = [
 const GENERATED_THEMES = [
   { word: "Amber", subject: "Orchestra", category: "concerts", venue: "aurora" },
   { word: "Blue", subject: "Comedy Hour", category: "comedy", venue: "atlas" },
-  { word: "Cobalt", subject: "Playhouse", category: "theater", venue: "lantern" },
+  { word: "Cobalt", subject: "Playhouse", category: "theater", venue: "riverbend" },
   { word: "Crimson", subject: "Track Meet", category: "sports", venue: "aurora" },
-  { word: "Golden", subject: "Arts Festival", category: "festivals", venue: "harbor" },
+  { word: "Golden", subject: "Arts Festival", category: "festivals", venue: "aurora" },
   { word: "Silver", subject: "Jazz Session", category: "concerts", venue: "riverbend" },
   { word: "Velvet", subject: "Sketch Night", category: "comedy", venue: "atlas" },
-  { word: "Ivory", subject: "Stage Play", category: "theater", venue: "lantern" },
-  { word: "Neon", subject: "City Games", category: "sports", venue: "harbor" },
-  { word: "Copper", subject: "Light Festival", category: "festivals", venue: "lantern" },
+  { word: "Ivory", subject: "Stage Play", category: "theater", venue: "riverbend" },
+  { word: "Neon", subject: "City Games", category: "sports", venue: "aurora" },
+  { word: "Copper", subject: "Light Festival", category: "festivals", venue: "riverbend" },
 ] as const;
 
 const GENERATED_PRICE_TIERS: Record<(typeof GENERATED_THEMES)[number]["category"], PriceTiers> = {
@@ -501,7 +795,7 @@ const EVENTS: EventDefinition[] = [
     name: "The Lantern Room: Winter Program",
     description: "Two new one-act plays staged in the round under warm lantern light.",
     category: "theater",
-    venue: "lantern",
+    venue: "riverbend",
     startsInDays: 58,
     durationHours: 2,
     salesStartInDays: -10,
@@ -568,7 +862,7 @@ const EVENTS: EventDefinition[] = [
     name: "Sable Arcade",
     description: "Synth-driven melodies and a wall of stage lights from the duo's live show.",
     category: "concerts",
-    venue: "harbor",
+    venue: "aurora",
     startsInDays: 80,
     durationHours: 2.5,
     salesStartInDays: 2,
@@ -591,7 +885,7 @@ const EVENTS: EventDefinition[] = [
     name: "Lantern Festival Nights",
     description: "Four evenings of lantern displays, street food, and live acoustic sets.",
     category: "festivals",
-    venue: "lantern",
+    venue: "riverbend",
     startsInDays: 90,
     durationHours: 4,
     salesStartInDays: -1,
@@ -640,7 +934,7 @@ const EVENTS: EventDefinition[] = [
     description:
       "A family drama about letters that never arrived and the lanterns that carried them.",
     category: "theater",
-    venue: "lantern",
+    venue: "riverbend",
     startsInDays: 108,
     durationHours: 2,
     salesStartInDays: -2,
@@ -685,7 +979,7 @@ const EVENTS: EventDefinition[] = [
     name: "Taipei Marathon Expo",
     description: "Race-pack pickup, gear talks, and a preview of the course for runners.",
     category: "sports",
-    venue: "harbor",
+    venue: "aurora",
     startsInDays: 122,
     durationHours: 5,
     salesStartInDays: -8,
@@ -709,7 +1003,7 @@ const EVENTS: EventDefinition[] = [
     subtitle: "Autumn edition",
     description: "A past festival weekend with acoustic stages and a late-night headliner.",
     category: "festivals",
-    venue: "harbor",
+    venue: "aurora",
     startsInDays: -20,
     durationHours: 6,
     salesStartInDays: -60,
@@ -801,50 +1095,61 @@ function hashToUnit(input: string): number {
 export function createSeedPlan(now: Date = new Date(), newId: () => string = randomUUID): SeedPlan {
   const categories = CATEGORIES.map((category) => ({ id: newId(), ...category }));
 
-  const venues = VENUES.map(
-    ({
-      key: _key,
-      slug,
-      name,
-      address,
-      city,
-      region,
-      postalCode,
-      mapUrl,
-      transitNote,
-      accessibilityContact,
-      capacity,
-    }) => ({
-      id: newId(),
-      slug,
-      name,
-      address,
-      city,
-      region,
-      postalCode,
-      mapUrl,
-      transitNote,
-      accessibilityContact,
-      capacity,
-    }),
-  );
+  const venues = VENUES.map((venue) => ({
+    id: newId(),
+    slug: venue.slug,
+    name: venue.name,
+    address: venue.address,
+    city: venue.city,
+    region: venue.region,
+    postalCode: venue.postalCode,
+    mapUrl: venue.mapUrl,
+    transitNote: venue.transitNote,
+    accessibilityContact: venue.accessibilityContact,
+    capacity: venue.capacity,
+    mapWidth: venue.mapWidth ?? 1000,
+    mapHeight: venue.mapHeight ?? 700,
+  }));
 
   const sections: SeedPlan["sections"] = [];
   const seats: SeedPlan["seats"] = [];
+  const mapElements: SeedPlan["mapElements"] = [];
   const seatsByVenue = new Map<string, Array<{ id: string; key: string; seatType: SeatType }>>();
 
   VENUES.forEach((venue, venueIndex) => {
     const venueId = venues[venueIndex]!.id;
     const venueSeats: Array<{ id: string; key: string; seatType: SeatType }> = [];
 
+    for (const element of venue.mapElements) {
+      mapElements.push({
+        id: newId(),
+        venueId,
+        type: element.type,
+        name: element.name,
+        sortOrder: element.sortOrder,
+        mapPath: element.mapPath ?? null,
+        x: element.x ?? null,
+        y: element.y ?? null,
+        width: element.width ?? null,
+        height: element.height ?? null,
+      });
+    }
+
     venue.sections.forEach((section) => {
       const sectionId = newId();
+      const seatGap = section.seatGap ?? 40;
+      const paddingX = section.paddingX ?? 24;
+      const paddingTop = section.paddingTop ?? 44;
+
       sections.push({
         id: sectionId,
         venueId,
         name: section.name,
         description: section.description,
         sortOrder: section.sortOrder,
+        mapPath: section.mapPath,
+        labelX: section.labelX,
+        labelY: section.labelY,
       });
 
       for (let rowIndex = 0; rowIndex < section.rows; rowIndex += 1) {
@@ -859,10 +1164,10 @@ export function createSeedPlan(now: Date = new Date(), newId: () => string = ran
             id: newId(),
             sectionId,
             rowLabel,
-            seatNumber: String(seatNumber),
+            seatNumber,
             seatType,
-            positionX: (seatNumber - 1) * 40,
-            positionY: rowIndex * 40,
+            positionX: section.originX + paddingX + (seatNumber - 1) * seatGap + seatGap / 2,
+            positionY: section.originY + paddingTop + rowIndex * seatGap + seatGap / 2,
           };
           seats.push(seat);
           venueSeats.push({
@@ -879,7 +1184,14 @@ export function createSeedPlan(now: Date = new Date(), newId: () => string = ran
 
   const events: SeedPlan["events"] = [];
   const placements: SeedPlan["placements"] = [];
+  const eventPriceTiers: SeedPlan["eventPriceTiers"] = [];
   const eventSeats: SeedPlan["eventSeats"] = [];
+
+  const tierMeta: Array<{ seatType: SeatType; name: string; sortOrder: number }> = [
+    { seatType: SeatType.VIP, name: "VIP", sortOrder: 1 },
+    { seatType: SeatType.STANDARD, name: "Standard", sortOrder: 2 },
+    { seatType: SeatType.ACCESSIBLE, name: "Accessible", sortOrder: 3 },
+  ];
 
   for (const definition of EVENTS) {
     const category = categories.find(({ slug }) => slug === definition.category);
@@ -925,6 +1237,20 @@ export function createSeedPlan(now: Date = new Date(), newId: () => string = ran
     };
     events.push(event);
 
+    const tierIdBySeatType = new Map<SeatType, string>();
+    for (const tier of tierMeta) {
+      const id = newId();
+      tierIdBySeatType.set(tier.seatType, id);
+      eventPriceTiers.push({
+        id,
+        eventId: event.id,
+        name: tier.name,
+        description: null,
+        priceMinor: definition.priceTiers[tier.seatType],
+        sortOrder: tier.sortOrder,
+      });
+    }
+
     for (const placement of definition.placements ?? []) {
       placements.push({
         id: newId(),
@@ -947,17 +1273,31 @@ export function createSeedPlan(now: Date = new Date(), newId: () => string = ran
       const sold =
         soldRatio === 1 ||
         (soldRatio > 0 && hashToUnit(`${definition.slug}:${seat.key}`) < soldRatio);
+      const priceTierId = tierIdBySeatType.get(seat.seatType);
+      if (!priceTierId) {
+        throw new Error(`Missing price tier for seat type ${seat.seatType}`);
+      }
 
       eventSeats.push({
         id: newId(),
         eventId: event.id,
         seatId: seat.id,
-        priceMinor: definition.priceTiers[seat.seatType],
+        priceTierId,
         status: sold ? EventSeatStatus.SOLD : EventSeatStatus.AVAILABLE,
         soldAt: sold ? soldAt : null,
       });
     }
   }
 
-  return { categories, venues, sections, seats, events, placements, eventSeats };
+  return {
+    categories,
+    venues,
+    sections,
+    seats,
+    events,
+    placements,
+    eventPriceTiers,
+    mapElements,
+    eventSeats,
+  };
 }

@@ -3,7 +3,6 @@ import { eventDetailSchema } from "./event-detail";
 
 const EVENT_ID = "11111111-1111-4111-8111-111111111111";
 const VENUE_ID = "22222222-2222-4222-8222-222222222222";
-const SECTION_ID = "33333333-3333-4333-8333-333333333333";
 
 type DetailInput = Record<string, unknown>;
 
@@ -26,14 +25,10 @@ function makeDetail(overrides: DetailInput = {}): DetailInput {
     },
     images: { cover: { src: "https://cdn.example/jazz.jpg", alt: "Jazz Night poster" } },
     ticketing: {
-      availability: "available",
       currencyCode: "TWD",
       minTicketsPerOrder: 1,
       maxTicketsPerOrder: 8,
-      waitlistEnabled: false,
-      reminderEnabled: false,
     },
-    sections: [],
     ...overrides,
   };
 }
@@ -62,10 +57,9 @@ describe("eventDetailSchema", () => {
     expect(detail.ticketing.onSaleAt).toBeUndefined();
     expect(detail.ticketing.salesEndAt).toBeUndefined();
     expect(detail.ticketing.startingPriceMinor).toBeUndefined();
-    expect(detail.sections).toEqual([]);
   });
 
-  it("accepts the extended detail shape, including postponed and held inventory", () => {
+  it("accepts the extended detail shape without inventory fields", () => {
     const detail = parseDetail({
       subtitle: "A night of jazz",
       endsAt: "2026-07-01T13:00:00.000Z",
@@ -87,38 +81,19 @@ describe("eventDetailSchema", () => {
         capacity: 1500,
       },
       ticketing: {
-        availability: "temporarily_unavailable",
         onSaleAt: "2026-06-01T00:00:00.000Z",
         salesEndAt: "2026-06-30T00:00:00.000Z",
         startingPriceMinor: 120000,
         currencyCode: "TWD",
         minTicketsPerOrder: 1,
         maxTicketsPerOrder: 8,
-        waitlistEnabled: true,
-        reminderEnabled: false,
       },
-      sections: [
-        {
-          id: SECTION_ID,
-          name: "Main Floor",
-          priceMinor: 120000,
-          capacity: 120,
-          availability: "temporarily_unavailable",
-          remainingCount: 0,
-        },
-      ],
     });
 
     expect(detail.eventLifecycle).toBe("postponed");
     expect(detail.venue.region).toBe("Taipei");
     expect(detail.venue.capacity).toBe(1500);
-    expect(detail.ticketing.waitlistEnabled).toBe(true);
-    expect(detail.sections[0]).toMatchObject({
-      id: SECTION_ID,
-      name: "Main Floor",
-      availability: "temporarily_unavailable",
-      remainingCount: 0,
-    });
+    expect(detail.ticketing.startingPriceMinor).toBe(120000);
   });
 
   it.each(["upcoming", "ongoing", "ended", "cancelled", "postponed"])(
@@ -136,47 +111,31 @@ describe("eventDetailSchema", () => {
       { venue: { id: VENUE_ID, name: "Hall", address: "1 St", city: "Taipei" } },
     ],
     ["a non-v4 venue id", { venue: { ...(makeDetail().venue as object), id: "venue-1" } }],
-    [
-      "a missing waitlist flag",
-      {
-        ticketing: {
-          availability: "available",
-          currencyCode: "TWD",
-          minTicketsPerOrder: 1,
-          maxTicketsPerOrder: 8,
-          reminderEnabled: false,
-        },
-      },
-    ],
-    [
-      "a missing reminder flag",
-      {
-        ticketing: {
-          availability: "available",
-          currencyCode: "TWD",
-          minTicketsPerOrder: 1,
-          maxTicketsPerOrder: 8,
-          waitlistEnabled: false,
-        },
-      },
-    ],
     ["a fractional minimum age", { minimumAge: 12.5 }],
     ["a zero minimum age", { minimumAge: 0 }],
-    [
-      "an invalid nested section",
-      {
-        sections: [
-          {
-            id: SECTION_ID,
-            name: "Main Floor",
-            capacity: 12,
-            availability: "limited",
-          },
-        ],
-      },
-    ],
-    ["a missing sections array", { sections: undefined }],
   ])("rejects %s", (_case, overrides) => {
     expect(eventDetailSchema.safeParse(makeDetail(overrides as DetailInput)).success).toBe(false);
+  });
+
+  it("ignores legacy inventory fields", () => {
+    const detail = parseDetail({
+      ticketing: {
+        availability: "available",
+        currencyCode: "TWD",
+        minTicketsPerOrder: 1,
+        maxTicketsPerOrder: 8,
+      },
+      sections: [
+        {
+          id: "33333333-3333-4333-8333-333333333333",
+          name: "Main",
+          capacity: 1,
+          availability: "available",
+        },
+      ],
+    });
+
+    expect("sections" in detail).toBe(false);
+    expect("availability" in detail.ticketing).toBe(false);
   });
 });

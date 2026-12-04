@@ -89,9 +89,12 @@ describe("CatalogContent", () => {
       expect(row.textContent).toContain(`${event.venue.name}, ${event.venue.city}`);
       expect(row.getAttribute("href")).toBe(eventHref(event.slug, event.id));
     });
-    expect(within(onSale).getByText("Low availability")).toBeTruthy();
-    expect(within(onSale).getByText("Sold out")).toBeTruthy();
-    expect(within(onSale).getByText("On sale Feb 1")).toBeTruthy();
+    const lifecycleLabels = within(onSale).getAllByText("upcoming");
+    expect(lifecycleLabels).toHaveLength(eventsOnSale.length);
+    lifecycleLabels.forEach((label) => {
+      expect(label.parentElement?.getAttribute("data-slot")).toBe("status-label");
+      expect(label.parentElement?.getAttribute("data-variant")).toBe("upcoming");
+    });
     expect(within(onSale).getAllByText("From").length).toBeGreaterThan(0);
     expect(within(onSale).getByText("$64")).toBeTruthy();
     expect(

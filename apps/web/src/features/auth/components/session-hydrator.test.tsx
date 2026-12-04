@@ -6,35 +6,38 @@ import { guestSession } from "@/lib/auth/session-state";
 import { signedInUser } from "@/test/fixtures/catalog";
 import { renderWithAuthStore } from "@/test/auth-store-test-utils";
 
-const { resolveSession } = vi.hoisted(() => ({ resolveSession: vi.fn() }));
+vi.mock("@/lib/auth/data-access-layer", () => ({
+  resolveSession: vi.fn(),
+  guestOnly: vi.fn(),
+}));
 
-vi.mock("@/lib/auth/data-access-layer", () => ({ resolveSession, guestOnly: vi.fn() }));
-
+import { resolveSession } from "@/lib/auth/data-access-layer";
 import { SessionHydrator } from "./session-hydrator";
 
+const resolveSessionMock = vi.mocked(resolveSession);
 const authenticatedSession: ConfirmedSession = { status: "authenticated", user: signedInUser };
 
 describe("SessionHydrator", () => {
   beforeEach(() => {
-    resolveSession.mockReset();
+    resolveSessionMock.mockReset();
   });
 
   it("passes the server-confirmed authenticated session to the store", async () => {
-    resolveSession.mockResolvedValue(authenticatedSession);
+    resolveSessionMock.mockResolvedValue(authenticatedSession);
 
     const { store } = renderWithAuthStore(await SessionHydrator());
 
-    expect(resolveSession).toHaveBeenCalledTimes(1);
+    expect(resolveSessionMock).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(store.getState().status).toBe("authenticated"));
     expect(store.getState().user).toEqual(signedInUser);
   });
 
   it("clears a stale client user when the server reports a guest", async () => {
-    resolveSession.mockResolvedValue(guestSession);
+    resolveSessionMock.mockResolvedValue(guestSession);
 
     const { store } = renderWithAuthStore(await SessionHydrator(), { user: signedInUser });
 
-    expect(resolveSession).toHaveBeenCalledTimes(1);
+    expect(resolveSessionMock).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(store.getState().status).toBe("guest"));
     expect(store.getState().user).toBeNull();
   });

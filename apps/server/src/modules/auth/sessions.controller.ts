@@ -1,13 +1,4 @@
-import {
-  Controller,
-  Delete,
-  Get,
-  HttpCode,
-  HttpStatus,
-  NotFoundException,
-  Param,
-  Post,
-} from "@nestjs/common";
+import { Controller, Delete, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import {
   CurrentSession,
   CurrentUser,
@@ -17,6 +8,8 @@ import {
   type SessionRecord,
 } from "@nestjs/authentication";
 import { ApiTags } from "@nestjs/swagger";
+import { INTERNAL_ERROR_CODE } from "@ticket-booking/types";
+import { ProblemException } from "@/common/problem/problem.exception";
 import { API_TAGS } from "@/core/swagger/api-tags";
 import {
   DeleteSessionDoc,
@@ -51,7 +44,11 @@ export class SessionsController {
   @DeleteSessionDoc()
   async revoke(@CurrentUser("id") userId: string, @Param("id") id: string) {
     if (!(await this.sessionService.revoke(id, { userId }))) {
-      throw new NotFoundException();
+      throw new ProblemException({
+        status: 404,
+        code: INTERNAL_ERROR_CODE.SESSION_NOT_FOUND,
+        detail: "Session not found.",
+      });
     }
   }
 

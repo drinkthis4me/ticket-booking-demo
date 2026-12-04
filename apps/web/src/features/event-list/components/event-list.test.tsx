@@ -11,13 +11,18 @@ import {
   makeBrowsePagination,
 } from "@/test/fixtures/browse";
 
-const { loadMoreEventsMock, pushMock, refreshMock } = vi.hoisted(() => ({
+const { loadMoreEventsMock, pushMock, refreshMock, useBrowseNavigationMock } = vi.hoisted(() => ({
   loadMoreEventsMock: vi.fn(),
   pushMock: vi.fn(),
   refreshMock: vi.fn(),
+  useBrowseNavigationMock: vi.fn(),
 }));
 
 vi.mock("../lib/load-more-events", () => ({ loadMoreEvents: loadMoreEventsMock }));
+vi.mock("../lib/browse-navigation", () => ({
+  useBrowseNavigation: useBrowseNavigationMock,
+  BrowseNavigationProvider: ({ children }: { children: React.ReactNode }) => children,
+}));
 
 import { eventViewStore } from "../lib/event-view-store";
 import { EventList } from "./event-list";
@@ -37,7 +42,6 @@ function renderList(overrides: Partial<Props> = {}) {
     pagination: makeBrowsePagination({ totalItems: 40, totalPages: 2 }),
     nowIso: browseNowIso,
     status: "ready",
-    navigationPending: false,
     ...overrides,
   };
 
@@ -49,6 +53,12 @@ describe("EventList", () => {
     loadMoreEventsMock.mockReset();
     pushMock.mockReset();
     refreshMock.mockReset();
+    useBrowseNavigationMock.mockReset();
+    useBrowseNavigationMock.mockReturnValue({
+      query: { ...browseQuery, category: "concerts" },
+      changeQuery: vi.fn(),
+      navigationPending: false,
+    });
     vi.spyOn(nextNavigation, "useRouter").mockReturnValue({
       push: pushMock,
       replace: vi.fn(),
@@ -124,7 +134,7 @@ describe("EventList", () => {
       rows!.compareDocumentPosition(skeleton!) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(screen.getByRole("link", { name: /First event/ })).toBeTruthy();
-    expect(screen.queryByText("Loading events…")).toBeNull();
+    expect(screen.queryByText("Loading events�K")).toBeNull();
     expect(pushMock).not.toHaveBeenCalled();
 
     await act(async () => {
@@ -160,7 +170,7 @@ describe("EventList", () => {
     const alert = await screen.findByRole("alert");
 
     expect(alert.textContent).toContain("Events are temporarily unavailable. Try again.");
-    expect(screen.queryByText("Loading events…")).toBeNull();
+    expect(screen.queryByText("Loading events�K")).toBeNull();
     expect(screen.getByRole("link", { name: /First event/ })).toBeTruthy();
   });
 
@@ -185,14 +195,20 @@ describe("EventList", () => {
   });
 
   it("keeps rows visible and adds a skeleton while a filter navigation is pending", () => {
-    const { container } = renderList({ navigationPending: true });
+    useBrowseNavigationMock.mockReturnValue({
+      query: { ...browseQuery, category: "concerts" },
+      changeQuery: vi.fn(),
+      navigationPending: true,
+    });
+
+    const { container } = renderList();
 
     expect(screen.getByRole("link", { name: /First event/ })).toBeTruthy();
     expect(container.querySelector('[data-slot="event-list-skeleton"]')).not.toBeNull();
     expect(container.querySelector('[data-slot="event-list"]')?.getAttribute("aria-busy")).toBe(
       "true",
     );
-    expect(screen.queryByText("Loading events…")).toBeNull();
+    expect(screen.queryByText("Loading events�K")).toBeNull();
   });
 
   it("shows the initial error copy and refreshes on Try again", () => {
@@ -235,7 +251,6 @@ describe("EventList", () => {
           pagination={makeBrowsePagination()}
           nowIso={browseNowIso}
           status="ready"
-          navigationPending={false}
         />
       </>,
     );
@@ -279,7 +294,7 @@ describe("EventListSkeleton", () => {
     expect(skeleton?.querySelector("ul")?.className).toContain("mt-6 flex flex-col gap-4 border-b");
     expect(skeleton?.querySelector("ul")?.className).not.toContain("space-y-4");
     expect(container.innerHTML).not.toMatch(/animate|shimmer|gradient|spin/i);
-    expect(screen.queryByText("Loading events…")).toBeNull();
+    expect(screen.queryByText("Loading events�K")).toBeNull();
   });
 
   it("mirrors the card grid when the store is in cards view", () => {

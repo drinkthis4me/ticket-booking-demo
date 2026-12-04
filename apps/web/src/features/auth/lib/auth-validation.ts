@@ -1,4 +1,4 @@
-import { emailSchema, passwordSchema, signInSchema } from "@ticket-booking/types";
+import { userEmailSchema, userPasswordSchema, signInSchema } from "@ticket-booking/types";
 
 /**
  * Field validation backed by the shared `@ticket-booking/types` schemas.
@@ -18,7 +18,7 @@ export function validateEmail(value: string): string | null {
     return EMAIL_REQUIRED;
   }
 
-  return emailSchema.safeParse(value).success ? null : EMAIL_INVALID;
+  return userEmailSchema.safeParse(value).success ? null : EMAIL_INVALID;
 }
 
 export function validateSignInPassword(value: string): string | null {
@@ -34,7 +34,7 @@ export function validatePassword(value: string): string | null {
     return NEW_PASSWORD_REQUIRED;
   }
 
-  return passwordSchema.safeParse(value).success ? null : PASSWORD_INVALID;
+  return userPasswordSchema.safeParse(value).success ? null : PASSWORD_INVALID;
 }
 
 export function validatePasswordConfirmation(

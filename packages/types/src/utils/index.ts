@@ -1,2 +1,2 @@
-export * from "./date";
+export * from "../primitives/date";
 export * from "./pagination";

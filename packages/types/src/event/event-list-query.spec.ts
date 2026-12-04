@@ -5,7 +5,7 @@ import {
   EVENT_LIST_SORT_MAX_KEYS,
   eventListQuerySchema,
   parseEventSort,
-} from "./event-list";
+} from "./event-list-query";
 
 function parseQuery(input: unknown = {}) {
   return eventListQuerySchema.parse(input);

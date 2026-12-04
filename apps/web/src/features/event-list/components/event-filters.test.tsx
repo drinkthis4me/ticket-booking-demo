@@ -21,6 +21,11 @@ vi.mock("@ticket-booking/ui/components/calendar", () => ({
 
 import { EventFilters } from "./event-filters";
 
+const CITIES = [
+  { value: "Taipei", label: "Taipei" },
+  { value: "Kaohsiung", label: "Kaohsiung" },
+];
+
 function openSelect(trigger: HTMLElement): HTMLElement {
   fireEvent.click(trigger);
 
@@ -42,7 +47,7 @@ function chooseSelectOption(trigger: HTMLElement, optionName: string): void {
 function renderFilters(query: BrowseQuery = baseQuery) {
   const onChange = vi.fn();
 
-  render(<EventFilters query={query} onChange={onChange} />);
+  render(<EventFilters cities={CITIES} query={query} onChange={onChange} />);
 
   return onChange;
 }
@@ -54,9 +59,9 @@ describe("EventFilters", () => {
     const root = openSelect(screen.getByLabelText("Category"));
 
     for (const category of BROWSE_CATEGORIES) {
-      const option = within(root).getByRole("option", { name: category.name });
+      const option = within(root).getByRole("option", { name: category.label });
 
-      expect(option.getAttribute("data-value")).toBe(category.slug);
+      expect(option.getAttribute("data-value")).toBe(category.value);
     }
   });
 

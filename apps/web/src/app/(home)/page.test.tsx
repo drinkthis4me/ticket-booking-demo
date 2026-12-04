@@ -161,10 +161,12 @@ describe("HomePage", () => {
     eventsOnSale.forEach((event) => {
       expect(section.querySelector(`a[href="${eventHref(event.slug, event.id)}"]`)).not.toBeNull();
     });
-
-    expect(within(section).getByText("Low availability")).toBeTruthy();
-    expect(within(section).getByText("Sold out")).toBeTruthy();
-    expect(within(section).getByText("On sale Feb 1")).toBeTruthy();
+    const lifecycleLabels = within(section).getAllByText("upcoming");
+    expect(lifecycleLabels).toHaveLength(eventsOnSale.length);
+    lifecycleLabels.forEach((label) => {
+      expect(label.parentElement?.getAttribute("data-slot")).toBe("status-label");
+      expect(label.parentElement?.getAttribute("data-variant")).toBe("upcoming");
+    });
 
     const noPrice = section.querySelector(
       `a[href="${eventHref(notAvailableEvent.slug, notAvailableEvent.id)}"]`,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { eventIdSchema } from "./event-detail";
+import { eventIdSchema } from "./event-id";
 
 const VALID_ID = "11111111-1111-4111-8111-111111111111";
 

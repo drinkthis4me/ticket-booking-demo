@@ -1,17 +1,14 @@
-import {
-  BadRequestException,
-  Body,
-  Controller,
-  HttpCode,
-  HttpStatus,
-  Post,
-  UseGuards,
-} from "@nestjs/common";
+import { Body, Controller, HttpCode, HttpStatus, Post, UseGuards } from "@nestjs/common";
 import { Public, PasswordResetService } from "@nestjs/authentication";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import { ApiTags } from "@nestjs/swagger";
-import { forgotPasswordSchema, resetPasswordSchema } from "@ticket-booking/types";
+import {
+  INTERNAL_ERROR_CODE,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+} from "@ticket-booking/types";
 import type { ForgotPasswordDto, ResetPasswordDto } from "@ticket-booking/types";
+import { ProblemException } from "@/common/problem/problem.exception";
 import { API_TAGS } from "@/core/swagger/api-tags";
 import {
   PostPasswordResetConfirmDoc,
@@ -44,7 +41,11 @@ export class PasswordResetController {
     const result = await this.passwordReset.reset(body.token, body.newPassword);
 
     if (!result) {
-      throw new BadRequestException("Invalid or expired reset link");
+      throw new ProblemException({
+        status: 400,
+        code: INTERNAL_ERROR_CODE.INVALID_OR_EXPIRED_RESET_LINK,
+        detail: "Invalid or expired reset link.",
+      });
     }
   }
 }

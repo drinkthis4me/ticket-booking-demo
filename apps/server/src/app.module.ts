@@ -5,6 +5,8 @@ import { AuthModule } from "./modules/auth/auth.module";
 import { HealthModule } from "./modules/health/health.module";
 import { EventsModule } from "./modules/events/events.module";
 import { CatalogModule } from "./modules/catalog/catalog.module";
+import { InventoryModule } from "./modules/inventory/inventory.module";
+import { SeatMapModule } from "./modules/seat-map/seat-map.module";
 import { AppConfigModule, AppConfigService } from "./core/config";
 import { CoreModule } from "./core/core.module";
 
@@ -16,6 +18,8 @@ import { CoreModule } from "./core/core.module";
     HealthModule,
     EventsModule,
     CatalogModule,
+    InventoryModule,
+    SeatMapModule,
 
     ThrottlerModule.forRoot([
       {

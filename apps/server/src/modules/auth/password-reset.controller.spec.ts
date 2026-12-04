@@ -1,4 +1,4 @@
-import { BadRequestException } from "@nestjs/common";
+import { ProblemException } from "@/common/problem/problem.exception";
 import type { PasswordResetService } from "@nestjs/authentication";
 import { describe, expect, it, vi } from "vitest";
 import { PasswordResetController } from "./password-reset.controller";
@@ -38,7 +38,9 @@ describe("PasswordResetController", () => {
       const { controller, passwordReset } = createController();
       passwordReset.reset.mockResolvedValue(null);
 
-      await expect(controller.confirm(body)).rejects.toBeInstanceOf(BadRequestException);
+      const error = await controller.confirm(body).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(ProblemException);
+      expect((error as ProblemException).problem.code).toBe("INVALID_OR_EXPIRED_RESET_LINK");
     });
   });
 });

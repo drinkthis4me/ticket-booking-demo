@@ -1,5 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
-import { EventStatus, HoldStatus } from "@/generated/prisma/enums";
+import { EventSeatStatus, EventStatus } from "@/generated/prisma/enums";
 import { eventSummarySelect } from "./event-summary.source";
 
 /** Full public event detail, including the fields needed for the category count. */
@@ -32,27 +32,13 @@ export const eventDetailSelect = {
       capacity: true,
     },
   },
-  // Overrides the summary's cheapest-available-seat select: section pricing and
-  // counts need every seat, plus active holds so held inventory is not double sold.
+  // Detail only needs the cheapest currently unsold seat for starting price.
+  // Section-level inventory is served by GET /events/:id/inventory.
   eventSeats: {
-    select: {
-      id: true,
-      priceMinor: true,
-      status: true,
-      seat: {
-        select: {
-          id: true,
-          section: { select: { id: true, name: true } },
-        },
-      },
-      holdSeats: {
-        where: { hold: { status: HoldStatus.ACTIVE } },
-        select: {
-          id: true,
-          hold: { select: { expiresAt: true } },
-        },
-      },
-    },
+    where: { status: EventSeatStatus.AVAILABLE },
+    orderBy: { priceTier: { priceMinor: "asc" } },
+    take: 1,
+    select: { priceTier: { select: { priceMinor: true } } },
   },
 } as const;
 

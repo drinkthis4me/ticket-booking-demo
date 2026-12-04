@@ -1,4 +1,5 @@
-import { z } from "zod";
+import { createConstEnum } from "../utils/constant-value";
+import type { ConstEnumSchema, ConstMap, ConstValue } from "../utils/constant-value";
 
 export const EVENT_LIFECYCLE = {
   upcoming: "upcoming",
@@ -8,8 +9,8 @@ export const EVENT_LIFECYCLE = {
   postponed: "postponed",
 } as const;
 
-export type EventLifecycleDto = (typeof EVENT_LIFECYCLE)[keyof typeof EVENT_LIFECYCLE];
+export type EventLifecycleMap = ConstMap<typeof EVENT_LIFECYCLE>;
+export type EventLifecycleDto = ConstValue<typeof EVENT_LIFECYCLE>;
 
-export const eventLifecycleSchema: z.ZodEnum<Record<EventLifecycleDto, EventLifecycleDto>> = z
-  .enum(Object.values(EVENT_LIFECYCLE))
-  .describe("Event lifecycle");
+export const eventLifecycleSchema: ConstEnumSchema<EventLifecycleMap> =
+  createConstEnum(EVENT_LIFECYCLE).describe("Event lifecycle");

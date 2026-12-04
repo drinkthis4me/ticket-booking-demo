@@ -1,4 +1,4 @@
-import { NotFoundException } from "@nestjs/common";
+import { ProblemException } from "@/common/problem/problem.exception";
 import {
   DEFAULT_EVENT_LIST_SORT,
   eventDetailSchema,
@@ -6,7 +6,7 @@ import {
   type EventListQueryDto,
 } from "@ticket-booking/types";
 import type { PrismaService } from "@/core/prisma/prisma.service";
-import { EventPlacementType, EventSeatStatus, EventStatus } from "@/generated/prisma/enums";
+import { EventPlacementType, EventStatus } from "@/generated/prisma/enums";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eventDetailSelect, type EventDetailSource } from "./event-detail.source";
 import { eventSummarySelect, type EventSummarySource } from "./event-summary.source";
@@ -39,16 +39,13 @@ function makeEvent(slug: string, overrides: Partial<EventSummarySource> = {}): E
     salesEndsAt: null,
     category: { slug: "concerts", name: "Concerts" },
     venue: { name: "Taipei Hall", city: "Taipei" },
-    eventSeats: [{ priceMinor: 100000 }],
+    eventSeats: [{ priceTier: { priceMinor: 100000 } }],
     _count: { eventSeats: 10 },
     ...overrides,
   };
 }
 
 const VENUE_ID = "22222222-2222-4222-8222-222222222222";
-const SECTION_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
-
-type DetailSeat = EventDetailSource["eventSeats"][number];
 
 function makeDetailVenue(
   overrides: Partial<EventDetailSource["venue"]> = {},
@@ -69,29 +66,8 @@ function makeDetailVenue(
   };
 }
 
-function makeDetailSeat(
-  overrides: Partial<DetailSeat> & { holdExpiresAt?: Date | null } = {},
-): DetailSeat {
-  const {
-    id = "seat-1",
-    priceMinor = 100000,
-    status = EventSeatStatus.AVAILABLE,
-    seat = { id: "physical-seat-1", section: { id: SECTION_ID, name: "Main Floor" } },
-    holdSeats = [],
-    holdExpiresAt = null,
-    ...rest
-  } = overrides;
-
-  return {
-    id,
-    priceMinor,
-    status,
-    seat,
-    holdSeats: holdExpiresAt
-      ? [{ id: `${id}-hold`, hold: { expiresAt: holdExpiresAt } }]
-      : holdSeats,
-    ...rest,
-  };
+function makeDetailSeat(priceMinor = 100000): EventDetailSource["eventSeats"][number] {
+  return { priceTier: { priceMinor } };
 }
 
 function makeDetailEvent(
@@ -129,10 +105,9 @@ function expectedSummary(event: EventSummarySource) {
     timeZone: event.timeZone,
     eventLifecycle: "upcoming" as const,
     ticketing: {
-      availability: "low" as const,
       isDiscounted: false,
       onSaleAt: event.salesStartsAt?.toISOString(),
-      startingPriceMinor: event.eventSeats[0]?.priceMinor,
+      startingPriceMinor: event.eventSeats[0]?.priceTier.priceMinor,
       currencyCode: event.currencyCode,
     },
     venue: { name: event.venue.name, city: event.venue.city },
@@ -172,11 +147,11 @@ describe("EventsService home-catalog queries", () => {
   });
 
   describe("findFeatured", () => {
-    it("queries the active, published HOME_FEATURED placement and returns its event", async () => {
+    it("queries the active, published HOME_FEATURED placement and returns its mapped summary", async () => {
       const event = makeEvent("featured");
       prisma.eventPlacement.findFirst.mockResolvedValue({ event });
 
-      await expect(service.findFeatured(NOW)).resolves.toBe(event);
+      await expect(service.findFeatured(NOW)).resolves.toEqual(expectedSummary(event));
       expect(prisma.eventPlacement.findFirst).toHaveBeenCalledTimes(1);
       expect(prisma.eventPlacement.findFirst).toHaveBeenCalledWith({
         where: {
@@ -218,12 +193,15 @@ describe("EventsService home-catalog queries", () => {
   });
 
   describe("findHomeEvents", () => {
-    it("queries active HOME_EVENTS placements in sort order and unwraps the events", async () => {
+    it("queries active HOME_EVENTS placements in sort order and returns mapped summaries", async () => {
       const first = makeEvent("first");
       const second = makeEvent("second");
       prisma.eventPlacement.findMany.mockResolvedValue([{ event: first }, { event: second }]);
 
-      await expect(service.findHomeEvents(NOW)).resolves.toEqual([first, second]);
+      await expect(service.findHomeEvents(NOW)).resolves.toEqual([
+        expectedSummary(first),
+        expectedSummary(second),
+      ]);
       expect(prisma.eventPlacement.findMany).toHaveBeenCalledTimes(1);
       expect(prisma.eventPlacement.findMany).toHaveBeenCalledWith({
         where: {
@@ -249,7 +227,9 @@ describe("EventsService home-catalog queries", () => {
       const events = [makeEvent("one"), makeEvent("two"), makeEvent("three")];
       prisma.event.findMany.mockResolvedValue(events);
 
-      await expect(service.findRecentAnnouncements()).resolves.toBe(events);
+      await expect(service.findRecentAnnouncements(NOW)).resolves.toEqual(
+        events.map(expectedSummary),
+      );
       expect(prisma.event.findMany).toHaveBeenCalledTimes(1);
       expect(prisma.event.findMany).toHaveBeenCalledWith({
         where: { status: EventStatus.PUBLISHED, publishedAt: { not: null } },
@@ -263,35 +243,6 @@ describe("EventsService home-catalog queries", () => {
       prisma.event.findMany.mockResolvedValue([]);
 
       await expect(service.findRecentAnnouncements()).resolves.toEqual([]);
-    });
-  });
-
-  describe("findCategoriesWithCounts", () => {
-    it("orders categories by sortOrder and counts only published events", async () => {
-      prisma.category.findMany.mockResolvedValue([
-        { slug: "concerts", name: "Concerts", _count: { events: 7 } },
-        { slug: "comedy", name: "Comedy", _count: { events: 2 } },
-      ]);
-
-      await expect(service.findCategoriesWithCounts()).resolves.toEqual([
-        { slug: "concerts", name: "Concerts", eventCount: 7 },
-        { slug: "comedy", name: "Comedy", eventCount: 2 },
-      ]);
-      expect(prisma.category.findMany).toHaveBeenCalledTimes(1);
-      expect(prisma.category.findMany).toHaveBeenCalledWith({
-        orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-        select: {
-          slug: true,
-          name: true,
-          _count: { select: { events: { where: { status: EventStatus.PUBLISHED } } } },
-        },
-      });
-    });
-
-    it("returns an empty list when there are no categories", async () => {
-      prisma.category.findMany.mockResolvedValue([]);
-
-      await expect(service.findCategoriesWithCounts()).resolves.toEqual([]);
     });
   });
 
@@ -471,7 +422,7 @@ describe("EventsService event detail", () => {
     });
   });
 
-  it("maps the full detail contract including category count, venue, sections and ticketing", async () => {
+  it("maps the full detail contract including category count, venue, and ticketing", async () => {
     const event = makeDetailEvent("jazz-night", {
       subtitle: "A night of jazz",
       description: "Live jazz in the city.",
@@ -507,47 +458,40 @@ describe("EventsService event detail", () => {
       },
       images: { cover: { src: "", alt: "Event" } },
       ticketing: {
-        availability: "available",
         onSaleAt: at(-1).toISOString(),
         salesEndAt: at(2).toISOString(),
         startingPriceMinor: 100000,
         currencyCode: "TWD",
         minTicketsPerOrder: 1,
         maxTicketsPerOrder: 8,
-        waitlistEnabled: false,
-        reminderEnabled: false,
       },
-      sections: [
-        {
-          id: SECTION_ID,
-          name: "Main Floor",
-          priceMinor: 100000,
-          capacity: 1,
-          availability: "available",
-          remainingCount: 1,
-        },
-      ],
     });
+    expect(detail).not.toHaveProperty("sections");
+    expect(detail.ticketing).not.toHaveProperty("availability");
     expect(eventDetailSchema.safeParse(detail).success).toBe(true);
   });
 
-  it("derives ticketing status from the injected now", async () => {
+  it("derives ticketing fields from the injected now", async () => {
     const event = makeDetailEvent("jazz-night", {
       salesStartsAt: at(1),
       salesEndsAt: at(2),
       endsAt: at(3),
-      eventSeats: [makeDetailSeat({ priceMinor: 250000 })],
+      startsAt: at(2),
+      eventSeats: [makeDetailSeat(250000)],
       _count: { eventSeats: 3 },
     });
     prisma.event.findFirst.mockResolvedValue(event);
 
     const detail = await service.findById(EVENT_ID, NOW);
 
-    expect(detail.ticketing.availability).toBe("not_available");
+    expect(detail.ticketing.onSaleAt).toBe(at(1).toISOString());
+    expect(detail.ticketing.salesEndAt).toBe(at(2).toISOString());
     expect(detail.ticketing.startingPriceMinor).toBe(250000);
+    expect(detail.ticketing).not.toHaveProperty("reminderEnabled");
+    expect(detail.ticketing).not.toHaveProperty("availability");
   });
 
-  it("returns cancelled and postponed events with unavailable ticketing", async () => {
+  it("returns cancelled and postponed events with lifecycle-aware ticketing", async () => {
     prisma.event.findFirst
       .mockResolvedValueOnce(makeDetailEvent("cancelled-show", { status: EventStatus.CANCELLED }))
       .mockResolvedValueOnce(makeDetailEvent("postponed-show", { status: EventStatus.POSTPONED }));
@@ -556,28 +500,35 @@ describe("EventsService event detail", () => {
     const postponed = await service.findById(EVENT_ID, NOW);
 
     expect(cancelled.eventLifecycle).toBe("cancelled");
-    expect(cancelled.ticketing.availability).toBe("not_available");
     expect(postponed.eventLifecycle).toBe("postponed");
-    expect(postponed.ticketing.availability).toBe("not_available");
+    expect(cancelled.ticketing).not.toHaveProperty("reminderEnabled");
+    expect(postponed.ticketing).not.toHaveProperty("reminderEnabled");
+    expect(cancelled.ticketing).not.toHaveProperty("availability");
+    expect(postponed.ticketing).not.toHaveProperty("availability");
     expect(prisma.event.findFirst).toHaveBeenCalledWith({
       where: { id: EVENT_ID, status: { in: publicStatuses } },
       select: eventDetailSelect,
     });
   });
 
-  it("throws NotFoundException when the id does not match any event", async () => {
+  it("throws EVENT_NOT_FOUND problem when the id does not match any event", async () => {
     prisma.event.findFirst.mockResolvedValue(null);
 
-    await expect(service.findById(MISSING_EVENT_ID, NOW)).rejects.toBeInstanceOf(NotFoundException);
-    await expect(service.findById(MISSING_EVENT_ID, NOW)).rejects.toThrow(
-      `Event with id "${MISSING_EVENT_ID}" was not found`,
+    const error = await service.findById(MISSING_EVENT_ID, NOW).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ProblemException);
+    expect((error as ProblemException).problem.status).toBe(404);
+    expect((error as ProblemException).problem.code).toBe("EVENT_NOT_FOUND");
+    expect((error as ProblemException).problem.detail).toBe(
+      `Event with id "${MISSING_EVENT_ID}" was not found.`,
     );
   });
 
   it("does not expose a draft event because the lookup only allows public statuses", async () => {
     prisma.event.findFirst.mockResolvedValue(null);
 
-    await expect(service.findById(DRAFT_EVENT_ID, NOW)).rejects.toBeInstanceOf(NotFoundException);
+    const error = await service.findById(DRAFT_EVENT_ID, NOW).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ProblemException);
+    expect((error as ProblemException).problem.code).toBe("EVENT_NOT_FOUND");
     expect(prisma.event.findFirst).toHaveBeenCalledWith({
       where: { id: DRAFT_EVENT_ID, status: { in: publicStatuses } },
       select: eventDetailSelect,

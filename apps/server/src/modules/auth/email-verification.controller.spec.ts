@@ -1,4 +1,5 @@
-import { BadRequestException, Logger } from "@nestjs/common";
+import { Logger } from "@nestjs/common";
+import { ProblemException } from "@/common/problem/problem.exception";
 import type { EmailVerificationService } from "@nestjs/authentication";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SafeUser } from "../users/user.types";
@@ -104,9 +105,9 @@ describe("EmailVerificationController", () => {
       const { controller, emailVerification } = createController();
       emailVerification.verify.mockResolvedValue(null);
 
-      await expect(controller.verify({ token: "one-time-token" })).rejects.toBeInstanceOf(
-        BadRequestException,
-      );
+      const error = await controller.verify({ token: "one-time-token" }).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(ProblemException);
+      expect((error as ProblemException).problem.code).toBe("INVALID_OR_EXPIRED_VERIFICATION_LINK");
     });
   });
 });

@@ -405,7 +405,6 @@ describe("Swagger documentation", () => {
         "venue",
         "images",
         "ticketing",
-        "sections",
       ].sort(),
     );
     expect(schemas).toMatchObject({
@@ -459,7 +458,6 @@ describe("Swagger documentation", () => {
           "venue",
           "images",
           "ticketing",
-          "sections",
         ],
         properties: {
           id: { type: "string", format: "uuid" },
@@ -481,7 +479,6 @@ describe("Swagger documentation", () => {
           venue: { type: "object" },
           images: { type: "object" },
           ticketing: { type: "object" },
-          sections: { type: "array" },
         },
       },
     });

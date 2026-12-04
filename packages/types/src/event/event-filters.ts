@@ -1,17 +1,28 @@
 import { z } from "zod";
 
-export const cityFilterOptionSchema: z.ZodObject<{
+export interface CityFilterOption {
+  value: string;
+  label: string;
+}
+
+type CityFilterOptionShape = {
   value: z.ZodString;
   label: z.ZodString;
-}> = z.object({
+};
+
+export const cityFilterOptionSchema: z.ZodObject<CityFilterOptionShape> = z.object({
   value: z.string().min(1),
   label: z.string().min(1),
 });
-export type CityFilterOption = z.infer<typeof cityFilterOptionSchema>;
 
-export const eventFiltersSchema: z.ZodObject<{
+export interface EventFiltersDto {
+  cities: CityFilterOption[];
+}
+
+type EventFiltersShape = {
   cities: z.ZodArray<typeof cityFilterOptionSchema>;
-}> = z.object({
+};
+
+export const eventFiltersSchema: z.ZodObject<EventFiltersShape> = z.object({
   cities: z.array(cityFilterOptionSchema),
 });
-export type EventFiltersDto = z.infer<typeof eventFiltersSchema>;

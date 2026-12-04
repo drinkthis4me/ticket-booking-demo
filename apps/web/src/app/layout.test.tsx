@@ -11,12 +11,14 @@ vi.mock("@/features/auth/lib/actions", () => ({
   signOutAction: vi.fn(),
 }));
 
-const { resolveSession, sessionHydration } = vi.hoisted(() => ({
-  resolveSession: vi.fn(),
+const { sessionHydration } = vi.hoisted(() => ({
   sessionHydration: { fail: false },
 }));
 
-vi.mock("@/lib/auth/data-access-layer", () => ({ resolveSession, guestOnly: vi.fn() }));
+vi.mock("@/lib/auth/data-access-layer", () => ({
+  resolveSession: vi.fn(),
+  guestOnly: vi.fn(),
+}));
 
 // Make the async Server Component Suspense-compatible for RTL's client renderer.
 vi.mock("@/features/auth/components/session-hydrator", async (importOriginal) => {
@@ -38,6 +40,9 @@ import type { ConfirmedSession } from "@/lib/auth/session-state";
 import { guestSession } from "@/lib/auth/session-state";
 import { AuthStoreContext, type AuthStoreApi } from "@/providers/auth-store-provider";
 import { signedInUser } from "../test/fixtures/catalog";
+import { resolveSession as resolveSessionImport } from "@/lib/auth/data-access-layer";
+
+const resolveSession = vi.mocked(resolveSessionImport);
 
 const authenticatedSession: ConfirmedSession = { status: "authenticated", user: signedInUser };
 

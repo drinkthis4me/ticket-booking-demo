@@ -6,7 +6,6 @@ import {
   Logger,
   Patch,
   Post,
-  UnauthorizedException,
   UseGuards,
 } from "@nestjs/common";
 import {
@@ -20,8 +19,14 @@ import {
 } from "@nestjs/authentication";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import { ApiTags } from "@nestjs/swagger";
-import { changePasswordSchema, signInSchema, signUpSchema } from "@ticket-booking/types";
+import {
+  INTERNAL_ERROR_CODE,
+  changePasswordSchema,
+  signInSchema,
+  signUpSchema,
+} from "@ticket-booking/types";
 import type { ChangePasswordDto, SignInDto, SignUpDto } from "@ticket-booking/types";
+import { ProblemException } from "@/common/problem/problem.exception";
 import { API_TAGS } from "@/core/swagger/api-tags";
 import { PatchChangePasswordDoc, PostSignInDoc, PostSignUpDoc } from "./auth.controller.doc";
 import { CredentialsService } from "./credentials.service";
@@ -79,7 +84,11 @@ export class AuthController {
     const user = await this.credentialsService.verify(body.email, body.password);
 
     if (!user || !user.emailVerified) {
-      throw new UnauthorizedException("Invalid email or password");
+      throw new ProblemException({
+        status: 401,
+        code: INTERNAL_ERROR_CODE.INVALID_CREDENTIALS,
+        detail: "Invalid email or password.",
+      });
     }
 
     const { session } = await this.signInService.signIn(user.id, { method: "password" });

@@ -10,6 +10,7 @@ import { EventRows } from "@/features/event/event-rows";
 import { buildBrowseHref, clearBrowseFilters, setPageMarkerInCurrentUrl } from "../lib/browse-url";
 import type { BrowseQuery } from "../lib/browse-query";
 import { BROWSE_PAGE_SIZE } from "../lib/constants";
+import { useBrowseNavigation } from "../lib/browse-navigation";
 import { useEventView } from "../lib/event-view-store";
 import { loadMoreEvents } from "../lib/load-more-events";
 
@@ -25,17 +26,10 @@ interface EventListProps {
   pagination: EventListResponse["pagination"];
   nowIso: string;
   status: EventListStatus;
-  navigationPending: boolean;
 }
 
-export function EventList({
-  query,
-  initialEvents,
-  pagination,
-  nowIso,
-  status,
-  navigationPending,
-}: EventListProps) {
+export function EventList({ query, initialEvents, pagination, nowIso, status }: EventListProps) {
+  const { navigationPending } = useBrowseNavigation();
   const view = useEventView();
   const [events, setEvents] = useState(initialEvents);
   const [loadedPage, setLoadedPage] = useState(pagination.page);

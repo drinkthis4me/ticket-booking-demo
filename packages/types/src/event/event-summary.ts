@@ -1,52 +1,79 @@
 import { z } from "zod";
-import { isoDatetimeSchema, timeZoneSchema } from "../utils/date";
-import { categorySlugSchema } from "./category";
-import { ticketAvailabilitySchema } from "./ticket-availability";
-import { eventLifecycleSchema } from "./event-lifecycle";
+import { isoDatetimeSchema, timeZoneSchema } from "../primitives/date";
+import { type Image, imageSchema } from "../primitives/image";
+import { type CategorySlug, categorySlugSchema } from "./category";
+import { type EventLifecycleDto, eventLifecycleSchema } from "./event-lifecycle";
 
-const eventSummaryVenueSchema: z.ZodObject<{
+// --- Venue ---
+
+export interface EventSummaryVenueDto {
+  name: string;
+  city: string;
+}
+
+export type EventSummaryVenueShape = {
   name: z.ZodString;
   city: z.ZodString;
-}> = z.object({
+};
+
+export const eventSummaryVenueSchema: z.ZodObject<EventSummaryVenueShape> = z.object({
   name: z.string(),
   city: z.string(),
 });
 
-const eventSummaryImageSchema: z.ZodObject<{
-  src: z.ZodString;
-  alt: z.ZodString;
-}> = z.object({
-  src: z.string(),
-  alt: z.string(),
-});
+// --- Ticketing Block ---
 
-const eventSummaryTicketingSchema: z.ZodObject<{
-  availability: typeof ticketAvailabilitySchema;
+export interface EventSummaryTicketingDto {
+  isDiscounted: boolean;
+  onSaleAt?: string;
+  startingPriceMinor?: number;
+  currencyCode: string;
+}
+export type EventSummaryTicketingShape = {
   isDiscounted: z.ZodBoolean;
   onSaleAt: z.ZodOptional<typeof isoDatetimeSchema>;
   startingPriceMinor: z.ZodOptional<z.ZodNumber>;
-  currencyCode: z.ZodString;
-}> = z.object({
-  availability: ticketAvailabilitySchema,
+  currencyCode: z.ZodCustomStringFormat<"currency_code">;
+};
+
+export const eventSummaryTicketingSchema: z.ZodObject<EventSummaryTicketingShape> = z.object({
   isDiscounted: z.boolean(),
   onSaleAt: isoDatetimeSchema.optional(),
   startingPriceMinor: z.number().optional(),
-  currencyCode: z.string(),
+  currencyCode: z.currencyCode(),
 });
 
-export const eventSummarySchema: z.ZodObject<{
+// --- Event summary ---
+
+export interface EventSummaryDto {
+  id: string;
+  slug: string;
+  title: string;
+  category: CategorySlug;
+  startsAt: string;
+  publishedAt?: string;
+  timeZone: string;
+  eventLifecycle: EventLifecycleDto;
+  ticketing: EventSummaryTicketingDto;
+  venue: EventSummaryVenueDto;
+  image: Image;
+}
+
+export type EventSummaryShape = {
   id: z.ZodUUID;
   slug: z.ZodString;
   title: z.ZodString;
   category: typeof categorySlugSchema;
-  startsAt: z.ZodISODateTime;
+  startsAt: typeof isoDatetimeSchema;
   publishedAt: z.ZodOptional<typeof isoDatetimeSchema>;
-  timeZone: z.ZodString;
+  timeZone: typeof timeZoneSchema;
   eventLifecycle: typeof eventLifecycleSchema;
   ticketing: typeof eventSummaryTicketingSchema;
   venue: typeof eventSummaryVenueSchema;
-  image: typeof eventSummaryImageSchema;
-}> = z.object({
+  image: typeof imageSchema;
+};
+
+export const eventSummarySchema: z.ZodObject<EventSummaryShape> = z.object({
   id: z.uuidv4(),
   slug: z.string(),
   title: z.string(),
@@ -57,6 +84,5 @@ export const eventSummarySchema: z.ZodObject<{
   eventLifecycle: eventLifecycleSchema,
   ticketing: eventSummaryTicketingSchema,
   venue: eventSummaryVenueSchema,
-  image: eventSummaryImageSchema,
+  image: imageSchema,
 });
-export type EventSummaryDto = z.infer<typeof eventSummarySchema>;

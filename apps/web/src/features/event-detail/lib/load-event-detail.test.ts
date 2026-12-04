@@ -1,5 +1,4 @@
 import { FetchError } from "ofetch";
-import { ZodError } from "zod";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { eventDetail } from "@/test/fixtures/event-detail";
@@ -84,10 +83,13 @@ describe("loadEventDetail", () => {
     expect(cacheTag.mock.calls).toEqual([[`event:${eventDetail.id}`]]);
   });
 
-  it("rethrows an invalid payload instead of caching a miss", async () => {
-    apiRequest.mockResolvedValue({ ...eventDetail, sections: "not-an-array" });
+  it("returns an error when the payload is invalid instead of caching a miss", async () => {
+    apiRequest.mockResolvedValue({ ...eventDetail, id: "not-a-uuid" });
 
-    await expect(loadEventDetail(eventDetail.id)).rejects.toBeInstanceOf(ZodError);
+    await expect(loadEventDetail(eventDetail.id)).resolves.toEqual({
+      status: "error",
+      message: "Unexpected return from server.",
+    });
     expect(cacheLife.mock.calls).toEqual([["hours"]]);
     expect(cacheTag.mock.calls).toEqual([[`event:${eventDetail.id}`]]);
   });

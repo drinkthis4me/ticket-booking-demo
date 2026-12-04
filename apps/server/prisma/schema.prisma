@@ -82,9 +82,48 @@ model Venue {
   accessibilityContact String?  @db.VarChar(255)
   capacity             Int?
   createdAt            DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt            DateTime @updatedAt @db.Timestamptz(6)
+  // Seat map info (Logical coordinate system, not pixel dimensions)
+  mapWidth             Int?
+  mapHeight            Int?
 
-  sections Section[]
-  events   Event[]
+  sections    Section[]
+  events      Event[]
+  mapElements VenueMapElement[]
+}
+
+enum VenueMapElementType {
+  STAGE
+  PITCH
+  COURT
+  AISLE
+  ENTRANCE
+  OTHER
+}
+
+// Venue landmarks in SVG for frontend to render (coordinate space matches Venue.mapWidth/mapHeight)
+model VenueMapElement {
+  id        String              @id @default(uuid()) @db.Uuid
+  venueId   String              @db.Uuid
+  type      VenueMapElementType
+  name      String?             @db.VarChar(100)
+  sortOrder Int                 @default(0)
+
+  // SVG path in venue coordinate space.
+  mapPath String? @db.Text
+
+  // Optional rectangular geometry (axis-aligned only; no rotation).
+  x      Float?
+  y      Float?
+  width  Float?
+  height Float?
+
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+
+  @@index([venueId, sortOrder])
 }
 
 model Section {
@@ -93,6 +132,11 @@ model Section {
   name        String  @db.VarChar(100)
   description String?
   sortOrder   Int     @default(0)
+  // SVG path describes the section boundary
+  mapPath     String? @db.Text
+  // Position for rendering the section label
+  labelX      Float?
+  labelY      Float?
 
   venue Venue  @relation(fields: [venueId], references: [id])
   seats Seat[]
@@ -105,7 +149,7 @@ model Seat {
   id         String   @id @default(uuid()) @db.Uuid
   sectionId  String   @db.Uuid
   rowLabel   String   @db.VarChar(20)
-  seatNumber String   @db.VarChar(20)
+  seatNumber Int
   seatType   SeatType @default(STANDARD)
   // Coordinate for rending a visual seat map (supports non-rectangluar venue)
   positionX  Float?
@@ -147,10 +191,11 @@ model Event {
   venueId    String @db.Uuid
   categoryId String @db.Uuid
 
-  venue      Venue            @relation(fields: [venueId], references: [id])
-  category   Category         @relation(fields: [categoryId], references: [id])
-  eventSeats EventSeat[]
-  placements EventPlacement[]
+  venue           Venue            @relation(fields: [venueId], references: [id])
+  category        Category         @relation(fields: [categoryId], references: [id])
+  eventSeats      EventSeat[]
+  placements      EventPlacement[]
+  eventPriceTiers EventPriceTier[]
 
   @@index([status, startsAt])
   @@index([categoryId, startsAt])
@@ -186,22 +231,40 @@ model EventPlacement {
 }
 
 model EventSeat {
-  id         String          @id @default(uuid()) @db.Uuid
-  eventId    String          @db.Uuid
-  seatId     String          @db.Uuid
-  // Ticket price in ingeger minor unit. (TWD 1,500 -> 1500; USD 14.99 -> 1499;)
-  priceMinor Int
-  status     EventSeatStatus @default(AVAILABLE)
-  soldAt     DateTime?       @db.Timestamptz(6)
+  id          String @id @default(uuid()) @db.Uuid
+  eventId     String @db.Uuid
+  seatId      String @db.Uuid
+  priceTierId String @db.Uuid
 
-  event Event @relation(fields: [eventId], references: [id])
-  seat  Seat  @relation(fields: [seatId], references: [id])
+  status EventSeatStatus @default(AVAILABLE)
+  soldAt DateTime?       @db.Timestamptz(6)
+
+  event     Event          @relation(fields: [eventId], references: [id])
+  seat      Seat           @relation(fields: [seatId], references: [id])
+  priceTier EventPriceTier @relation(fields: [priceTierId], references: [id])
 
   holdSeats   HoldSeat[]
   bookingSeat BookingSeat?
 
   @@unique([eventId, seatId])
-  @@index([eventId, status, priceMinor])
+  @@index([eventId, status])
+  @@index([priceTierId])
+}
+
+model EventPriceTier {
+  id          String  @id @default(uuid()) @db.Uuid
+  eventId     String  @db.Uuid
+  name        String  @db.VarChar(100)
+  description String? @db.VarChar(255)
+  priceMinor  Int
+  sortOrder   Int     @default(0)
+
+  event      Event       @relation(fields: [eventId], references: [id])
+  eventSeats EventSeat[]
+
+  @@unique([eventId, name])
+  @@unique([eventId, id])
+  @@index([eventId, sortOrder])
 }
 
 model Hold {

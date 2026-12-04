@@ -1,18 +1,14 @@
-import {
-  BadRequestException,
-  Body,
-  Controller,
-  HttpCode,
-  HttpStatus,
-  Post,
-  UseGuards,
-  Logger,
-} from "@nestjs/common";
+import { Body, Controller, HttpCode, HttpStatus, Logger, Post, UseGuards } from "@nestjs/common";
 import { EmailVerificationService, Public } from "@nestjs/authentication";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import { ApiTags } from "@nestjs/swagger";
-import { sendVerificationEmailSchema, verifyEmailSchema } from "@ticket-booking/types";
+import {
+  INTERNAL_ERROR_CODE,
+  sendVerificationEmailSchema,
+  verifyEmailSchema,
+} from "@ticket-booking/types";
 import type { SendVerificationEmailDto, VerifyEmailDto } from "@ticket-booking/types";
+import { ProblemException } from "@/common/problem/problem.exception";
 import { API_TAGS } from "@/core/swagger/api-tags";
 import { UsersService } from "../users/users.service";
 import {
@@ -62,7 +58,11 @@ export class EmailVerificationController {
     const result = await this.emailVerification.verify(body.token);
 
     if (!result) {
-      throw new BadRequestException("Invalid or expired verification link");
+      throw new ProblemException({
+        status: 400,
+        code: INTERNAL_ERROR_CODE.INVALID_OR_EXPIRED_VERIFICATION_LINK,
+        detail: "Invalid or expired verification link.",
+      });
     }
   }
 }

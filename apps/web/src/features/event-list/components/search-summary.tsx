@@ -2,7 +2,7 @@ import type { EventListResponse } from "@ticket-booking/types";
 
 import { buildBrowseHref } from "../lib/browse-url";
 import type { BrowseQuery } from "../lib/browse-query";
-import { categoryName } from "../lib/constants";
+import { categoryLabel } from "../lib/constants";
 import { formatDateRangeLabel } from "@/lib/date/date-range";
 
 import { CategoryChip } from "./category-chip";
@@ -14,7 +14,7 @@ interface SearchSummaryProps {
 }
 
 function titleFor(query: BrowseQuery): string {
-  if (query.category) return categoryName(query.category);
+  if (query.category) return categoryLabel(query.category);
   if (query.search) return `Results for “${query.search}”`;
 
   return "All events";

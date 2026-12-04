@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { notFound, redirect } from "next/navigation";
 
-import { EventDetailPage } from "@/features/event-detail/components/event-detail-page";
+import { EventDetailRoute } from "@/features/event-detail/components/event-detail-route";
 import { EventDetailSkeleton } from "@/features/event-detail/components/event-detail-skeleton";
 import { eventMetaDescription } from "@/features/event-detail/lib/format-event-detail";
 import { loadEventDetail } from "@/features/event-detail/lib/load-event-detail";
 import { parseEventSlugAndId } from "@/features/event-detail/lib/parse-event-slug-and-id";
-import { eventHref } from "@/lib/routes";
 
 type EventDetailPageProps = {
   params: Promise<{ slugAndId: string }>;
@@ -23,7 +21,7 @@ export async function generateMetadata({ params }: EventDetailPageProps): Promis
 
   const result = await loadEventDetail(parsed.id);
 
-  if (result.status === "not_found") {
+  if (result.status !== "ready") {
     return { title: "Event not found — LiveTickets" };
   }
 
@@ -33,31 +31,10 @@ export async function generateMetadata({ params }: EventDetailPageProps): Promis
   };
 }
 
-async function EventDetailRouteContent({ params }: EventDetailPageProps) {
-  const { slugAndId } = await params;
-  const parsed = parseEventSlugAndId(slugAndId);
-
-  if (!parsed) {
-    notFound();
-  }
-
-  const result = await loadEventDetail(parsed.id);
-
-  if (result.status === "not_found") {
-    notFound();
-  }
-
-  if (parsed.slug !== result.data.slug) {
-    redirect(eventHref(result.data.slug, result.data.id));
-  }
-
-  return <EventDetailPage event={result.data} />;
-}
-
-export default function EventDetailRoute({ params }: EventDetailPageProps) {
+export default function EventDetailRoutePage({ params }: EventDetailPageProps) {
   return (
     <Suspense fallback={<EventDetailSkeleton />}>
-      <EventDetailRouteContent params={params} />
+      <EventDetailRoute params={params} />
     </Suspense>
   );
 }

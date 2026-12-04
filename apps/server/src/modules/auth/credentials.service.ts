@@ -1,5 +1,7 @@
-import { Injectable, Logger, UnauthorizedException } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { PasswordHasher } from "@nestjs/authentication";
+import { INTERNAL_ERROR_CODE } from "@ticket-booking/types";
+import { ProblemException } from "@/common/problem/problem.exception";
 import { Prisma } from "@/generated/prisma/client";
 import type { SafeUser } from "../users/user.types";
 import { UsersService } from "../users/users.service";
@@ -93,7 +95,11 @@ export class CredentialsService {
     const valid = await this.passwordHasher.verify(currentPassword, user?.passwordHash);
 
     if (!user || !valid) {
-      throw new UnauthorizedException("Current password is incorrect");
+      throw new ProblemException({
+        status: 401,
+        code: INTERNAL_ERROR_CODE.INVALID_CURRENT_PASSWORD,
+        detail: "Current password is incorrect.",
+      });
     }
 
     await this.usersService.updateUserPasswordHash(

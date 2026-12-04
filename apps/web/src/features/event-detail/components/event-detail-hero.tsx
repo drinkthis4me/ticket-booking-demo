@@ -1,36 +1,18 @@
 import type { EventDetailDto } from "@ticket-booking/types";
 import { Button } from "@ticket-booking/ui/components/button";
 
-import { AvailabilityLabel } from "@/features/event/availability-label";
+import { EventLifeCycleLabel } from "@/features/event/availability-label";
 import { MediaFrame } from "@/features/event/media-frame";
-import { formatDateStamp } from "@/lib/format";
 
 import {
   formatDetailDate,
   formatDoorAndAgeLine,
-  formatSaleDate,
   formatVenueCity,
 } from "../lib/format-event-detail";
 import { EventDetailCta } from "./event-detail-cta";
 
 /** 3:2 media at left, event facts and the primary action at right. */
 export function EventDetailHero({ event }: { event: EventDetailDto }) {
-  const { ticketing } = event;
-  const onSaleDate = ticketing.onSaleAt
-    ? formatDateStamp(ticketing.onSaleAt, event.timeZone).monthDay
-    : undefined;
-  const isCancelledOrPostponed =
-    event.eventLifecycle === "cancelled" || event.eventLifecycle === "postponed";
-  const showAvailability =
-    !isCancelledOrPostponed &&
-    (ticketing.availability === "low" ||
-      ticketing.availability === "sold_out" ||
-      ticketing.availability === "temporarily_unavailable");
-  const showOnSale =
-    !isCancelledOrPostponed &&
-    ticketing.availability === "not_available" &&
-    ticketing.onSaleAt !== undefined;
-
   return (
     <div className="grid-12 gap-y-8">
       <div className="col-span-4 md:col-span-8 lg:col-span-7" data-slot="event-detail-media">
@@ -58,17 +40,9 @@ export function EventDetailHero({ event }: { event: EventDetailDto }) {
 
         <p className="type-small text-slate mt-2">{formatDoorAndAgeLine(event)}</p>
 
-        {showAvailability ? (
-          <p className="mt-2">
-            <AvailabilityLabel availability={ticketing.availability} onSaleDate={onSaleDate} />
-          </p>
-        ) : null}
-
-        {showOnSale && ticketing.onSaleAt ? (
-          <p className="type-small text-slate mt-2">
-            On sale {formatSaleDate(ticketing.onSaleAt, event.timeZone)}
-          </p>
-        ) : null}
+        <p className="mt-2">
+          <EventLifeCycleLabel eventLifecycle={event.eventLifecycle} />
+        </p>
 
         {event.eventLifecycle === "ended" ? (
           <p className="type-small text-slate mt-2">This event has ended.</p>

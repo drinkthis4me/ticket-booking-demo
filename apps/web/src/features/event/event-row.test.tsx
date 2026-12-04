@@ -1,4 +1,4 @@
-import type { EventSummaryDto, TicketAvailabilityDto } from "@ticket-booking/types";
+import type { EventLifecycleDto, EventSummaryDto } from "@ticket-booking/types";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -15,7 +15,6 @@ const miraSol: EventSummaryDto = {
   timeZone: "America/New_York",
   eventLifecycle: "upcoming",
   ticketing: {
-    availability: "low",
     isDiscounted: false,
     onSaleAt: "2027-02-01T10:00:00-05:00",
     startingPriceMinor: 6400,
@@ -34,7 +33,6 @@ const indigoHours: EventSummaryDto = {
   timeZone: "America/New_York",
   eventLifecycle: "upcoming",
   ticketing: {
-    availability: "sold_out",
     isDiscounted: false,
     startingPriceMinor: 3200,
     currencyCode: "USD",
@@ -50,9 +48,13 @@ function withTicketing(
   return { ...event, ticketing: { ...event.ticketing, ...ticketing } };
 }
 
-/** Models an upstream DTO missing its optional-at-runtime availability value. */
-function withoutAvailability(event: EventSummaryDto): EventSummaryDto {
-  return withTicketing(event, { availability: undefined as unknown as TicketAvailabilityDto });
+function withLifecycle(event: EventSummaryDto, eventLifecycle: EventLifecycleDto): EventSummaryDto {
+  return { ...event, eventLifecycle };
+}
+
+/** Models an upstream DTO missing its optional-at-runtime lifecycle value. */
+function withoutLifecycle(event: EventSummaryDto): EventSummaryDto {
+  return { ...event, eventLifecycle: undefined as unknown as EventLifecycleDto };
 }
 
 describe("EventRow", () => {
@@ -67,7 +69,7 @@ describe("EventRow", () => {
     expect(link.textContent).toContain("Mar 13");
     expect(link.textContent).toContain("Sat, Mar 13");
     expect(link.textContent).toContain("Meridian Theatre, Washington, DC");
-    expect(link.textContent).toContain("Low availability");
+    expect(link.textContent).toContain("upcoming");
     expect(link.textContent).toContain("From");
     expect(link.textContent).toContain("$64");
     expect(link.textContent).toContain("incl. fees");
@@ -76,53 +78,43 @@ describe("EventRow", () => {
   });
 
   it.each([
-    ["available", "Available", "text-slate"],
-    ["low", "Low availability", "text-signal"],
-    ["sold_out", "Sold out", "text-slate"],
-    ["temporarily_unavailable", "Temporarily unavailable", "text-slate"],
-    ["not_available", "Tickets unavailable", "text-brand-ink"],
-  ] as const)("shows the DTO availability %s as %s", (availability, text, color) => {
-    const event = withTicketing(miraSol, { availability, onSaleAt: undefined });
+    ["upcoming", "text-brand-ink"],
+    ["ongoing", "text-brand-ink"],
+    ["ended", "text-slate"],
+    ["cancelled", "text-slate"],
+    ["postponed", "text-slate"],
+  ] as const)("shows the DTO lifecycle %s", (eventLifecycle, color) => {
+    const event = withLifecycle(miraSol, eventLifecycle);
     render(<EventRow event={event} />);
 
-    const label = screen.getByText(text);
+    const label = screen.getByText(eventLifecycle);
+    const status = label.parentElement;
 
-    expect(label.getAttribute("data-variant")).toBe(availability);
-    expect(label.className).toContain(color);
-    expect(label.children).toHaveLength(0);
+    expect(label.className).toContain("capitalize");
+    expect(status?.getAttribute("data-variant")).toBe(eventLifecycle);
+    expect(status?.className).toContain(color);
   });
 
-  it("formats the DTO on-sale date for a not_available event", () => {
-    const event = withTicketing(miraSol, { availability: "not_available" });
+  it("keeps a sold-out-like ended event listed with its lifecycle", () => {
+    const event = withLifecycle(indigoHours, "ended");
     render(<EventRow event={event} />);
 
-    const label = screen.getByText("On sale Feb 1");
+    const label = screen.getByText("ended");
+    const status = label.parentElement;
 
-    expect(label.getAttribute("data-variant")).toBe("not_available");
-    expect(label.className).toContain("text-brand-ink");
-    expect(screen.queryByText("Tickets unavailable")).toBeNull();
-  });
-
-  it("keeps sold out in Slate and the event listed", () => {
-    render(<EventRow event={indigoHours} />);
-
-    const status = screen.getByText("Sold out");
-
-    expect(status.getAttribute("data-variant")).toBe("sold_out");
-    expect(status.className).toContain("text-slate");
-    expect(status.className).not.toContain("text-signal");
+    expect(status?.getAttribute("data-variant")).toBe("ended");
+    expect(status?.className).toContain("text-slate");
     expect(screen.getByRole("link").getAttribute("href")).toBe(
       eventHref(indigoHours.slug, indigoHours.id),
     );
     expect(screen.getByRole("link").textContent).toContain("Lantern Hall, Baltimore, MD");
   });
 
-  it("omits the label when the DTO has no availability", () => {
-    const { container } = render(<EventRow event={withoutAvailability(miraSol)} />);
+  it("omits the label when the DTO has no lifecycle", () => {
+    const { container } = render(<EventRow event={withoutLifecycle(miraSol)} />);
 
     expect(container.querySelector('[data-slot="status-label"]')).toBeNull();
-    expect(screen.queryByText("Low availability")).toBeNull();
-    expect(screen.queryByText("Tickets unavailable")).toBeNull();
+    expect(screen.queryByText("upcoming")).toBeNull();
   });
 
   it("uses the DTO currency code when a price is published", () => {
@@ -145,7 +137,7 @@ describe("EventRow", () => {
     expect(link.textContent).not.toContain("From");
     expect(link.textContent).not.toContain("$64");
     expect(link.textContent).not.toContain("incl. fees");
-    expect(link.textContent).toContain("Low availability");
+    expect(link.textContent).toContain("upcoming");
   });
 
   it("uses the ink date-stamp fallback when the DTO image has no source", () => {
@@ -222,7 +214,8 @@ describe("EventRow", () => {
 
     const link = screen.getByRole("link");
     const title = screen.getByText(miraSol.title);
-    const status = screen.getByText("Low availability");
+    const label = screen.getByText("upcoming");
+    const status = label.parentElement as HTMLElement;
 
     expect(link.className).toContain("group");
     expect(link.className).toContain("hover:bg-concrete");
@@ -232,7 +225,7 @@ describe("EventRow", () => {
     expect(title.className).toContain("group-hover:underline");
     expect(link.className).not.toMatch(/scale|translate|transition-transform|zoom/);
     expect(container.querySelector("img")?.className).not.toMatch(/scale|translate|zoom/);
-    expect(status.children).toHaveLength(0);
+    expect(label.tagName.toLowerCase()).toBe("span");
     expect(status.className).not.toMatch(/bg-|border|rounded|pill/);
     expect(container.querySelector("svg")).toBeNull();
   });

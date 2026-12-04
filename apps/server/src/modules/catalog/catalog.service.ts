@@ -1,15 +1,19 @@
 import { Injectable } from "@nestjs/common";
-import type { EventCatalogDto } from "@ticket-booking/types";
+import type { CategoryDto, EventCatalogDto } from "@ticket-booking/types";
+import { EventStatus } from "@/generated/prisma/enums";
+import { PrismaService } from "@/core/prisma/prisma.service";
 import { EventsService } from "../events/events.service";
-import { toEventSummary } from "../events/event.mapper";
 
 @Injectable()
 export class CatalogService {
-  constructor(private readonly eventsService: EventsService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly eventsService: EventsService,
+  ) {}
 
   async getHomeCatalog(): Promise<EventCatalogDto> {
     const [categories, featuredEvent, events, announcements] = await Promise.all([
-      this.eventsService.findCategoriesWithCounts(),
+      this.findCategoriesWithCounts(),
       this.eventsService.findFeatured(),
       this.eventsService.findHomeEvents(),
       this.eventsService.findRecentAnnouncements(),
@@ -17,9 +21,26 @@ export class CatalogService {
 
     return {
       categories,
-      featuredEvent: featuredEvent ? toEventSummary(featuredEvent) : null,
-      events: events.map((event) => toEventSummary(event)),
-      announcements: announcements.map((event) => toEventSummary(event)),
+      featuredEvent,
+      events,
+      announcements,
     };
+  }
+
+  private async findCategoriesWithCounts(): Promise<CategoryDto[]> {
+    const categories = await this.prisma.category.findMany({
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      select: {
+        slug: true,
+        name: true,
+        _count: { select: { events: { where: { status: EventStatus.PUBLISHED } } } },
+      },
+    });
+
+    return categories.map(({ slug, name, _count }) => ({
+      slug: slug as CategoryDto["slug"],
+      name,
+      eventCount: _count.events,
+    }));
   }
 }

@@ -1,11 +1,10 @@
 import type { EventSummaryDto } from "@ticket-booking/types";
 import Link from "next/link";
 
-import { AvailabilityLabel } from "@/features/event/availability-label";
+import { EventLifeCycleLabel } from "@/features/event/availability-label";
 import { DateStamp } from "@/features/event/date-stamp";
 import { MediaFrame } from "@/features/event/media-frame";
 import { Price } from "@/features/event/price";
-import { formatDateStamp } from "@/lib/format";
 import { eventHref } from "@/lib/routes";
 
 type EventRowProps = {
@@ -20,10 +19,7 @@ type EventRowProps = {
  * Focus draws an inset ink ring.
  */
 export function EventRow({ event }: EventRowProps) {
-  const { ticketing, venue } = event;
-  const onSaleDate = ticketing.onSaleAt
-    ? formatDateStamp(ticketing.onSaleAt, event.timeZone).monthDay
-    : undefined;
+  const { ticketing, venue, eventLifecycle } = event;
 
   return (
     <Link
@@ -55,7 +51,7 @@ export function EventRow({ event }: EventRowProps) {
       </span>
 
       <span className="col-[2/3] row-[4/5] mt-0.5 md:col-[2/3] md:mt-0">
-        <AvailabilityLabel availability={ticketing.availability} onSaleDate={onSaleDate} />
+        <EventLifeCycleLabel eventLifecycle={eventLifecycle} />
       </span>
 
       {ticketing.startingPriceMinor !== undefined ? (

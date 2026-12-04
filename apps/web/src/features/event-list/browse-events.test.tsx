@@ -2,8 +2,10 @@ import type { ReactElement } from "react";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { EventListResponse } from "@ticket-booking/types";
+
 import type { BrowseQuery } from "@/features/event-list/lib/browse-query";
-import { makeBrowseEvent } from "@/test/fixtures/browse";
+import { browseQuery, makeBrowseEvent, makeBrowsePagination } from "@/test/fixtures/browse";
 
 const { loadCurrentDateMock, searchEventsMock } = vi.hoisted(() => ({
   loadCurrentDateMock: vi.fn(),
@@ -13,121 +15,110 @@ const { loadCurrentDateMock, searchEventsMock } = vi.hoisted(() => ({
 vi.mock("@/lib/date/current-date-loader", () => ({ loadCurrentDate: loadCurrentDateMock }));
 vi.mock("./lib/search-events", () => ({ searchEvents: searchEventsMock }));
 
-import { BrowseEvents } from "./browse-events";
+import { BrowseResultsIsland } from "./components/browse-results-island";
+import { BrowseSummaryIsland } from "./components/browse-summary-island";
 
-interface ClientProps {
+interface SummaryProps {
+  query: BrowseQuery;
+  pagination: EventListResponse["pagination"];
+}
+
+interface ResultsProps {
   query: BrowseQuery;
   initialEvents: unknown[];
-  pagination: { page: number; pageSize: number; totalItems: number; totalPages: number };
+  pagination: EventListResponse["pagination"];
   nowIso: string;
   status: string;
-  summary: unknown;
 }
 
-function makeEventInCity(city: string, index: number) {
-  const event = makeBrowseEvent(`event-${index}`);
-
-  return { ...event, venue: { ...event.venue, city } };
-}
+const query: BrowseQuery = { ...browseQuery, category: "concerts", page: 1, pageSize: 20 };
 
 const readyResult = {
   status: "ready" as const,
   data: {
-    events: [makeEventInCity("Norfolk, VA", 1), makeEventInCity("Richmond, VA", 2)],
-    pagination: { page: 1, pageSize: 20, totalItems: 40, totalPages: 2 },
+    events: [makeBrowseEvent("event-1"), makeBrowseEvent("event-2")],
+    pagination: makeBrowsePagination({ page: 1, pageSize: 20, totalItems: 40, totalPages: 2 }),
   },
 };
 
 const CACHED_NOW = new Date("2026-11-29T12:34:56.000Z");
-const CACHED_NOW_ISO = CACHED_NOW.toISOString();
 
-async function browse(searchParams: Record<string, string | string[] | undefined>) {
-  const element = (await BrowseEvents({
-    searchParams: Promise.resolve(searchParams),
-  })) as ReactElement<ClientProps>;
+describe("BrowseSummaryIsland", () => {
+  beforeEach(() => {
+    searchEventsMock.mockReset();
+  });
 
-  return element.props;
-}
+  it("uses search result pagination", async () => {
+    searchEventsMock.mockResolvedValue(readyResult);
 
-describe("BrowseEvents", () => {
+    const element = (await BrowseSummaryIsland({ query })) as ReactElement<SummaryProps>;
+
+    expect(searchEventsMock).toHaveBeenCalledTimes(1);
+    expect(searchEventsMock).toHaveBeenCalledWith(query);
+    expect(element.props.query).toBe(query);
+    expect(element.props.pagination).toEqual(readyResult.data.pagination);
+  });
+
+  it("falls back to empty pagination on error", async () => {
+    searchEventsMock.mockResolvedValue({ status: "error", message: "bad payload" });
+
+    const element = (await BrowseSummaryIsland({ query })) as ReactElement<SummaryProps>;
+
+    expect(searchEventsMock).toHaveBeenCalledWith(query);
+    expect(element.props.pagination).toEqual({
+      page: 1,
+      pageSize: query.pageSize,
+      totalItems: 0,
+      totalPages: 0,
+    });
+  });
+});
+
+describe("BrowseResultsIsland", () => {
   beforeEach(() => {
     searchEventsMock.mockReset();
     loadCurrentDateMock.mockReset();
     loadCurrentDateMock.mockResolvedValue(CACHED_NOW);
   });
 
-  it("fetches only page 1 with the fixed page size for a hard URL containing page=3", async () => {
+  it("passes events, pagination, status, and nowIso from loaders", async () => {
     searchEventsMock.mockResolvedValue(readyResult);
 
-    const props = await browse({
-      category: "concerts",
-      page: "3",
-      pageSize: "50",
-      q: "ignored",
-      sort: "not-a-sort",
-    });
+    const element = (await BrowseResultsIsland({ query })) as ReactElement<ResultsProps>;
 
     expect(searchEventsMock).toHaveBeenCalledTimes(1);
-    expect(searchEventsMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        category: "concerts",
-        sort: "upcoming",
-        page: 1,
-        pageSize: 20,
-      }),
-    );
-    expect(searchEventsMock.mock.calls[0]![0]).not.toHaveProperty("q");
-    expect(searchEventsMock.mock.calls[0]![0]).not.toHaveProperty("range");
-    expect(props.query.page).toBe(1);
-    expect(props.query.sort).toBe("upcoming");
-    expect(props.status).toBe("ready");
-    expect(props.initialEvents).toHaveLength(2);
-  });
-
-  it("forwards a hard URL city to searchEvents", async () => {
-    searchEventsMock.mockResolvedValue(readyResult);
-
-    const props = await browse({ city: "Richmond, VA" });
-
-    expect(props.query.city).toBe("Richmond, VA");
-    expect(searchEventsMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        city: "Richmond, VA",
-        page: 1,
-        pageSize: 20,
-      }),
-    );
-  });
-
-  it("uses the cached current date for nowIso", async () => {
-    searchEventsMock.mockResolvedValue(readyResult);
-
-    const props = await browse({ category: "concerts" });
-
+    expect(searchEventsMock).toHaveBeenCalledWith(query);
     expect(loadCurrentDateMock).toHaveBeenCalledTimes(1);
     expect(loadCurrentDateMock).toHaveBeenCalledWith();
-    expect(props).toMatchObject({
-      query: {
-        category: "concerts",
-        page: 1,
-        pageSize: 20,
-        sort: "upcoming",
-      },
+    expect(element.props).toMatchObject({
+      query,
       initialEvents: readyResult.data.events,
       pagination: readyResult.data.pagination,
       status: "ready",
+      nowIso: CACHED_NOW.toISOString(),
     });
-    expect(props.summary).toBeDefined();
-    expect(Object.keys(props).sort()).toEqual([
+    expect(Object.keys(element.props).sort()).toEqual([
       "initialEvents",
       "nowIso",
       "pagination",
       "query",
       "status",
-      "summary",
     ]);
-    expect(typeof props.nowIso).toBe("string");
-    expect(props.nowIso).not.toBeInstanceOf(Promise);
-    expect(props.nowIso).toBe(CACHED_NOW_ISO);
+  });
+
+  it("uses empty pagination on error and preserves status", async () => {
+    searchEventsMock.mockResolvedValue({ status: "unavailable", message: "down" });
+
+    const element = (await BrowseResultsIsland({ query })) as ReactElement<ResultsProps>;
+
+    expect(element.props.initialEvents).toEqual([]);
+    expect(element.props.pagination).toEqual({
+      page: 1,
+      pageSize: query.pageSize,
+      totalItems: 0,
+      totalPages: 0,
+    });
+    expect(element.props.status).toBe("unavailable");
+    expect(element.props.nowIso).toBe(CACHED_NOW.toISOString());
   });
 });

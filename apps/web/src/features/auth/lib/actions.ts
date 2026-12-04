@@ -5,6 +5,7 @@ import { redirect, RedirectType } from "next/navigation";
 import { FetchError } from "ofetch";
 import {
   forgotPasswordSchema,
+  INTERNAL_ERROR_CODE,
   signInSchema,
   SignUpDto,
   signUpSchema,
@@ -13,6 +14,7 @@ import {
   signInResponseSchema,
 } from "@ticket-booking/types";
 import { applySetCookieFromResponse, serverApiRequest } from "@/lib/api/server-http";
+import { getProblemDetails } from "@/lib/api/problem";
 import type {
   ForgotPasswordActionState,
   SignInActionState,
@@ -71,10 +73,10 @@ const AUTH_ERROR_COPY: Record<AuthAction, AuthErrorCopy> = {
   },
 };
 
-function authErrorMessage(code: number, action: AuthAction): string {
+function authErrorMessage(statusCode: number, action: AuthAction): string {
   const copy = AUTH_ERROR_COPY[action];
 
-  switch (code) {
+  switch (statusCode) {
     case 400:
     case 401:
       return copy.invalidInput;
@@ -83,10 +85,10 @@ function authErrorMessage(code: number, action: AuthAction): string {
     case 429:
       return copy.rateLimited;
     default:
-      if (code >= 400 && code < 500) {
+      if (statusCode >= 400 && statusCode < 500) {
         return copy.otherClient;
       }
-      if (code >= 500) {
+      if (statusCode >= 500) {
         return copy.server;
       }
       return copy.fallback;
@@ -100,13 +102,29 @@ function requestErrorMessage(error: unknown, action: AuthAction, fallback?: stri
     return resolvedFallback;
   }
 
-  const code = error.statusCode ?? error.status;
+  const problem = getProblemDetails(error);
+  const status = problem?.status ?? error.statusCode ?? error.status;
+  const code = problem?.code;
 
-  if (code === undefined) {
+  if (status === undefined) {
     return "Couldn't reach the server. Please check your internet connection and try again.";
   }
 
-  return authErrorMessage(code, action);
+  // Prefer machine-readable problem codes when they clarify the failure.
+  if (code === INTERNAL_ERROR_CODE.INVALID_CREDENTIALS) {
+    return AUTH_ERROR_COPY[action].invalidInput;
+  }
+  if (code === INTERNAL_ERROR_CODE.INVALID_CURRENT_PASSWORD) {
+    return "The current password is incorrect.";
+  }
+  if (code === INTERNAL_ERROR_CODE.TOO_MANY_REQUESTS) {
+    return AUTH_ERROR_COPY[action].rateLimited;
+  }
+  if (code === INTERNAL_ERROR_CODE.VALIDATION_FAILED) {
+    return AUTH_ERROR_COPY[action].invalidInput;
+  }
+
+  return authErrorMessage(status, action);
 }
 
 export async function signInAction(

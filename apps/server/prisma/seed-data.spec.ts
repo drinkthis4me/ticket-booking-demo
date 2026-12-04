@@ -74,27 +74,122 @@ describe("createSeedPlan", () => {
     expect(categories.map((category) => category.sortOrder)).toEqual([1, 2, 3, 4, 5]);
   });
 
-  it("builds five venues with ordered sections that reference them", () => {
+  it("builds three venues with ordered sections that reference them", () => {
     const { venues, sections } = makePlan();
     const venueIds = new Set(venues.map((venue) => venue.id));
 
-    expect(venues).toHaveLength(5);
-    expect(sections).toHaveLength(10);
+    expect(venues.map((venue) => venue.name)).toEqual([
+      "Kaohsiung Exhibition Center",
+      "Grand Theater",
+      "National Stadium",
+    ]);
+    expect(venues).toHaveLength(3);
+    expect(sections).toHaveLength(19);
     expect(sections.every((section) => venueIds.has(section.venueId))).toBe(true);
+    expect(sections.every((section) => section.mapPath !== null)).toBe(true);
 
+    const sectionsByVenue = new Map<string, string[]>();
     const ordersByVenue = new Map<string, number[]>();
     for (const section of sections) {
+      const venueName = venues.find((venue) => venue.id === section.venueId)!.name;
+      const names = sectionsByVenue.get(venueName) ?? [];
+      names.push(section.name);
+      sectionsByVenue.set(venueName, names);
+
       const orders = ordersByVenue.get(section.venueId) ?? [];
       orders.push(section.sortOrder);
       ordersByVenue.set(section.venueId, orders);
     }
+
+    expect(sectionsByVenue.get("Kaohsiung Exhibition Center")).toEqual(["A1", "A2", "B1", "B2"]);
+    expect(sectionsByVenue.get("Grand Theater")).toEqual([
+      "A1",
+      "A2",
+      "A3",
+      "B1",
+      "B2",
+      "B3",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+    ]);
+    expect(sectionsByVenue.get("National Stadium")).toEqual([
+      "North Stand",
+      "West Stand",
+      "East Stand",
+      "South Stand",
+    ]);
+
     for (const orders of ordersByVenue.values()) {
-      expect(orders.sort((a, b) => a - b)).toEqual(orders.map((_, index) => index + 1));
+      expect([...orders].sort((a, b) => a - b)).toEqual(orders.map((_, index) => index + 1));
     }
   });
 
   it("generates seats deterministically for a fixed now and id sequence", () => {
     expect(makePlan()).toEqual(makePlan());
+  });
+
+  it("builds venue maps and seat totals for the new layout", () => {
+    const plan = makePlan();
+    const venueById = new Map(plan.venues.map((venue) => [venue.id, venue]));
+    const sectionById = new Map(plan.sections.map((section) => [section.id, section]));
+
+    expect(plan.seats).toHaveLength(8352);
+    expect(plan.sections.every((section) => section.mapPath !== null)).toBe(true);
+
+    const theater = plan.venues.find((venue) => venue.name === "Grand Theater")!;
+    const theaterSections = plan.sections.filter((section) => section.venueId === theater.id);
+    const seatCountsByTheaterSection = new Map<string, number>();
+    for (const seat of plan.seats) {
+      const section = sectionById.get(seat.sectionId);
+      if (!section || section.venueId !== theater.id) continue;
+      seatCountsByTheaterSection.set(
+        section.name,
+        (seatCountsByTheaterSection.get(section.name) ?? 0) + 1,
+      );
+    }
+
+    expect(theaterSections.map((section) => section.name)).toEqual([
+      "A1",
+      "A2",
+      "A3",
+      "B1",
+      "B2",
+      "B3",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+    ]);
+    expect(["A1", "A2", "A3"].map((name) => seatCountsByTheaterSection.get(name))).toEqual([
+      48, 48, 48,
+    ]);
+    expect(["B1", "B2", "B3"].map((name) => seatCountsByTheaterSection.get(name))).toEqual([
+      96, 96, 96,
+    ]);
+    expect(
+      ["C1", "C2", "C3", "C4", "C5"].map((name) => seatCountsByTheaterSection.get(name)),
+    ).toEqual([120, 120, 120, 120, 120]);
+
+    expect(plan.mapElements).toHaveLength(5);
+    const elementsByVenue = new Map<string, SeedPlan["mapElements"]>();
+    for (const element of plan.mapElements) {
+      const venueName = venueById.get(element.venueId)!.name;
+      const elements = elementsByVenue.get(venueName) ?? [];
+      elements.push(element);
+      elementsByVenue.set(venueName, elements);
+    }
+
+    expect(
+      elementsByVenue.get("Kaohsiung Exhibition Center")?.map((element) => element.type),
+    ).toEqual(["STAGE", "AISLE", "AISLE"]);
+    expect(elementsByVenue.get("Grand Theater")?.map((element) => element.type)).toEqual(["STAGE"]);
+    expect(elementsByVenue.get("National Stadium")?.map((element) => element.type)).toEqual([
+      "PITCH",
+    ]);
   });
 
   it("applies accessible seat overrides at the configured natural keys", () => {
@@ -111,11 +206,26 @@ describe("createSeedPlan", () => {
     }
 
     expect(Object.fromEntries(accessibleByVenue)).toEqual({
-      "Aurora Arena Taipei": ["A1", "A2"],
-      "Riverbend Theatre": ["A1"],
-      "Lantern Hall": ["A1"],
-      "Harbor Lights Pavilion": ["A1", "A2"],
-      "Atlas Comedy Room": ["A1"],
+      "Kaohsiung Exhibition Center": ["A1", "A1", "A2", "A2"],
+      "Grand Theater": ["A1", "A2"],
+      "National Stadium": [
+        "A1",
+        "A1",
+        "A1",
+        "A1",
+        "A2",
+        "A2",
+        "A2",
+        "A2",
+        "A3",
+        "A3",
+        "A3",
+        "A3",
+        "A4",
+        "A4",
+        "A4",
+        "A4",
+      ],
     });
     expect(
       plan.seats.every(
@@ -341,7 +451,7 @@ describe("createSeedPlan", () => {
     const { eventSeats } = makePlan();
 
     expect(eventSeats.length).toBeGreaterThan(0);
-    expect(eventSeats.every((seat) => seat.priceMinor > 0)).toBe(true);
+    expect(eventSeats.every((seat) => seat.priceTierId.length > 0)).toBe(true);
     expect(
       eventSeats.every((seat) =>
         seat.status === EventSeatStatus.SOLD ? seat.soldAt !== null : seat.soldAt === null,

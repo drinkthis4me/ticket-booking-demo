@@ -79,14 +79,15 @@ http://localhost:3001/api-json
 
 ### TODO
 
-| Method | Endpoint              | Description           |
-| ------ | --------------------- | --------------------- |
-| GET    | `/events/:id/seats`   | Get seat availability |
-| POST   | `/events/:id/holds`   | Hold selected seats   |
-| GET    | `/holds/:id`          | Get hold details      |
-| DELETE | `/holds/:id`          | Release a hold        |
-| POST   | `/holds/:id/purchase` | Purchase held seats   |
-| GET    | `/bookings/:id`       | Get booking details   |
+| Method | Endpoint                   | Description           |
+| ------ | -------------------------- | --------------------- |
+| GET    | `/events/:id/availability` | Get seat availability |
+| GET    | `/events/:id/seat-map`     | Get seat map          |
+| POST   | `/events/:id/holds`        | Hold selected seats   |
+| GET    | `/holds/:id`               | Get hold details      |
+| DELETE | `/holds/:id`               | Release a hold        |
+| POST   | `/holds/:id/purchase`      | Purchase held seats   |
+| GET    | `/bookings/:id`            | Get booking details   |
 
 ## Password reset and email verification (development)
 

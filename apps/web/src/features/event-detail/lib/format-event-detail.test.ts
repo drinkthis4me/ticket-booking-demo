@@ -163,8 +163,8 @@ describe("eventMetaDescription", () => {
   it("caps a longer description at 160 characters with an ellipsis", () => {
     const result = eventMetaDescription(makeEventDetail({ description: "a".repeat(200) }));
 
-    expect(result).toBe(`${"a".repeat(157)}…`);
+    expect(result).toBe(`${"a".repeat(157)}...`);
     expect(result.length).toBeLessThanOrEqual(160);
-    expect(result.endsWith("…")).toBe(true);
+    expect(result.endsWith("...")).toBe(true);
   });
 });

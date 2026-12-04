@@ -4,11 +4,13 @@ import { describe, expect, it } from "vitest";
 import { categoryHref, routes } from "@/lib/routes";
 import {
   eventDetail,
+  eventDetailSections,
   makeEventDetail,
   type EventDetailOverrides,
 } from "@/test/fixtures/event-detail";
 
 import { EventDetailPage } from "./event-detail-page";
+import { EventDetailSections } from "./event-detail-sections";
 
 const DETAIL_DATE = "Saturday, March 13, 2027, 8:00 PM ET";
 const FEE_SENTENCE =
@@ -16,6 +18,22 @@ const FEE_SENTENCE =
 
 function renderDetail(overrides: EventDetailOverrides = {}) {
   return render(<EventDetailPage event={makeEventDetail(overrides)} />);
+}
+
+function renderDetailWithSections(overrides: EventDetailOverrides = {}) {
+  const event = makeEventDetail(overrides);
+
+  return render(
+    <EventDetailPage
+      event={event}
+      sections={
+        <EventDetailSections
+          sections={eventDetailSections}
+          currencyCode={event.ticketing.currencyCode}
+        />
+      }
+    />,
+  );
 }
 
 function scope(selector: string): HTMLElement {
@@ -27,6 +45,7 @@ function scope(selector: string): HTMLElement {
 
   return element;
 }
+
 describe("EventDetailPage", () => {
   it("renders the title, subtitle, venue signature, and doors/age line", () => {
     renderDetail();
@@ -42,6 +61,7 @@ describe("EventDetailPage", () => {
     expect(within(summary).getByText("Washington, DC")).toBeTruthy();
     expect(within(summary).getByText("Doors 7:00 PM. 21+.")).toBeTruthy();
   });
+
   it("renders the Home, category, and current-title breadcrumb", () => {
     renderDetail();
 
@@ -68,8 +88,9 @@ describe("EventDetailPage", () => {
     expect(paragraphs[0]?.textContent).toContain("Mira Sol brings the Night Bloom Tour");
     expect(paragraphs[1]?.textContent).toContain("The set runs two hours");
   });
-  it("renders section rows with total prices and availability states", () => {
-    renderDetail();
+
+  it("renders the provided sections slot with prices and availability states", () => {
+    renderDetailWithSections();
 
     const sections = scope('[data-slot="event-detail-sections"]');
     const rows = Array.from(sections.querySelectorAll("tbody tr"));
@@ -137,7 +158,7 @@ describe("EventDetailPage", () => {
     expect(within(facts).getByText("Address")).toBeTruthy();
   });
 
-  it("renders both the inline and bar CTAs for an on-sale event", () => {
+  it("renders both the inline and bar CTAs for an active event with no reminder", () => {
     renderDetail();
 
     const inline = scope('[data-slot="event-detail-cta"]');
@@ -155,31 +176,7 @@ describe("EventDetailPage", () => {
   });
 });
 
-describe("EventDetailPage lifecycle and availability states", () => {
-  it("shows Join waitlist for a sold out event without alert or signal styling", () => {
-    renderDetail({
-      ticketing: { availability: "sold_out", waitlistEnabled: true },
-    });
-
-    const summary = scope('[data-slot="event-detail-summary"]');
-    const soldOut = within(summary).getByText("Sold out");
-
-    expect(soldOut.className).toContain("text-slate");
-    expect(soldOut.className).not.toContain("text-signal");
-    expect(screen.queryByRole("alert")).toBeNull();
-    expect(screen.getAllByRole("button", { name: "Join waitlist" })).toHaveLength(3);
-  });
-
-  it("renders no purchase CTA for a sold out event without a waitlist", () => {
-    renderDetail({
-      ticketing: { availability: "sold_out", waitlistEnabled: false },
-    });
-
-    expect(document.querySelector('[data-slot="event-detail-cta"]')).toBeNull();
-    expect(document.querySelector('[data-slot="event-detail-bar-cta"]')).toBeNull();
-    expect(screen.queryByRole("button", { name: "Join waitlist" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Find seats" })).toBeNull();
-  });
+describe("EventDetailPage lifecycle and ticketing states", () => {
   it.each([
     ["cancelled", "This event has been cancelled."],
     ["postponed", "This event has been postponed."],
@@ -212,31 +209,41 @@ describe("EventDetailPage lifecycle and availability states", () => {
       expect(within(screen.getByRole("alert")).getByText(explanation)).toBeTruthy();
     },
   );
-  it("shows the on-sale stamp and Set reminder for a not-available event with reminders", () => {
+
+  it("shows Find seats for an active upcoming event and no on-sale reminder line", () => {
     renderDetail({
+      eventLifecycle: "upcoming",
       ticketing: {
-        availability: "not_available",
-        reminderEnabled: true,
         onSaleAt: "2027-02-01T10:00:00-05:00",
         startingPriceMinor: undefined,
       },
     });
 
-    expect(screen.getByText("On sale Feb 1, 10:00 AM ET")).toBeTruthy();
-    expect(screen.getAllByRole("button", { name: "Set reminder" })).toHaveLength(2);
+    expect(screen.queryByText(/On sale/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Set reminder" })).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Find seats" })).toHaveLength(2);
     expect(document.querySelector('[data-slot="from-price"]')).toBeNull();
   });
 
-  it("shows the ended sentence for an ended event", () => {
+  it("shows the ended sentence and no purchase CTA for an ended event", () => {
     renderDetail({ eventLifecycle: "ended" });
 
     expect(screen.getByText("This event has ended.")).toBeTruthy();
+    expect(document.querySelector('[data-slot="event-detail-cta"]')).toBeNull();
+    expect(document.querySelector('[data-slot="event-detail-bar-cta"]')).toBeNull();
   });
 
   it("omits the from-price when the DTO has no starting price", () => {
     renderDetail({ ticketing: { startingPriceMinor: undefined } });
 
     expect(document.querySelector('[data-slot="from-price"]')).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Find seats" })).toHaveLength(2);
+  });
+
+  it("does not show an on-sale stamp", () => {
+    renderDetail({ ticketing: { onSaleAt: "2027-02-01T10:00:00-05:00" } });
+
+    expect(screen.queryByText(/On sale/)).toBeNull();
     expect(screen.getAllByRole("button", { name: "Find seats" })).toHaveLength(2);
   });
 });

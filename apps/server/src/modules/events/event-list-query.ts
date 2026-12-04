@@ -93,8 +93,9 @@ export function buildEventListIdsQuery(query: EventListQueryDto): Prisma.Sql {
       LEFT JOIN "Category" c ON c."id" = e."categoryId"
       LEFT JOIN "Venue" v ON v."id" = e."venueId"
       LEFT JOIN LATERAL (
-        SELECT MIN(s."priceMinor") AS "priceMinor"
+        SELECT MIN(pt."priceMinor") AS "priceMinor"
         FROM "EventSeat" s
+        JOIN "EventPriceTier" pt ON pt."id" = s."priceTierId"
         WHERE s."eventId" = e."id" AND s."status"::text = ${EventSeatStatus.AVAILABLE}
       ) minPrice ON TRUE
       WHERE ${Prisma.join(filters, " AND ")}

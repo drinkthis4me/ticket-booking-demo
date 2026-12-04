@@ -1,13 +1,15 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
+import { ProblemException } from "@/common/problem/problem.exception";
+import { INTERNAL_ERROR_CODE } from "@ticket-booking/types";
 import { EventPlacementType, EventStatus } from "@/generated/prisma/enums";
 import { PrismaService } from "@/core/prisma/prisma.service";
 import { toEventDetail, toEventSummary } from "@/modules/events/event.mapper";
 import type {
-  CategoryDto,
   EventDetailDto,
   EventFiltersDto,
   EventListQueryDto,
   EventListResponse,
+  EventSummaryDto,
 } from "@ticket-booking/types";
 import { eventDetailSelect } from "./event-detail.source";
 import {
@@ -96,7 +98,11 @@ export class EventsService {
     });
 
     if (!event) {
-      throw new NotFoundException(`Event with id "${id}" was not found`);
+      throw new ProblemException({
+        status: 404,
+        code: INTERNAL_ERROR_CODE.EVENT_NOT_FOUND,
+        detail: `Event with id "${id}" was not found.`,
+      });
     }
 
     return toEventDetail(event, now);
@@ -114,7 +120,7 @@ export class EventsService {
     return { cities: toCityFilterOptions(venues.map(({ city }) => city)) };
   }
 
-  async findFeatured(now: Date = new Date()): Promise<EventSummarySource | null> {
+  async findFeatured(now: Date = new Date()): Promise<EventSummaryDto | null> {
     const placement = await this.prisma.eventPlacement.findFirst({
       where: {
         type: EventPlacementType.HOME_FEATURED,
@@ -125,10 +131,10 @@ export class EventsService {
       select: { event: { select: eventSummarySelect } },
     });
 
-    return placement?.event ?? null;
+    return placement?.event ? toEventSummary(placement.event, now) : null;
   }
 
-  async findHomeEvents(now: Date = new Date()): Promise<EventSummarySource[]> {
+  async findHomeEvents(now: Date = new Date()): Promise<EventSummaryDto[]> {
     const placements = await this.prisma.eventPlacement.findMany({
       where: {
         type: EventPlacementType.HOME_EVENTS,
@@ -139,32 +145,17 @@ export class EventsService {
       select: { event: { select: eventSummarySelect } },
     });
 
-    return placements.map(({ event }) => event);
+    return placements.map(({ event }) => toEventSummary(event, now));
   }
 
-  async findRecentAnnouncements(): Promise<EventSummarySource[]> {
-    return this.prisma.event.findMany({
+  async findRecentAnnouncements(now: Date = new Date()): Promise<EventSummaryDto[]> {
+    const events = await this.prisma.event.findMany({
       where: { status: EventStatus.PUBLISHED, publishedAt: { not: null } },
       orderBy: [{ publishedAt: "desc" }, { id: "asc" }],
       take: HOME_ANNOUNCEMENTS_LIMIT,
       select: eventSummarySelect,
     });
-  }
 
-  async findCategoriesWithCounts(): Promise<CategoryDto[]> {
-    const categories = await this.prisma.category.findMany({
-      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-      select: {
-        slug: true,
-        name: true,
-        _count: { select: { events: { where: { status: EventStatus.PUBLISHED } } } },
-      },
-    });
-
-    return categories.map(({ slug, name, _count }) => ({
-      slug: slug as CategoryDto["slug"],
-      name,
-      eventCount: _count.events,
-    }));
+    return events.map((event) => toEventSummary(event, now));
   }
 }

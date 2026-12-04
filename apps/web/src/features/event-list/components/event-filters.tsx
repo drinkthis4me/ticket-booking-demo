@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { CategorySlug } from "@ticket-booking/types";
+import type { CategorySlug, CityFilterOption } from "@ticket-booking/types";
 import { Button } from "@ticket-booking/ui/components/button";
 import { Label } from "@ticket-booking/ui/components/field";
 import {
@@ -20,7 +20,7 @@ import {
 } from "@ticket-booking/ui/components/sheet";
 
 import type { BrowseQuery } from "../lib/browse-query";
-import { BROWSE_CATEGORIES, BROWSE_CITIES } from "../lib/constants";
+import { BROWSE_CATEGORIES } from "../lib/constants";
 import { clearBrowseFilters, type BrowseQueryChanges } from "../lib/browse-url";
 import type { BrowseDateRange } from "@/lib/date/date-range";
 import { DateRange } from "./date-range";
@@ -48,6 +48,7 @@ function activeFilterCount(query: BrowseQuery): number {
 }
 
 interface FilterFieldsProps {
+  cities: ReadonlyArray<CityFilterOption>;
   draft: FilterDraft;
   idPrefix: string;
   onChange: (changes: FilterDraft) => void;
@@ -56,7 +57,7 @@ interface FilterFieldsProps {
 
 const ANY_FILTER_VALUE = "__any__";
 
-function FilterFields({ draft, idPrefix, onChange, onClear }: FilterFieldsProps) {
+function FilterFields({ cities, draft, idPrefix, onChange, onClear }: FilterFieldsProps) {
   return (
     <div className="space-y-6">
       <div>
@@ -73,12 +74,12 @@ function FilterFields({ draft, idPrefix, onChange, onClear }: FilterFieldsProps)
           <SelectTrigger id={`${idPrefix}-category`}>
             <SelectValue placeholder="Any category" />
           </SelectTrigger>
-          <SelectContent position="popper">
+          <SelectContent position="popper" className="z-41">
             <SelectGroup>
               <SelectItem value={ANY_FILTER_VALUE}>Any category</SelectItem>
               {BROWSE_CATEGORIES.map((category) => (
-                <SelectItem key={category.slug} value={category.slug}>
-                  {category.name}
+                <SelectItem key={category.value} value={category.value}>
+                  {category.label}
                 </SelectItem>
               ))}
             </SelectGroup>
@@ -97,12 +98,12 @@ function FilterFields({ draft, idPrefix, onChange, onClear }: FilterFieldsProps)
           <SelectTrigger id={`${idPrefix}-city`}>
             <SelectValue placeholder="Any city" />
           </SelectTrigger>
-          <SelectContent position="popper">
+          <SelectContent position="popper" className="z-41">
             <SelectGroup>
               <SelectItem value={ANY_FILTER_VALUE}>Any city</SelectItem>
-              {BROWSE_CITIES.map((city) => (
-                <SelectItem key={city} value={city}>
-                  {city}
+              {cities.map((city) => (
+                <SelectItem key={city.value} value={city.value}>
+                  {city.label}
                 </SelectItem>
               ))}
             </SelectGroup>
@@ -126,11 +127,12 @@ function FilterFields({ draft, idPrefix, onChange, onClear }: FilterFieldsProps)
 }
 
 interface EventFiltersProps {
+  cities: ReadonlyArray<CityFilterOption>;
   query: BrowseQuery;
   onChange: (changes: BrowseQueryChanges) => void;
 }
 
-export function EventFilters({ query, onChange }: EventFiltersProps) {
+export function EventFilters({ cities, query, onChange }: EventFiltersProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [draft, setDraft] = useState<FilterDraft>(() => draftFromQuery(query));
   const filterCount = activeFilterCount(query);
@@ -149,6 +151,7 @@ export function EventFilters({ query, onChange }: EventFiltersProps) {
       <div className="hidden md:block">
         <p className="type-title-2 mb-4">Filters</p>
         <FilterFields
+          cities={cities}
           draft={draftFromQuery(query)}
           idPrefix="rail-filter"
           onChange={(next) => onChange(changesFromDraft(next))}
@@ -176,6 +179,7 @@ export function EventFilters({ query, onChange }: EventFiltersProps) {
             </SheetHeader>
             <div className="mt-6 flex-1 overflow-y-auto">
               <FilterFields
+                cities={cities}
                 draft={draft}
                 idPrefix="sheet-filter"
                 onChange={setDraft}

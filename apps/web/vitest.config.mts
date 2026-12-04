@@ -7,7 +7,7 @@ export default defineConfig({
   test: {
     name: "web",
     environment: "happy-dom",
-    isolate: false,
+    pool: "vmThreads",
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
     setupFiles: ["./src/test/vitest.setup.ts"],
   },

@@ -1,4 +1,5 @@
-import { Logger, UnauthorizedException } from "@nestjs/common";
+import { Logger } from "@nestjs/common";
+import { ProblemException } from "@/common/problem/problem.exception";
 import type { PasswordHasher } from "@nestjs/authentication";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Prisma, type User } from "@/generated/prisma/client";
@@ -186,9 +187,11 @@ describe("CredentialsService", () => {
       usersService.findByIdForAuth.mockResolvedValue(null);
       passwordHasher.verify.mockResolvedValue(false);
 
-      await expect(service.changePassword("user-1", "current", "new password")).rejects.toThrow(
-        UnauthorizedException,
-      );
+      const error = await service
+        .changePassword("user-1", "current", "new password")
+        .catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(ProblemException);
+      expect((error as ProblemException).problem.code).toBe("INVALID_CURRENT_PASSWORD");
 
       expect(passwordHasher.verify).toHaveBeenCalledWith("current", undefined);
       expect(usersService.updateUserPasswordHash).not.toHaveBeenCalled();
@@ -199,9 +202,11 @@ describe("CredentialsService", () => {
       usersService.findByIdForAuth.mockResolvedValue(authUser);
       passwordHasher.verify.mockResolvedValue(false);
 
-      await expect(service.changePassword("user-1", "wrong", "new password")).rejects.toThrow(
-        UnauthorizedException,
-      );
+      const error = await service
+        .changePassword("user-1", "wrong", "new password")
+        .catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(ProblemException);
+      expect((error as ProblemException).problem.code).toBe("INVALID_CURRENT_PASSWORD");
 
       expect(usersService.updateUserPasswordHash).not.toHaveBeenCalled();
     });

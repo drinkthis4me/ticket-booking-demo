@@ -6,7 +6,10 @@ import { FetchError } from "ofetch";
 
 import { apiRequest } from "@/lib/api/http";
 
-export type EventDetailResult = { status: "ready"; data: EventDetailDto } | { status: "not_found" };
+export type EventDetailResult =
+  | { status: "ready"; data: EventDetailDto }
+  | { status: "not_found" }
+  | { status: "error"; message: string };
 
 function isNotFound(err: unknown): boolean {
   return err instanceof FetchError && err.response?.status === 404;
@@ -27,7 +30,13 @@ export async function loadEventDetail(id: string): Promise<EventDetailResult> {
 
     const response = await apiRequest<EventDetailDto>(`/events/${id}`);
 
-    return { status: "ready", data: eventDetailSchema.parse(response) };
+    const parsedResponse = eventDetailSchema.safeParse(response);
+
+    if (!parsedResponse.success) {
+      return { status: "error", message: "Unexpected return from server." };
+    }
+
+    return { status: "ready", data: parsedResponse.data };
   } catch (err) {
     if (!isNotFound(err)) {
       throw err;

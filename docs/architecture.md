@@ -31,8 +31,11 @@ A modular monolith. Boring but bulletproof.
 | ------------ | ----------------------------------------- |
 | Auth         | Authentication and user sessions          |
 | Events       | Event listing and event details           |
+| Catalog      | Curated events for homepage               |
 | Venues       | Venue and seat layout                     |
-| Inventory    | Seat availability and seat holds          |
+| Inventory    | Ticket availability                       |
+| Seat-Map     | Seat availability in SVG                  |
+| Seat-Holds   | Seat holds management                     |
 | Bookings     | Booking and order lifecycle               |
 | Payments     | Payment integration (simulated initially) |
 | Waiting Room | Admission control for popular events      |
@@ -54,5 +57,5 @@ These logical modules can be extracted into independent microservices if needs a
 | Load testing  | k6                    | Simulate concurrent buyers  |
 
 - PostgreSQL + Prisma for ACID transaction.
-- Redis for temporary seat holding. (`SET hold:{eventId}:{seatId} {userId} NX EX 600`)
+- Redis for temporary seat holding. (`SET ticket:hold:{eventId}:{eventSeatId} {holdId} NX EX 600`)
 - BullMQ for processing payment-related background tasks and cleaning up abandoned bookings.

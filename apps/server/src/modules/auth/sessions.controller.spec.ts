@@ -1,4 +1,4 @@
-import { NotFoundException } from "@nestjs/common";
+import { ProblemException } from "@/common/problem/problem.exception";
 import { SessionService, SignInService, type SessionRecord } from "@nestjs/authentication";
 import { Test } from "@nestjs/testing";
 import { request } from "node:http";
@@ -94,9 +94,9 @@ describe("SessionsController", () => {
       const { controller, sessionService } = createController();
       sessionService.revoke.mockResolvedValue(false);
 
-      await expect(controller.revoke("user-1", "session-2")).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
+      const error = await controller.revoke("user-1", "session-2").catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(ProblemException);
+      expect((error as ProblemException).problem.code).toBe("SESSION_NOT_FOUND");
     });
 
     it("accepts a base64url session id through the route", async () => {

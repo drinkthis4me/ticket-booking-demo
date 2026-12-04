@@ -1,4 +1,8 @@
-import type { EventDetailDto, EventSectionDto, TicketAvailabilityDto } from "@ticket-booking/types";
+import type {
+  EventDetailDto,
+  SectionInventoryDto,
+  TicketAvailabilityDto,
+} from "@ticket-booking/types";
 
 /**
  * Event-detail formatting. Dates always render in the venue's IANA time zone so
@@ -81,7 +85,7 @@ export type SectionAvailabilityState =
   | { kind: "status"; variant: TicketAvailabilityDto; label: string }
   | { kind: "count"; label: string; remaining: number };
 
-export function sectionAvailabilityLabel(section: EventSectionDto): SectionAvailabilityState {
+export function sectionAvailabilityLabel(section: SectionInventoryDto): SectionAvailabilityState {
   if (section.availability === "sold_out") {
     return { kind: "status", variant: "sold_out" as const, label: "Sold out" };
   }
@@ -118,5 +122,5 @@ export function eventMetaDescription(event: EventDetailDto) {
   const fallback = `${event.title} at ${event.venue.name} in ${formatVenueCity(event.venue)}.`;
   const description = event.description.trim() || fallback;
 
-  return description.length > 160 ? `${description.slice(0, 157).trimEnd()}…` : description;
+  return description.length > 160 ? `${description.slice(0, 157).trimEnd()}...` : description;
 }

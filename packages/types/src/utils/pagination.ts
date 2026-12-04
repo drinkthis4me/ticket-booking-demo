@@ -4,33 +4,56 @@ import { preprocessEmptyValue } from "./preprocess-empty-value";
 export const MAX_PAGE_SIZE = 100;
 export const DEFAULT_PAGE_SIZE = 20;
 
-export const pageQuerySchema: z.ZodPreprocess<
+// Reusable type for query params preprocessed and defaulted to a coerced number
+export type QueryCoercedNumberSchema = z.ZodPreprocess<
   z.ZodDefault<z.ZodCoercedNumber<unknown>>,
   unknown
-> = z.preprocess(preprocessEmptyValue, z.coerce.number().int().min(1).default(1));
+>;
 
-export const pageSizeQuerySchema: z.ZodPreprocess<z.ZodDefault<z.ZodCoercedNumber<unknown>>> =
-  z.preprocess(
-    preprocessEmptyValue,
-    z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
-  );
+export const pageQuerySchema: QueryCoercedNumberSchema = z.preprocess(
+  preprocessEmptyValue,
+  z.coerce.number().int().min(1).default(1),
+);
 
-// For incoming query parameters
-export const paginationQuerySchema: z.ZodObject<{
+export const pageSizeQuerySchema: QueryCoercedNumberSchema = z.preprocess(
+  preprocessEmptyValue,
+  z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
+);
+
+// --- Incoming Query Params ---
+
+export interface PaginationQueryDto {
+  page: number;
+  pageSize: number;
+}
+
+export type PaginationQueryShape = {
   page: typeof pageQuerySchema;
   pageSize: typeof pageSizeQuerySchema;
-}> = z.object({
+};
+
+export const paginationQuerySchema: z.ZodObject<PaginationQueryShape> = z.object({
   page: pageQuerySchema,
   pageSize: pageSizeQuerySchema,
 });
 
-// For outgoing pagination metadata (strict numbers, no silent default)
-export const paginationMetaSchema: z.ZodObject<{
+// --- Outgoing Pagination Metadata (strict numbers, no silent default) ---
+
+export interface PaginationMetaDto {
+  page: number;
+  pageSize: number;
+  totalItems: number;
+  totalPages: number;
+}
+
+export type PaginationMetaShape = {
   page: z.ZodInt;
   pageSize: z.ZodInt;
   totalItems: z.ZodInt;
   totalPages: z.ZodInt;
-}> = z.object({
+};
+
+export const paginationMetaSchema: z.ZodObject<PaginationMetaShape> = z.object({
   page: z.int().min(1),
   pageSize: z.int().min(1).max(MAX_PAGE_SIZE),
   totalItems: z.int().min(0),

@@ -2,13 +2,21 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import * as nextNavigation from "next/navigation";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { browseNowIso, browseQuery, makeBrowsePagination } from "@/test/fixtures/browse";
+import { browseQuery } from "@/test/fixtures/browse";
 
 const { pushMock } = vi.hoisted(() => ({ pushMock: vi.fn() }));
 
 vi.mock("@ticket-booking/ui/components/select", async () => import("@/test/mocks/select"));
 
-import { BrowseEventsClient } from "./browse-events-client";
+import { BrowseNavigationProvider } from "./lib/browse-navigation";
+import { ConnectedEventFilters } from "./components/connected-event-filters";
+import { ConnectedSearchField } from "./components/connected-search-field";
+import { ConnectedSortControls } from "./components/connected-sort-controls";
+
+const CITIES = [
+  { value: "Taipei", label: "Taipei" },
+  { value: "Kaohsiung", label: "Kaohsiung" },
+];
 
 function chooseSelectOption(trigger: HTMLElement, optionName: string): void {
   fireEvent.click(trigger);
@@ -22,20 +30,18 @@ function chooseSelectOption(trigger: HTMLElement, optionName: string): void {
   fireEvent.click(within(root).getByRole("option", { name: optionName }));
 }
 
-function renderClient(query: typeof browseQuery = browseQuery) {
+function renderHarness(query: typeof browseQuery = browseQuery) {
   return render(
-    <BrowseEventsClient
-      query={query}
-      initialEvents={[]}
-      pagination={makeBrowsePagination({ totalItems: 0, totalPages: 0 })}
-      nowIso={browseNowIso}
-      status="ready"
-      summary={<h1>All events</h1>}
-    />,
+    <BrowseNavigationProvider query={query}>
+      <ConnectedSearchField />
+      <ConnectedSortControls />
+      <ConnectedEventFilters cities={CITIES} query={query} />
+      <ConnectedEventFilters cities={CITIES} query={query} />
+    </BrowseNavigationProvider>,
   );
 }
 
-describe("BrowseEventsClient navigation", () => {
+describe("BrowseNavigationProvider + connected controls", () => {
   beforeEach(() => {
     pushMock.mockReset();
     vi.spyOn(nextNavigation, "useRouter").mockReturnValue({
@@ -53,7 +59,7 @@ describe("BrowseEventsClient navigation", () => {
   });
 
   it("pushes a page-reset href when sorting changes", () => {
-    renderClient();
+    renderHarness();
 
     chooseSelectOption(screen.getByLabelText("Sort"), "Title");
 
@@ -62,18 +68,19 @@ describe("BrowseEventsClient navigation", () => {
   });
 
   it("pushes a trimmed search term and never includes a page marker", () => {
-    renderClient();
+    renderHarness();
 
     fireEvent.change(screen.getByLabelText("Search events, artists, venues"), {
       target: { value: "  harbor lights  " },
     });
     fireEvent.click(screen.getByRole("button", { name: "Search" }));
 
+    expect(pushMock).toHaveBeenCalledTimes(1);
     expect(pushMock).toHaveBeenCalledWith("/events?search=harbor+lights");
   });
 
-  it("pushes a category filter change from the desktop filter rail", () => {
-    renderClient();
+  it("pushes a category filter change from the filter rail", () => {
+    renderHarness();
 
     const categorySelect = screen.getAllByLabelText("Category")[0]!;
 
@@ -82,8 +89,8 @@ describe("BrowseEventsClient navigation", () => {
     expect(pushMock).toHaveBeenCalledWith("/events?category=comedy");
   });
 
-  it("pushes a city filter change from the desktop filter rail", () => {
-    renderClient();
+  it("pushes a city filter change from the filter rail", () => {
+    renderHarness();
 
     const citySelect = screen.getAllByLabelText("City")[0]!;
 
@@ -93,7 +100,7 @@ describe("BrowseEventsClient navigation", () => {
   });
 
   it("pushes a bare href when clear-all removes every filter", () => {
-    renderClient({
+    renderHarness({
       ...browseQuery,
       category: "comedy",
       city: "Norfolk, VA",

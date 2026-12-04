@@ -1,4 +1,5 @@
-import { Logger, UnauthorizedException } from "@nestjs/common";
+import { Logger } from "@nestjs/common";
+import { ProblemException } from "@/common/problem/problem.exception";
 import type {
   EmailVerificationService,
   SessionRecord,
@@ -151,9 +152,11 @@ describe("AuthController", () => {
       const { controller, credentialsService, signInService } = createController();
       credentialsService.verify.mockResolvedValue(null);
 
-      await expect(
-        controller.signIn({ email: user.email, password: "wrong" }),
-      ).rejects.toBeInstanceOf(UnauthorizedException);
+      const error = await controller
+        .signIn({ email: user.email, password: "wrong" })
+        .catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(ProblemException);
+      expect((error as ProblemException).problem.code).toBe("INVALID_CREDENTIALS");
 
       expect(signInService.signIn).not.toHaveBeenCalled();
     });
@@ -161,10 +164,12 @@ describe("AuthController", () => {
     it("rejects an unverified account without creating a session", async () => {
       const { controller, credentialsService, signInService } = createController();
       credentialsService.verify.mockResolvedValue({ ...user, emailVerified: false });
-      const result = controller.signIn({ email: user.email, password: "correct horse" });
+      const error = await controller
+        .signIn({ email: user.email, password: "correct horse" })
+        .catch((e: unknown) => e);
 
-      await expect(result).rejects.toBeInstanceOf(UnauthorizedException);
-      await expect(result).rejects.toThrow("Invalid email or password");
+      expect(error).toBeInstanceOf(ProblemException);
+      expect((error as ProblemException).problem.code).toBe("INVALID_CREDENTIALS");
 
       expect(signInService.signIn).not.toHaveBeenCalled();
     });
@@ -202,15 +207,20 @@ describe("AuthController", () => {
     it("does not revoke sessions when the current password is wrong", async () => {
       const { controller, credentialsService, signInService, sessionService } = createController();
       credentialsService.changePassword.mockRejectedValue(
-        new UnauthorizedException("Current password is incorrect"),
+        new ProblemException({
+          status: 401,
+          code: "INVALID_CURRENT_PASSWORD",
+          detail: "Current password is incorrect.",
+        }),
       );
 
-      await expect(
-        controller.changePassword("user-1", currentSession, {
+      const error = await controller
+        .changePassword("user-1", currentSession, {
           currentPassword: "wrong",
           newPassword: "new password",
-        }),
-      ).rejects.toBeInstanceOf(UnauthorizedException);
+        })
+        .catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(ProblemException);
 
       expect(sessionService.revokeAll).not.toHaveBeenCalled();
       expect(signInService.rotateSession).not.toHaveBeenCalled();

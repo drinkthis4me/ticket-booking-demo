@@ -6,6 +6,8 @@ import { RequestMethod, StandardSchemaValidationPipe, VersioningType } from "@ne
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { API_PREFIX, API_VERSION, setupSwagger } from "./core/swagger/swagger.setup";
 import { HEALTH_PATH } from "./modules/health/health.controller";
+import { ProblemDetailsFilter } from "./common/problem/problem-details.filter";
+import { createValidationProblemException } from "./common/problem/validation";
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -19,7 +21,12 @@ async function bootstrap() {
     exclude: [{ path: HEALTH_PATH, method: RequestMethod.GET }],
   });
   app.enableShutdownHooks();
-  app.useGlobalPipes(new StandardSchemaValidationPipe());
+  app.useGlobalFilters(new ProblemDetailsFilter());
+  app.useGlobalPipes(
+    new StandardSchemaValidationPipe({
+      exceptionFactory: (issues) => createValidationProblemException(issues),
+    }),
+  );
   app.enableCsrfProtection({ trustedOrigins: [config.appUrl] });
   app.enableVersioning({
     type: VersioningType.URI,

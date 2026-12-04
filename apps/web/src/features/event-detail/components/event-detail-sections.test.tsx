@@ -1,4 +1,4 @@
-import type { EventSectionDto } from "@ticket-booking/types";
+import type { SectionInventoryDto } from "@ticket-booking/types";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -6,56 +6,16 @@ import { makeEventSection } from "@/test/fixtures/event-detail";
 
 import { EventDetailSections } from "./event-detail-sections";
 
-const noTicketActions = { reminderEnabled: false, waitlistEnabled: false };
-
 const actionCases: Array<{
-  availability: EventSectionDto["availability"];
-  ticketing: typeof noTicketActions;
+  availability: SectionInventoryDto["availability"];
   label: string;
   disabled: boolean;
 }> = [
-  {
-    availability: "available",
-    ticketing: noTicketActions,
-    label: "Select",
-    disabled: false,
-  },
-  {
-    availability: "low",
-    ticketing: noTicketActions,
-    label: "Select",
-    disabled: false,
-  },
-  {
-    availability: "sold_out",
-    ticketing: { reminderEnabled: false, waitlistEnabled: true },
-    label: "Join waitlist",
-    disabled: false,
-  },
-  {
-    availability: "sold_out",
-    ticketing: noTicketActions,
-    label: "Sold out",
-    disabled: true,
-  },
-  {
-    availability: "not_available",
-    ticketing: { reminderEnabled: true, waitlistEnabled: false },
-    label: "Set reminder",
-    disabled: false,
-  },
-  {
-    availability: "not_available",
-    ticketing: noTicketActions,
-    label: "Not available",
-    disabled: true,
-  },
-  {
-    availability: "temporarily_unavailable",
-    ticketing: { reminderEnabled: true, waitlistEnabled: true },
-    label: "Unavailable",
-    disabled: true,
-  },
+  { availability: "available", label: "Select", disabled: false },
+  { availability: "low", label: "Select", disabled: false },
+  { availability: "sold_out", label: "Sold out", disabled: true },
+  { availability: "not_available", label: "Not available", disabled: true },
+  { availability: "temporarily_unavailable", label: "Unavailable", disabled: true },
 ];
 
 function makeSections(count: number) {
@@ -64,10 +24,8 @@ function makeSections(count: number) {
   );
 }
 
-function renderSections(sections: EventSectionDto[], ticketing = noTicketActions) {
-  return render(
-    <EventDetailSections sections={sections} currencyCode="USD" ticketing={ticketing} />,
-  );
+function renderSections(sections: SectionInventoryDto[]) {
+  return render(<EventDetailSections sections={sections} currencyCode="USD" />);
 }
 
 function rows() {
@@ -113,8 +71,8 @@ describe("EventDetailSections", () => {
 
   it.each(actionCases)(
     "renders $availability action as $label with disabled=$disabled",
-    ({ availability, ticketing, label, disabled }) => {
-      renderSections([makeEventSection(0, { name: "Test section", availability })], ticketing);
+    ({ availability, label, disabled }) => {
+      renderSections([makeEventSection(0, { name: "Test section", availability })]);
 
       const row = rows()[0];
 

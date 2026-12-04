@@ -6,9 +6,11 @@ import { FetchError } from "ofetch";
 import { Button } from "@ticket-booking/ui/components/button";
 import { Field, FieldMessage, Label } from "@ticket-booking/ui/components/field";
 import { Input } from "@ticket-booking/ui/components/input";
+import { INTERNAL_ERROR_CODE } from "@ticket-booking/types";
 import { validateEmail } from "@/features/auth/lib/auth-validation";
 import { useCountDown } from "@/hooks/use-count-down";
 import { clientApiRequest } from "@/lib/api/client-http";
+import { getProblemDetails } from "@/lib/api/problem";
 import { routes } from "@/lib/routes";
 import { textLinkClassName } from "@/lib/styles";
 
@@ -56,9 +58,15 @@ export function VerifyEmail({ token }: VerifyEmailProps) {
       } catch (error) {
         if (controller.signal.aborted) return;
 
-        if (error instanceof FetchError && error.status === 400) {
-          setStatus("expired");
-          return;
+        if (error instanceof FetchError) {
+          const problem = getProblemDetails(error);
+          const code = problem?.code;
+          const status = problem?.status ?? error.status ?? error.statusCode;
+
+          if (code === INTERNAL_ERROR_CODE.INVALID_OR_EXPIRED_VERIFICATION_LINK || status === 400) {
+            setStatus("expired");
+            return;
+          }
         }
 
         setStatus("error");

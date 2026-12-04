@@ -1,4 +1,4 @@
-import type { EventDetailDto, EventSectionDto } from "@ticket-booking/types";
+import type { EventDetailDto, SectionInventoryDto } from "@ticket-booking/types";
 
 /** Deterministic event-detail DTO fixtures. No clock or random values. */
 
@@ -11,8 +11,8 @@ function sectionId(index: number) {
 
 export function makeEventSection(
   index = 0,
-  overrides: Partial<EventSectionDto> = {},
-): EventSectionDto {
+  overrides: Partial<SectionInventoryDto> = {},
+): SectionInventoryDto {
   return {
     id: sectionId(index),
     name: "Orchestra",
@@ -23,7 +23,7 @@ export function makeEventSection(
   };
 }
 
-export const eventDetailSections: EventSectionDto[] = [
+export const eventDetailSections: SectionInventoryDto[] = [
   makeEventSection(0, { name: "Orchestra", priceMinor: 6400, availability: "available" }),
   makeEventSection(1, {
     name: "Mezzanine",
@@ -68,27 +68,22 @@ export const eventDetail: EventDetailDto = {
     },
   },
   ticketing: {
-    availability: "available",
     onSaleAt: "2027-02-01T10:00:00-05:00",
     startingPriceMinor: 6400,
     currencyCode: "USD",
     minTicketsPerOrder: 1,
     maxTicketsPerOrder: 8,
-    waitlistEnabled: false,
-    reminderEnabled: false,
   },
-  sections: eventDetailSections,
 };
 
 export type EventDetailOverrides = Omit<
   Partial<EventDetailDto>,
-  "ticketing" | "venue" | "category" | "images" | "sections"
+  "ticketing" | "venue" | "category" | "images"
 > & {
   ticketing?: Partial<EventDetailDto["ticketing"]>;
   venue?: Partial<EventDetailDto["venue"]>;
   category?: Partial<EventDetailDto["category"]>;
   images?: EventDetailDto["images"];
-  sections?: EventDetailDto["sections"];
 };
 
 export function makeEventDetail(overrides: EventDetailOverrides = {}): EventDetailDto {
@@ -99,6 +94,5 @@ export function makeEventDetail(overrides: EventDetailOverrides = {}): EventDeta
     venue: { ...eventDetail.venue, ...overrides.venue },
     images: overrides.images ?? eventDetail.images,
     ticketing: { ...eventDetail.ticketing, ...overrides.ticketing },
-    sections: overrides.sections ?? eventDetail.sections,
   };
 }
