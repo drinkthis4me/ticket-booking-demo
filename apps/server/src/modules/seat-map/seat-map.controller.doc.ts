@@ -15,7 +15,7 @@ export function GetSeatMapDoc() {
     ApiOperation({
       summary: "Get event seat map",
       description:
-        "Return the venue seat map for a published event with an active sales window. The response includes venue layout, map elements, sections, seats, price tiers, and a point-in-time availability snapshot. Availability is informational; hold/purchase APIs are authoritative.",
+        "Return the venue seat map for a published event with an active sales window. The response includes event summary, venue layout, map elements, sections, seats, price tiers, and a point-in-time availability snapshot. Each seat includes a stable physical seatId and an eventSeatId for reserve/checkout when the seat is offered for this event. Availability is informational; hold/purchase APIs are authoritative.",
     }),
     ApiOkResponse({
       content: { "application/json": { schema: responseRef("SeatMap") } },

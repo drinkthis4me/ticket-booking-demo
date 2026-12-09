@@ -34,6 +34,7 @@ const CURATED_SLUGS = new Set([
   "harvest-music-festival",
   "comedy-in-the-park",
   "the-last-encore",
+  "cuvillies-chamber-recital",
 ]);
 
 /** Generated slugs end in a two-digit sequence; curated slugs never do. */
@@ -74,7 +75,7 @@ describe("createSeedPlan", () => {
     expect(categories.map((category) => category.sortOrder)).toEqual([1, 2, 3, 4, 5]);
   });
 
-  it("builds three venues with ordered sections that reference them", () => {
+  it("builds four venues with ordered sections that reference them", () => {
     const { venues, sections } = makePlan();
     const venueIds = new Set(venues.map((venue) => venue.id));
 
@@ -82,11 +83,11 @@ describe("createSeedPlan", () => {
       "Kaohsiung Exhibition Center",
       "Grand Theater",
       "National Stadium",
+      "Cuvillies Theater",
     ]);
-    expect(venues).toHaveLength(3);
-    expect(sections).toHaveLength(19);
+    expect(venues).toHaveLength(4);
+    expect(sections).toHaveLength(29);
     expect(sections.every((section) => venueIds.has(section.venueId))).toBe(true);
-    expect(sections.every((section) => section.mapPath !== null)).toBe(true);
 
     const sectionsByVenue = new Map<string, string[]>();
     const ordersByVenue = new Map<string, number[]>();
@@ -121,6 +122,39 @@ describe("createSeedPlan", () => {
       "East Stand",
       "South Stand",
     ]);
+    expect(sectionsByVenue.get("Cuvillies Theater")).toEqual([
+      "Floor",
+      "Middle Lodge",
+      "Left Parterre Box",
+      "Left Ring 1",
+      "Left Ring 2",
+      "Left Ring 3",
+      "Right Parterre Box",
+      "Right Ring 1",
+      "Right Ring 2",
+      "Right Ring 3",
+    ]);
+
+    // Grid venues have section map shapes/labels; the floorplan-sourced Cuvillies venue does not.
+    const cuvillies = venues.find((venue) => venue.name === "Cuvillies Theater")!;
+    const cuvilliesSections = sections.filter((section) => section.venueId === cuvillies.id);
+    expect(
+      sections
+        .filter((section) => section.venueId !== cuvillies.id)
+        .every(
+          (section) =>
+            section.mapPath !== null && section.labelX !== null && section.labelY !== null,
+        ),
+    ).toBe(true);
+    expect(
+      cuvilliesSections.every(
+        (section) =>
+          section.description === "" &&
+          section.mapPath === null &&
+          section.labelX === null &&
+          section.labelY === null,
+      ),
+    ).toBe(true);
 
     for (const orders of ordersByVenue.values()) {
       expect([...orders].sort((a, b) => a - b)).toEqual(orders.map((_, index) => index + 1));
@@ -136,8 +170,8 @@ describe("createSeedPlan", () => {
     const venueById = new Map(plan.venues.map((venue) => [venue.id, venue]));
     const sectionById = new Map(plan.sections.map((section) => [section.id, section]));
 
-    expect(plan.seats).toHaveLength(8352);
-    expect(plan.sections.every((section) => section.mapPath !== null)).toBe(true);
+    expect(plan.seats).toHaveLength(8877);
+    expect(plan.sections.filter((section) => section.mapPath !== null)).toHaveLength(19);
 
     const theater = plan.venues.find((venue) => venue.name === "Grand Theater")!;
     const theaterSections = plan.sections.filter((section) => section.venueId === theater.id);
@@ -174,7 +208,53 @@ describe("createSeedPlan", () => {
       ["C1", "C2", "C3", "C4", "C5"].map((name) => seatCountsByTheaterSection.get(name)),
     ).toEqual([120, 120, 120, 120, 120]);
 
-    expect(plan.mapElements).toHaveLength(5);
+    const cuvillies = plan.venues.find((venue) => venue.name === "Cuvillies Theater")!;
+    expect(cuvillies.slug).toBe("cuvillies-theater");
+    expect(cuvillies.capacity).toBe(525);
+    expect(cuvillies.mapWidth).toBe(292);
+    expect(cuvillies.mapHeight).toBe(318);
+    expect(cuvillies.address).toBe("Residenzstraße 1, 80333 München-Altstadt-Lehel, Germany");
+    expect(cuvillies.city).toBe("Munich");
+    expect(cuvillies.region).toBe("München");
+    expect(cuvillies.postalCode).toBe("80331");
+    expect(cuvillies.mapUrl).toBe("https://www.residenz-muenchen.de");
+    expect(cuvillies.transitNote).toBe(
+      "Underground or suburban rail to Marienplatz or Odeonsplatz, a bus to Odeonsplatz, or a tram to Nationaltheater.",
+    );
+    expect(cuvillies.accessibilityContact).toBe(
+      "https://www.residenz-muenchen.de/englisch/tourist/index.htm",
+    );
+
+    const cuvilliesSections = plan.sections.filter((section) => section.venueId === cuvillies.id);
+    const seatCountsByCuvilliesSection = new Map<string, number>();
+    for (const seat of plan.seats) {
+      const section = sectionById.get(seat.sectionId);
+      if (!section || section.venueId !== cuvillies.id) continue;
+      seatCountsByCuvilliesSection.set(
+        section.name,
+        (seatCountsByCuvilliesSection.get(section.name) ?? 0) + 1,
+      );
+    }
+    expect(cuvilliesSections.map((section) => section.name)).toEqual([
+      "Floor",
+      "Middle Lodge",
+      "Left Parterre Box",
+      "Left Ring 1",
+      "Left Ring 2",
+      "Left Ring 3",
+      "Right Parterre Box",
+      "Right Ring 1",
+      "Right Ring 2",
+      "Right Ring 3",
+    ]);
+    expect(
+      cuvilliesSections.map((section) => seatCountsByCuvilliesSection.get(section.name)),
+    ).toEqual([224, 11, 35, 37, 37, 36, 35, 37, 37, 36]);
+    expect([...seatCountsByCuvilliesSection.values()].reduce((sum, count) => sum + count, 0)).toBe(
+      525,
+    );
+
+    expect(plan.mapElements).toHaveLength(6);
     const elementsByVenue = new Map<string, SeedPlan["mapElements"]>();
     for (const element of plan.mapElements) {
       const venueName = venueById.get(element.venueId)!.name;
@@ -190,6 +270,20 @@ describe("createSeedPlan", () => {
     expect(elementsByVenue.get("National Stadium")?.map((element) => element.type)).toEqual([
       "PITCH",
     ]);
+
+    const cuvilliesElements = elementsByVenue.get("Cuvillies Theater") ?? [];
+    expect(cuvilliesElements).toHaveLength(1);
+    expect(cuvilliesElements[0]).toMatchObject({
+      type: "OTHER",
+      name: "Outline",
+      sortOrder: 1,
+      x: null,
+      y: null,
+      width: null,
+      height: null,
+    });
+    expect(cuvilliesElements[0]?.mapPath).toEqual(expect.any(String));
+    expect(cuvilliesElements[0]?.mapPath?.startsWith("M")).toBe(true);
   });
 
   it("applies accessible seat overrides at the configured natural keys", () => {
@@ -226,6 +320,7 @@ describe("createSeedPlan", () => {
         "A4",
         "A4",
       ],
+      "Cuvillies Theater": ["12163", "12164"],
     });
     expect(
       plan.seats.every(
@@ -237,13 +332,47 @@ describe("createSeedPlan", () => {
     ).toBe(true);
   });
 
+  it("applies Cuvillies floorplan seat type rules", () => {
+    const plan = makePlan();
+    const cuvillies = plan.venues.find((venue) => venue.name === "Cuvillies Theater")!;
+    const sectionById = new Map(plan.sections.map((section) => [section.id, section]));
+    const cuvilliesSeats = plan.seats.filter(
+      (seat) => sectionById.get(seat.sectionId)?.venueId === cuvillies.id,
+    );
+
+    expect(cuvilliesSeats).toHaveLength(525);
+
+    const vipSeats = cuvilliesSeats.filter((seat) => seat.seatType === SeatType.VIP);
+    const accessibleSeats = cuvilliesSeats.filter((seat) => seat.seatType === SeatType.ACCESSIBLE);
+    const standardSeats = cuvilliesSeats.filter((seat) => seat.seatType === SeatType.STANDARD);
+
+    expect(vipSeats).toHaveLength(60);
+    expect(vipSeats.every((seat) => sectionById.get(seat.sectionId)?.name === "Floor")).toBe(true);
+    expect(new Set(vipSeats.map((seat) => seat.rowLabel))).toEqual(new Set(["A", "B", "C", "D"]));
+    expect(vipSeats.filter((seat) => seat.rowLabel === "A")).toHaveLength(15);
+    expect(vipSeats.filter((seat) => seat.rowLabel === "B")).toHaveLength(14);
+    expect(vipSeats.filter((seat) => seat.rowLabel === "C")).toHaveLength(15);
+    expect(vipSeats.filter((seat) => seat.rowLabel === "D")).toHaveLength(16);
+
+    expect(accessibleSeats.map((seat) => `${seat.rowLabel}-${seat.seatNumber}`).sort()).toEqual([
+      "12-163",
+      "12-164",
+    ]);
+    expect(accessibleSeats.every((seat) => sectionById.get(seat.sectionId)?.name === "Floor")).toBe(
+      true,
+    );
+
+    expect(standardSeats).toHaveLength(463);
+    expect(vipSeats.length + accessibleSeats.length + standardSeats.length).toBe(525);
+  });
+
   it("builds at least 100 uniquely slugged events", () => {
     const plan = makePlan();
     const slugs = plan.events.map((event) => event.slug);
 
-    expect(slugs.length).toBeGreaterThanOrEqual(100);
+    expect(plan.events).toHaveLength(101);
     expect(new Set(slugs).size).toBe(slugs.length);
-    expect(CURATED_SLUGS.size).toBe(14);
+    expect(CURATED_SLUGS.size).toBe(15);
     expect(
       plan.events.every((event) => CURATED_SLUGS.has(event.slug) || /-\d{2}$/.test(event.slug)),
     ).toBe(true);
@@ -259,6 +388,7 @@ describe("createSeedPlan", () => {
     expect(bySlug.get("capital-derby")?.status).toBe(EventStatus.PUBLISHED);
     expect(bySlug.get("comedy-in-the-park")?.status).toBe(EventStatus.DRAFT);
     expect(bySlug.get("the-last-encore")?.status).toBe(EventStatus.CANCELLED);
+    expect(bySlug.get("cuvillies-chamber-recital")?.status).toBe(EventStatus.PUBLISHED);
     expect(bySlug.get("harvest-music-festival")?.endsAt.getTime()).toBeLessThan(NOW.getTime());
   });
 
@@ -417,6 +547,106 @@ describe("createSeedPlan", () => {
       NOW.getTime(),
     );
     expect(bySlug.get("comedy-in-the-park")!.publishedAt).toBeNull();
+  });
+
+  it("builds the Cuvillies demo event with six explicit price tiers and rule-based seat assignment", () => {
+    const plan = makePlan();
+    const event = plan.events.find((candidate) => candidate.slug === "cuvillies-chamber-recital");
+    const cuvillies = plan.venues.find((venue) => venue.name === "Cuvillies Theater")!;
+    const sectionById = new Map(plan.sections.map((section) => [section.id, section]));
+    const seatById = new Map(plan.seats.map((seat) => [seat.id, seat]));
+
+    expect(event).toBeDefined();
+    expect(event!.name).toBe("Cuvillies Chamber Recital");
+    expect(event!.categoryId).toBe(
+      plan.categories.find((category) => category.slug === "concerts")?.id,
+    );
+    expect(event!.venueId).toBe(cuvillies.id);
+    expect(event!.status).toBe(EventStatus.PUBLISHED);
+    expect(event!.currencyCode).toBe("EUR");
+    expect(event!.timeZone).toBe("Europe/Berlin");
+    expect(event!.publishedAt?.toISOString()).toBe("2026-06-05T02:00:00.000Z");
+    expect(event!.salesStartsAt?.toISOString()).toBe("2026-06-08T02:00:00.000Z");
+    expect(event!.salesEndsAt?.toISOString()).toBe("2026-07-14T15:59:00.000Z");
+    expect(event!.startsAt.toISOString()).toBe("2026-07-15T11:30:00.000Z");
+    expect(event!.endsAt.toISOString()).toBe("2026-07-15T13:30:00.000Z");
+    expect(event!.doorsAt.toISOString()).toBe("2026-07-15T10:45:00.000Z");
+
+    const tiers = plan.eventPriceTiers
+      .filter((tier) => tier.eventId === event!.id)
+      .sort((a, b) => a.sortOrder - b.sortOrder);
+    expect(tiers.map((tier) => [tier.name, tier.priceMinor, tier.sortOrder])).toEqual([
+      ["VIP", 18000, 1],
+      ["Premium Box/Ring (Rows 5-7)", 14000, 2],
+      ["Regular Floor", 11000, 3],
+      ["Box/Ring (Rows 1-4)", 8000, 4],
+      ["Middle Lodge", 6000, 5],
+      ["Accessible", 4500, 6],
+    ]);
+
+    const tierById = new Map(tiers.map((tier) => [tier.id, tier.name]));
+    const eventSeats = plan.eventSeats.filter((seat) => seat.eventId === event!.id);
+    expect(eventSeats).toHaveLength(525);
+
+    const countsByTier = new Map<string, number>();
+    for (const eventSeat of eventSeats) {
+      const tierName = tierById.get(eventSeat.priceTierId)!;
+      countsByTier.set(tierName, (countsByTier.get(tierName) ?? 0) + 1);
+
+      const seat = seatById.get(eventSeat.seatId)!;
+      const section = sectionById.get(seat.sectionId)!;
+      expect(section.venueId).toBe(cuvillies.id);
+
+      const isVipFloor = section.name === "Floor" && ["A", "B", "C", "D"].includes(seat.rowLabel);
+      const isAccessible =
+        section.name === "Floor" &&
+        seat.rowLabel === "12" &&
+        (seat.seatNumber === 163 || seat.seatNumber === 164);
+      const isBoxRing = [
+        "Left Parterre Box",
+        "Right Parterre Box",
+        "Left Ring 1",
+        "Left Ring 2",
+        "Left Ring 3",
+        "Right Ring 1",
+        "Right Ring 2",
+        "Right Ring 3",
+      ].includes(section.name);
+
+      if (isAccessible) {
+        expect(seat.seatType).toBe(SeatType.ACCESSIBLE);
+        expect(tierName).toBe("Accessible");
+      } else if (isVipFloor) {
+        expect(seat.seatType).toBe(SeatType.VIP);
+        expect(tierName).toBe("VIP");
+      } else if (isBoxRing && ["5", "6", "7"].includes(seat.rowLabel)) {
+        expect(tierName).toBe("Premium Box/Ring (Rows 5-7)");
+      } else if (section.name === "Floor") {
+        expect(seat.seatType).toBe(SeatType.STANDARD);
+        expect(tierName).toBe("Regular Floor");
+      } else if (isBoxRing && ["1", "2", "3", "4"].includes(seat.rowLabel)) {
+        expect(tierName).toBe("Box/Ring (Rows 1-4)");
+      } else if (section.name === "Middle Lodge") {
+        expect(tierName).toBe("Middle Lodge");
+      } else {
+        throw new Error(
+          `Unexpected Cuvillies seat assignment: ${section.name} ${seat.rowLabel}${seat.seatNumber}`,
+        );
+      }
+    }
+
+    expect(Object.fromEntries(countsByTier)).toEqual({
+      VIP: 60,
+      "Premium Box/Ring (Rows 5-7)": 120,
+      "Regular Floor": 162,
+      "Box/Ring (Rows 1-4)": 170,
+      "Middle Lodge": 11,
+      Accessible: 2,
+    });
+
+    // soldRatio 0.15 is applied but should leave some seats available.
+    expect(eventSeats.some((seat) => seat.status === EventSeatStatus.AVAILABLE)).toBe(true);
+    expect(eventSeats.some((seat) => seat.status === EventSeatStatus.SOLD)).toBe(true);
   });
 
   it("uses unique ids and references only rows present in the plan", () => {

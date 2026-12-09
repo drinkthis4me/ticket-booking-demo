@@ -31,6 +31,11 @@ export function eventHref(slug: string, id: string) {
   return `${routes.events}/${encodeURIComponent(slug)}-${id}`;
 }
 
+/** Seat selection page for one event: `/events/{slug}-{id}/seats`. */
+export function eventSeatsHref(slug: string, id: string) {
+  return `${eventHref(slug, id)}/seats`;
+}
+
 /** Detail page for one venue. */
 export function venueHref(slug: string) {
   return `${routes.venues}/${encodeURIComponent(slug)}`;

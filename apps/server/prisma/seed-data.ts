@@ -5,6 +5,7 @@ import {
   EventStatus,
   SeatType,
 } from "../src/generated/prisma/enums";
+import cuvilliesFloorplan from "./cuvillies-theater-floorplan.json";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -189,6 +190,66 @@ export type SeedPlan = {
     soldAt: Date | null;
   }>;
 };
+
+type CuvilliesFloorplan = typeof cuvilliesFloorplan;
+
+type CuvilliesSeatRuleContext = {
+  sectionName: string;
+  rowLabel: string;
+  seatNumber: number;
+};
+
+const CUVILLIES_VENUE_KEY = "cuvillies";
+const CUVILLIES_DEMO_EVENT_SLUG = "cuvillies-chamber-recital";
+
+function getCuvilliesSeatType(seat: CuvilliesSeatRuleContext): SeatType {
+  if (seat.sectionName === "Floor" && ["A", "B", "C", "D"].includes(seat.rowLabel)) {
+    return SeatType.VIP;
+  }
+  if (
+    seat.sectionName === "Floor" &&
+    seat.rowLabel === "12" &&
+    (seat.seatNumber === 163 || seat.seatNumber === 164)
+  ) {
+    return SeatType.ACCESSIBLE;
+  }
+  return SeatType.STANDARD;
+}
+
+function getCuvilliesPriceTierName(seat: CuvilliesSeatRuleContext, seatType: SeatType): string {
+  if (seatType === SeatType.ACCESSIBLE) return "Accessible";
+  if (seat.sectionName === "Floor" && ["A", "B", "C", "D"].includes(seat.rowLabel)) return "VIP";
+  const boxRingSections = new Set([
+    "Left Parterre Box",
+    "Right Parterre Box",
+    "Left Ring 1",
+    "Left Ring 2",
+    "Left Ring 3",
+    "Right Ring 1",
+    "Right Ring 2",
+    "Right Ring 3",
+  ]);
+  if (boxRingSections.has(seat.sectionName) && ["5", "6", "7"].includes(seat.rowLabel)) {
+    return "Premium Box/Ring (Rows 5-7)";
+  }
+  if (seat.sectionName === "Floor") return "Regular Floor";
+  if (boxRingSections.has(seat.sectionName) && ["1", "2", "3", "4"].includes(seat.rowLabel)) {
+    return "Box/Ring (Rows 1-4)";
+  }
+  if (seat.sectionName === "Middle Lodge") return "Middle Lodge";
+  throw new Error(
+    `Unhandled Cuvillies seat pricing rule for ${seat.sectionName} row ${seat.rowLabel}`,
+  );
+}
+
+const CUVILLIES_TIER_ORDER = [
+  { name: "VIP", priceMinor: 18000, sortOrder: 1 },
+  { name: "Premium Box/Ring (Rows 5-7)", priceMinor: 14000, sortOrder: 2 },
+  { name: "Regular Floor", priceMinor: 11000, sortOrder: 3 },
+  { name: "Box/Ring (Rows 1-4)", priceMinor: 8000, sortOrder: 4 },
+  { name: "Middle Lodge", priceMinor: 6000, sortOrder: 5 },
+  { name: "Accessible", priceMinor: 4500, sortOrder: 6 },
+] as const;
 
 const CATEGORIES = [
   { slug: "concerts", name: "Concerts", sortOrder: 1 },
@@ -1071,6 +1132,34 @@ const EVENTS: EventDefinition[] = [
     },
     soldRatio: 0.5,
   },
+  {
+    slug: CUVILLIES_DEMO_EVENT_SLUG,
+    name: "Cuvillies Chamber Recital",
+    subtitle: "An evening at the Residenz",
+    description:
+      "A chamber music recital in Munich's historic Cuvillies Theater, with reserved seating across the floor, boxes, rings, and middle lodge.",
+    category: "concerts",
+    venue: CUVILLIES_VENUE_KEY,
+    startsInDays: 30,
+    durationHours: 2,
+    doorsMinutesBefore: 45,
+    salesStartInDays: -7,
+    salesEndInDays: 29,
+    publishedDaysAgo: 10,
+    status: EventStatus.PUBLISHED,
+    currencyCode: "EUR",
+    timeZone: "Europe/Berlin",
+    cover: {
+      photo: "photo-1465847899084-d164df4dedc6",
+      alt: "Warmly lit classical concert hall interior.",
+    },
+    priceTiers: {
+      [SeatType.STANDARD]: 11000,
+      [SeatType.VIP]: 18000,
+      [SeatType.ACCESSIBLE]: 4500,
+    },
+    soldRatio: 0.15,
+  },
   ...buildGeneratedEvents(),
 ];
 
@@ -1095,7 +1184,7 @@ function hashToUnit(input: string): number {
 export function createSeedPlan(now: Date = new Date(), newId: () => string = randomUUID): SeedPlan {
   const categories = CATEGORIES.map((category) => ({ id: newId(), ...category }));
 
-  const venues = VENUES.map((venue) => ({
+  const venues: SeedPlan["venues"] = VENUES.map((venue) => ({
     id: newId(),
     slug: venue.slug,
     name: venue.name,
@@ -1111,14 +1200,36 @@ export function createSeedPlan(now: Date = new Date(), newId: () => string = ran
     mapHeight: venue.mapHeight ?? 700,
   }));
 
+  const venueByKey = new Map<string, SeedPlan["venues"][number]>();
+  VENUES.forEach((venue, index) => {
+    venueByKey.set(venue.key, venues[index]!);
+  });
+
   const sections: SeedPlan["sections"] = [];
   const seats: SeedPlan["seats"] = [];
   const mapElements: SeedPlan["mapElements"] = [];
-  const seatsByVenue = new Map<string, Array<{ id: string; key: string; seatType: SeatType }>>();
+  const seatsByVenue = new Map<
+    string,
+    Array<{
+      id: string;
+      key: string;
+      seatType: SeatType;
+      sectionName: string;
+      rowLabel: string;
+      seatNumber: number;
+    }>
+  >();
 
   VENUES.forEach((venue, venueIndex) => {
     const venueId = venues[venueIndex]!.id;
-    const venueSeats: Array<{ id: string; key: string; seatType: SeatType }> = [];
+    const venueSeats: Array<{
+      id: string;
+      key: string;
+      seatType: SeatType;
+      sectionName: string;
+      rowLabel: string;
+      seatNumber: number;
+    }> = [];
 
     for (const element of venue.mapElements) {
       mapElements.push({
@@ -1174,6 +1285,9 @@ export function createSeedPlan(now: Date = new Date(), newId: () => string = ran
             id: seat.id,
             key: `${venue.key}:${section.key}:${naturalKey}`,
             seatType,
+            sectionName: section.name,
+            rowLabel,
+            seatNumber,
           });
         }
       }
@@ -1181,6 +1295,101 @@ export function createSeedPlan(now: Date = new Date(), newId: () => string = ran
 
     seatsByVenue.set(venue.key, venueSeats);
   });
+
+  // Cuvillies Theater: explicit floorplan-sourced venue (not grid-generated).
+  {
+    const floorplan = cuvilliesFloorplan as CuvilliesFloorplan;
+    const venueId = newId();
+    const cuvilliesVenue = {
+      id: venueId,
+      slug: floorplan.venue.slug,
+      name: floorplan.venue.name,
+      address: floorplan.venue.address,
+      city: floorplan.venue.city,
+      region: floorplan.venue.region,
+      postalCode: floorplan.venue.postalCode,
+      mapUrl: floorplan.venue.mapUrl,
+      transitNote: floorplan.venue.transitNote,
+      accessibilityContact: floorplan.venue.accessibilityContact,
+      capacity: 525,
+      mapWidth: Math.ceil(floorplan.venue.mapWidth),
+      mapHeight: Math.ceil(floorplan.venue.mapHeight),
+    };
+    venues.push(cuvilliesVenue);
+    venueByKey.set(CUVILLIES_VENUE_KEY, cuvilliesVenue);
+
+    floorplan.outlinePaths.forEach((outline, index) => {
+      mapElements.push({
+        id: newId(),
+        venueId,
+        type: outline.type as "STAGE" | "PITCH" | "COURT" | "AISLE" | "ENTRANCE" | "OTHER",
+        name: "Outline",
+        sortOrder: index + 1,
+        mapPath: outline.d,
+        x: null,
+        y: null,
+        width: null,
+        height: null,
+      });
+    });
+
+    const sectionIdByName = new Map<string, string>();
+    floorplan.sections.forEach((section, index) => {
+      const sectionId = newId();
+      sectionIdByName.set(section.name, sectionId);
+      sections.push({
+        id: sectionId,
+        venueId,
+        name: section.name,
+        description: "",
+        sortOrder: index + 1,
+        mapPath: null,
+        labelX: null,
+        labelY: null,
+      });
+    });
+
+    const venueSeats: Array<{
+      id: string;
+      key: string;
+      seatType: SeatType;
+      sectionName: string;
+      rowLabel: string;
+      seatNumber: number;
+    }> = [];
+
+    for (const seat of floorplan.seats) {
+      const sectionId = sectionIdByName.get(seat.sectionName);
+      if (!sectionId) {
+        throw new Error(`Cuvillies floorplan references unknown section ${seat.sectionName}`);
+      }
+      const seatType = getCuvilliesSeatType({
+        sectionName: seat.sectionName,
+        rowLabel: seat.rowLabel,
+        seatNumber: seat.seatNumber,
+      });
+      const seatId = newId();
+      seats.push({
+        id: seatId,
+        sectionId,
+        rowLabel: seat.rowLabel,
+        seatNumber: seat.seatNumber,
+        seatType,
+        positionX: seat.positionX,
+        positionY: seat.positionY,
+      });
+      venueSeats.push({
+        id: seatId,
+        key: `${CUVILLIES_VENUE_KEY}:${seat.sectionId}:${seat.rowLabel}${seat.seatNumber}`,
+        seatType,
+        sectionName: seat.sectionName,
+        rowLabel: seat.rowLabel,
+        seatNumber: seat.seatNumber,
+      });
+    }
+
+    seatsByVenue.set(CUVILLIES_VENUE_KEY, venueSeats);
+  }
 
   const events: SeedPlan["events"] = [];
   const placements: SeedPlan["placements"] = [];
@@ -1195,8 +1404,7 @@ export function createSeedPlan(now: Date = new Date(), newId: () => string = ran
 
   for (const definition of EVENTS) {
     const category = categories.find(({ slug }) => slug === definition.category);
-    const venueIndex = VENUES.findIndex(({ key }) => key === definition.venue);
-    const venue = venues[venueIndex];
+    const venue = venueByKey.get(definition.venue);
     const venueSeats = seatsByVenue.get(definition.venue);
 
     if (!category || !venue || !venueSeats) {
@@ -1237,18 +1445,33 @@ export function createSeedPlan(now: Date = new Date(), newId: () => string = ran
     };
     events.push(event);
 
-    const tierIdBySeatType = new Map<SeatType, string>();
-    for (const tier of tierMeta) {
-      const id = newId();
-      tierIdBySeatType.set(tier.seatType, id);
-      eventPriceTiers.push({
-        id,
-        eventId: event.id,
-        name: tier.name,
-        description: null,
-        priceMinor: definition.priceTiers[tier.seatType],
-        sortOrder: tier.sortOrder,
-      });
+    const tierIdByName = new Map<string, string>();
+    if (definition.slug === CUVILLIES_DEMO_EVENT_SLUG) {
+      for (const tier of CUVILLIES_TIER_ORDER) {
+        const id = newId();
+        tierIdByName.set(tier.name, id);
+        eventPriceTiers.push({
+          id,
+          eventId: event.id,
+          name: tier.name,
+          description: null,
+          priceMinor: tier.priceMinor,
+          sortOrder: tier.sortOrder,
+        });
+      }
+    } else {
+      for (const tier of tierMeta) {
+        const id = newId();
+        tierIdByName.set(tier.name, id);
+        eventPriceTiers.push({
+          id,
+          eventId: event.id,
+          name: tier.name,
+          description: null,
+          priceMinor: definition.priceTiers[tier.seatType],
+          sortOrder: tier.sortOrder,
+        });
+      }
     }
 
     for (const placement of definition.placements ?? []) {
@@ -1273,9 +1496,25 @@ export function createSeedPlan(now: Date = new Date(), newId: () => string = ran
       const sold =
         soldRatio === 1 ||
         (soldRatio > 0 && hashToUnit(`${definition.slug}:${seat.key}`) < soldRatio);
-      const priceTierId = tierIdBySeatType.get(seat.seatType);
+
+      const tierName =
+        definition.slug === CUVILLIES_DEMO_EVENT_SLUG
+          ? getCuvilliesPriceTierName(
+              {
+                sectionName: seat.sectionName,
+                rowLabel: seat.rowLabel,
+                seatNumber: seat.seatNumber,
+              },
+              seat.seatType,
+            )
+          : tierMeta.find((tier) => tier.seatType === seat.seatType)?.name;
+
+      if (!tierName) {
+        throw new Error(`Missing price tier mapping for seat type ${seat.seatType}`);
+      }
+      const priceTierId = tierIdByName.get(tierName);
       if (!priceTierId) {
-        throw new Error(`Missing price tier for seat type ${seat.seatType}`);
+        throw new Error(`Missing price tier "${tierName}" for event ${definition.slug}`);
       }
 
       eventSeats.push({

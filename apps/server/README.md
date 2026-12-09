@@ -70,24 +70,24 @@ http://localhost:3001/api-json
 
 ### Events
 
-| Method | Endpoint          | Query Params                                                                                                                                                                         | Description                                                                                                                     |
-| ------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| GET    | `/catalog`        | -                                                                                                                                                                                    | Homepage curated content                                                                                                        |
-| GET    | `/events`         | `?category=concerts&city=taipei&search=Swift&sort=upcoming,-price&starts_after=2026-07-01T00%3A00%3A00%2B08%3A00&starts_before=2026-08-01T00%3A00%3A00%2B08%3A00&page=1&pageSize=20` | Filter, multi-sort (title, price, upcoming, recently_announced; `-` = descending), and paginate events. Defaults to `upcoming`. |
-| GET    | `/events/filters` | -                                                                                                                                                                                    | Dynamic filter options, currently cities with published events                                                                  |
-| GET    | `/events/:id`     | -                                                                                                                                                                                    | Event details                                                                                                                   |
+| Method | Endpoint                | Description                                                                                                                     |
+| ------ | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/catalog`              | Homepage curated content                                                                                                        |
+| GET    | `/events`               | Filter, multi-sort (title, price, upcoming, recently_announced; `-` = descending), and paginate events. Defaults to `upcoming`. |
+| GET    | `/events/filters`       | Dynamic filter options, currently cities with published events                                                                  |
+| GET    | `/events/:id`           | Event details                                                                                                                   |
+| GET    | `/events/:id/inventory` | Ticket inventory for the event                                                                                                  |
+| GET    | `/events/:id/seat-map`  | Event seat map                                                                                                                  |
 
 ### TODO
 
-| Method | Endpoint                   | Description           |
-| ------ | -------------------------- | --------------------- |
-| GET    | `/events/:id/availability` | Get seat availability |
-| GET    | `/events/:id/seat-map`     | Get seat map          |
-| POST   | `/events/:id/holds`        | Hold selected seats   |
-| GET    | `/holds/:id`               | Get hold details      |
-| DELETE | `/holds/:id`               | Release a hold        |
-| POST   | `/holds/:id/purchase`      | Purchase held seats   |
-| GET    | `/bookings/:id`            | Get booking details   |
+| Method | Endpoint              | Description         |
+| ------ | --------------------- | ------------------- |
+| POST   | `/events/:id/holds`   | Hold selected seats |
+| GET    | `/holds/:id`          | Get hold details    |
+| DELETE | `/holds/:id`          | Release a hold      |
+| POST   | `/holds/:id/purchase` | Purchase held seats |
+| GET    | `/bookings/:id`       | Get booking details |
 
 ## Password reset and email verification (development)
 

@@ -502,12 +502,12 @@ ticket:hold:event-123:eventSeat-003 → hold-789
 
 app/
 └── events/
-└── [slugAndId]/
-└── seats/
-└── page.tsx // Server Component
+    └── [slugAndId]/
+        └── seats/
+            └── page.tsx // Server Component
 
 features/
-└── seat-map/
+└── seat-selection/
 ├── seat-map.tsx // Client Component
 ├── seat-map-viewport.tsx
 ├── seat-map-section.tsx

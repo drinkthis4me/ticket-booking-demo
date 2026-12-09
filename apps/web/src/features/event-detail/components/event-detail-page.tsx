@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import type { EventDetailDto } from "@ticket-booking/types";
 
 import { EventDetailAbout } from "./event-detail-about";
-import { EventDetailBarCta } from "./event-detail-cta";
+import { EventDetailBarCta, EventDetailBarCtaFallback } from "./event-detail-cta";
 import { EventDetailBreadcrumb } from "./event-detail-breadcrumb";
 import { EventDetailFacts } from "./event-detail-facts";
 import { EventDetailHero } from "./event-detail-hero";
@@ -32,7 +32,9 @@ export function EventDetailPage({ event, sections }: EventDetailPageProps) {
         </div>
       </div>
 
-      <EventDetailBarCta event={event} />
+      <Suspense fallback={<EventDetailBarCtaFallback />}>
+        <EventDetailBarCta event={event} />
+      </Suspense>
     </div>
   );
 }

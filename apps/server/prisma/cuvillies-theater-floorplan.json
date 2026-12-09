@@ -1,0 +1,4782 @@
+{
+  "venue": {
+    "slug": "cuvillies-theater",
+    "name": "Cuvillies Theater",
+    "address": "Residenzstraße 1, 80333 München-Altstadt-Lehel, Germany",
+    "city": "Munich",
+    "region": "München",
+    "postalCode": "80331",
+    "mapUrl": "https://www.residenz-muenchen.de",
+    "transitNote": "Underground or suburban rail to Marienplatz or Odeonsplatz, a bus to Odeonsplatz, or a tram to Nationaltheater.",
+    "accessibilityContact": "https://www.residenz-muenchen.de/englisch/tourist/index.htm",
+    "capacity": 525,
+    "mapWidth": 291.04166,
+    "mapHeight": 317.5
+  },
+  "viewBox": "0 0 291.04166 317.5",
+  "sections": [
+    {
+      "name": "Floor"
+    },
+    {
+      "name": "Middle Lodge"
+    },
+    {
+      "name": "Left Parterre Box"
+    },
+    {
+      "name": "Left Ring 1"
+    },
+    {
+      "name": "Left Ring 2"
+    },
+    {
+      "name": "Left Ring 3"
+    },
+    {
+      "name": "Right Parterre Box"
+    },
+    {
+      "name": "Right Ring 1"
+    },
+    {
+      "name": "Right Ring 2"
+    },
+    {
+      "name": "Right Ring 3"
+    }
+  ],
+  "seats": [
+    {
+      "id": "A-1",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "A",
+      "seatNumber": 1,
+      "positionX": 94.4,
+      "positionY": 70.57
+    },
+    {
+      "id": "A-3",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "A",
+      "seatNumber": 3,
+      "positionX": 100.68,
+      "positionY": 71.99
+    },
+    {
+      "id": "A-5",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "A",
+      "seatNumber": 5,
+      "positionX": 106.98,
+      "positionY": 73.22
+    },
+    {
+      "id": "A-7",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "A",
+      "seatNumber": 7,
+      "positionX": 113.13,
+      "positionY": 74.05
+    },
+    {
+      "id": "A-9",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "A",
+      "seatNumber": 9,
+      "positionX": 119.55,
+      "positionY": 74.89
+    },
+    {
+      "id": "A-11",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "A",
+      "seatNumber": 11,
+      "positionX": 125.73,
+      "positionY": 75.21
+    },
+    {
+      "id": "A-13",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "A",
+      "seatNumber": 13,
+      "positionX": 132.19,
+      "positionY": 75.38
+    },
+    {
+      "id": "A-15",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "A",
+      "seatNumber": 15,
+      "positionX": 138.44,
+      "positionY": 75.47
+    },
+    {
+      "id": "A-14",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "A",
+      "seatNumber": 14,
+      "positionX": 144.54,
+      "positionY": 75.47
+    },
+    {
+      "id": "A-12",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "A",
+      "seatNumber": 12,
+      "positionX": 150.81,
+      "positionY": 75.3
+    },
+    {
+      "id": "A-10",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "A",
+      "seatNumber": 10,
+      "positionX": 157.28,
+      "positionY": 74.81
+    },
+    {
+      "id": "A-8",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "A",
+      "seatNumber": 8,
+      "positionX": 163.43,
+      "positionY": 74.21
+    },
+    {
+      "id": "A-6",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "A",
+      "seatNumber": 6,
+      "positionX": 169.71,
+      "positionY": 73.03
+    },
+    {
+      "id": "A-4",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "A",
+      "seatNumber": 4,
+      "positionX": 175.96,
+      "positionY": 72
+    },
+    {
+      "id": "A-2",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "A",
+      "seatNumber": 2,
+      "positionX": 182.04,
+      "positionY": 70.39
+    },
+    {
+      "id": "B-16",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "B",
+      "seatNumber": 16,
+      "positionX": 178.91,
+      "positionY": 80.21
+    },
+    {
+      "id": "B-18",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "B",
+      "seatNumber": 18,
+      "positionX": 172.23,
+      "positionY": 81.61
+    },
+    {
+      "id": "B-20",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "B",
+      "seatNumber": 20,
+      "positionX": 165.88,
+      "positionY": 82.67
+    },
+    {
+      "id": "B-22",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "B",
+      "seatNumber": 22,
+      "positionX": 159.72,
+      "positionY": 83.6
+    },
+    {
+      "id": "B-24",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "B",
+      "seatNumber": 24,
+      "positionX": 153.5,
+      "positionY": 84.08
+    },
+    {
+      "id": "B-26",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "B",
+      "seatNumber": 26,
+      "positionX": 147.45,
+      "positionY": 84.52
+    },
+    {
+      "id": "B-28",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "B",
+      "seatNumber": 28,
+      "positionX": 141.28,
+      "positionY": 84.59
+    },
+    {
+      "id": "B-29",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "B",
+      "seatNumber": 29,
+      "positionX": 135.09,
+      "positionY": 84.8
+    },
+    {
+      "id": "B-27",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "B",
+      "seatNumber": 27,
+      "positionX": 128.58,
+      "positionY": 84.52
+    },
+    {
+      "id": "B-25",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "B",
+      "seatNumber": 25,
+      "positionX": 122.23,
+      "positionY": 84.26
+    },
+    {
+      "id": "B-23",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "B",
+      "seatNumber": 23,
+      "positionX": 116.14,
+      "positionY": 83.73
+    },
+    {
+      "id": "B-21",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "B",
+      "seatNumber": 21,
+      "positionX": 109.79,
+      "positionY": 82.67
+    },
+    {
+      "id": "B-19",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "B",
+      "seatNumber": 19,
+      "positionX": 103.5,
+      "positionY": 81.7
+    },
+    {
+      "id": "B-17",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "B",
+      "seatNumber": 17,
+      "positionX": 97.33,
+      "positionY": 80.84
+    },
+    {
+      "id": "C-31",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "C",
+      "seatNumber": 31,
+      "positionX": 95.24,
+      "positionY": 90.61
+    },
+    {
+      "id": "C-33",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "C",
+      "seatNumber": 33,
+      "positionX": 101.82,
+      "positionY": 91.87
+    },
+    {
+      "id": "C-35",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "C",
+      "seatNumber": 35,
+      "positionX": 108.21,
+      "positionY": 93.52
+    },
+    {
+      "id": "C-37",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "C",
+      "seatNumber": 37,
+      "positionX": 114.18,
+      "positionY": 94.18
+    },
+    {
+      "id": "C-39",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "C",
+      "seatNumber": 39,
+      "positionX": 120.59,
+      "positionY": 95.18
+    },
+    {
+      "id": "C-41",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "C",
+      "seatNumber": 41,
+      "positionX": 126.99,
+      "positionY": 95.64
+    },
+    {
+      "id": "C-43",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "C",
+      "seatNumber": 43,
+      "positionX": 132.95,
+      "positionY": 95.9
+    },
+    {
+      "id": "C-44",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "C",
+      "seatNumber": 44,
+      "positionX": 139.43,
+      "positionY": 95.9
+    },
+    {
+      "id": "C-42",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "C",
+      "seatNumber": 42,
+      "positionX": 145.77,
+      "positionY": 95.76
+    },
+    {
+      "id": "C-40",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "C",
+      "seatNumber": 40,
+      "positionX": 151.86,
+      "positionY": 95.64
+    },
+    {
+      "id": "C-38",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "C",
+      "seatNumber": 38,
+      "positionX": 157.98,
+      "positionY": 95.18
+    },
+    {
+      "id": "C-36",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "C",
+      "seatNumber": 36,
+      "positionX": 164.03,
+      "positionY": 94.58
+    },
+    {
+      "id": "C-34",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "C",
+      "seatNumber": 34,
+      "positionX": 170.91,
+      "positionY": 93.78
+    },
+    {
+      "id": "C-32",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "C",
+      "seatNumber": 32,
+      "positionX": 177.26,
+      "positionY": 92.73
+    },
+    {
+      "id": "C-30",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "C",
+      "seatNumber": 30,
+      "positionX": 183.2,
+      "positionY": 91.42
+    },
+    {
+      "id": "D-46",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "D",
+      "seatNumber": 46,
+      "positionX": 185.8,
+      "positionY": 100.66
+    },
+    {
+      "id": "D-48",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "D",
+      "seatNumber": 48,
+      "positionX": 179.64,
+      "positionY": 102.52
+    },
+    {
+      "id": "D-50",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "D",
+      "seatNumber": 50,
+      "positionX": 173.38,
+      "positionY": 103.54
+    },
+    {
+      "id": "D-52",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "D",
+      "seatNumber": 52,
+      "positionX": 166.94,
+      "positionY": 104.9
+    },
+    {
+      "id": "D-54",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "D",
+      "seatNumber": 54,
+      "positionX": 160.59,
+      "positionY": 105.69
+    },
+    {
+      "id": "D-56",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "D",
+      "seatNumber": 56,
+      "positionX": 154.33,
+      "positionY": 105.97
+    },
+    {
+      "id": "D-58",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "D",
+      "seatNumber": 58,
+      "positionX": 148.16,
+      "positionY": 106.75
+    },
+    {
+      "id": "D-60",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "D",
+      "seatNumber": 60,
+      "positionX": 141.95,
+      "positionY": 106.98
+    },
+    {
+      "id": "D-59",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "D",
+      "seatNumber": 59,
+      "positionX": 135.72,
+      "positionY": 106.91
+    },
+    {
+      "id": "D-57",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "D",
+      "seatNumber": 57,
+      "positionX": 129.31,
+      "positionY": 106.97
+    },
+    {
+      "id": "D-55",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "D",
+      "seatNumber": 55,
+      "positionX": 123.16,
+      "positionY": 106.48
+    },
+    {
+      "id": "D-53",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "D",
+      "seatNumber": 53,
+      "positionX": 117.2,
+      "positionY": 106.08
+    },
+    {
+      "id": "D-51",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "D",
+      "seatNumber": 51,
+      "positionX": 110.85,
+      "positionY": 105.43
+    },
+    {
+      "id": "D-49",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "D",
+      "seatNumber": 49,
+      "positionX": 104.39,
+      "positionY": 104.55
+    },
+    {
+      "id": "D-47",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "D",
+      "seatNumber": 47,
+      "positionX": 98.16,
+      "positionY": 103.53
+    },
+    {
+      "id": "D-45",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "D",
+      "seatNumber": 45,
+      "positionX": 92.1,
+      "positionY": 101.62
+    },
+    {
+      "id": "1-1",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "1",
+      "seatNumber": 1,
+      "positionX": 96.38,
+      "positionY": 113.52
+    },
+    {
+      "id": "1-3",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "1",
+      "seatNumber": 3,
+      "positionX": 103.06,
+      "positionY": 114.69
+    },
+    {
+      "id": "1-5",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "1",
+      "seatNumber": 5,
+      "positionX": 109.28,
+      "positionY": 116.07
+    },
+    {
+      "id": "1-7",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "1",
+      "seatNumber": 7,
+      "positionX": 115.46,
+      "positionY": 117.05
+    },
+    {
+      "id": "1-9",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "1",
+      "seatNumber": 9,
+      "positionX": 121.71,
+      "positionY": 117.54
+    },
+    {
+      "id": "1-11",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "1",
+      "seatNumber": 11,
+      "positionX": 127.92,
+      "positionY": 117.88
+    },
+    {
+      "id": "1-13",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "1",
+      "seatNumber": 13,
+      "positionX": 134.26,
+      "positionY": 118.27
+    },
+    {
+      "id": "1-15",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "1",
+      "seatNumber": 15,
+      "positionX": 140.4,
+      "positionY": 118.45
+    },
+    {
+      "id": "1-14",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "1",
+      "seatNumber": 14,
+      "positionX": 146.83,
+      "positionY": 118.4
+    },
+    {
+      "id": "1-12",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "1",
+      "seatNumber": 12,
+      "positionX": 152.92,
+      "positionY": 118.13
+    },
+    {
+      "id": "1-10",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "1",
+      "seatNumber": 10,
+      "positionX": 158.96,
+      "positionY": 117.48
+    },
+    {
+      "id": "1-8",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "1",
+      "seatNumber": 8,
+      "positionX": 165.5,
+      "positionY": 117.07
+    },
+    {
+      "id": "1-6",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "1",
+      "seatNumber": 6,
+      "positionX": 171.91,
+      "positionY": 116.01
+    },
+    {
+      "id": "1-4",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "1",
+      "seatNumber": 4,
+      "positionX": 177.79,
+      "positionY": 115.22
+    },
+    {
+      "id": "1-2",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "1",
+      "seatNumber": 2,
+      "positionX": 184.03,
+      "positionY": 113.74
+    },
+    {
+      "id": "2-16",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "2",
+      "seatNumber": 16,
+      "positionX": 178.08,
+      "positionY": 124.84
+    },
+    {
+      "id": "2-18",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "2",
+      "seatNumber": 18,
+      "positionX": 171.44,
+      "positionY": 125.53
+    },
+    {
+      "id": "2-20",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "2",
+      "seatNumber": 20,
+      "positionX": 165.36,
+      "positionY": 126.86
+    },
+    {
+      "id": "2-22",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "2",
+      "seatNumber": 22,
+      "positionX": 159.53,
+      "positionY": 127.39
+    },
+    {
+      "id": "2-24",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "2",
+      "seatNumber": 24,
+      "positionX": 152.9,
+      "positionY": 128.42
+    },
+    {
+      "id": "2-26",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "2",
+      "seatNumber": 26,
+      "positionX": 146.65,
+      "positionY": 128.6
+    },
+    {
+      "id": "2-28",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "2",
+      "seatNumber": 28,
+      "positionX": 140.2,
+      "positionY": 128.9
+    },
+    {
+      "id": "2-29",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "2",
+      "seatNumber": 29,
+      "positionX": 134.21,
+      "positionY": 129.18
+    },
+    {
+      "id": "2-27",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "2",
+      "seatNumber": 27,
+      "positionX": 127.75,
+      "positionY": 128.59
+    },
+    {
+      "id": "2-25",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "2",
+      "seatNumber": 25,
+      "positionX": 121.59,
+      "positionY": 128.11
+    },
+    {
+      "id": "2-23",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "2",
+      "seatNumber": 23,
+      "positionX": 115.14,
+      "positionY": 127.99
+    },
+    {
+      "id": "2-21",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "2",
+      "seatNumber": 21,
+      "positionX": 108.92,
+      "positionY": 126.86
+    },
+    {
+      "id": "2-19",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "2",
+      "seatNumber": 19,
+      "positionX": 102.83,
+      "positionY": 126.06
+    },
+    {
+      "id": "2-17",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "2",
+      "seatNumber": 17,
+      "positionX": 96.63,
+      "positionY": 125
+    },
+    {
+      "id": "3-31",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "3",
+      "seatNumber": 31,
+      "positionX": 94.74,
+      "positionY": 134.13
+    },
+    {
+      "id": "3-33",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "3",
+      "seatNumber": 33,
+      "positionX": 101,
+      "positionY": 135.34
+    },
+    {
+      "id": "3-35",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "3",
+      "seatNumber": 35,
+      "positionX": 107.23,
+      "positionY": 136.65
+    },
+    {
+      "id": "3-37",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "3",
+      "seatNumber": 37,
+      "positionX": 113.5,
+      "positionY": 137.65
+    },
+    {
+      "id": "3-39",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "3",
+      "seatNumber": 39,
+      "positionX": 119.88,
+      "positionY": 138.38
+    },
+    {
+      "id": "3-43",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "3",
+      "seatNumber": 43,
+      "positionX": 132.55,
+      "positionY": 139.16
+    },
+    {
+      "id": "3-44",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "3",
+      "seatNumber": 44,
+      "positionX": 138.51,
+      "positionY": 139.04
+    },
+    {
+      "id": "3-42",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "3",
+      "seatNumber": 42,
+      "positionX": 144.7,
+      "positionY": 139.11
+    },
+    {
+      "id": "3-40",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "3",
+      "seatNumber": 40,
+      "positionX": 151.08,
+      "positionY": 138.9
+    },
+    {
+      "id": "3-38",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "3",
+      "seatNumber": 38,
+      "positionX": 157.15,
+      "positionY": 138.58
+    },
+    {
+      "id": "3-36",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "3",
+      "seatNumber": 36,
+      "positionX": 163.33,
+      "positionY": 137.52
+    },
+    {
+      "id": "3-34",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "3",
+      "seatNumber": 34,
+      "positionX": 169.85,
+      "positionY": 136.99
+    },
+    {
+      "id": "3-32",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "3",
+      "seatNumber": 32,
+      "positionX": 176.14,
+      "positionY": 135.61
+    },
+    {
+      "id": "3-30",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "3",
+      "seatNumber": 30,
+      "positionX": 182.22,
+      "positionY": 134.55
+    },
+    {
+      "id": "3-41",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "3",
+      "seatNumber": 41,
+      "positionX": 126.18,
+      "positionY": 138.71
+    },
+    {
+      "id": "4-46",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "4",
+      "seatNumber": 46,
+      "positionX": 178.9,
+      "positionY": 145.72
+    },
+    {
+      "id": "4-48",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "4",
+      "seatNumber": 48,
+      "positionX": 172.26,
+      "positionY": 146.41
+    },
+    {
+      "id": "4-50",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "4",
+      "seatNumber": 50,
+      "positionX": 166.17,
+      "positionY": 147.73
+    },
+    {
+      "id": "4-52",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "4",
+      "seatNumber": 52,
+      "positionX": 160.35,
+      "positionY": 148.26
+    },
+    {
+      "id": "4-54",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "4",
+      "seatNumber": 54,
+      "positionX": 153.72,
+      "positionY": 149.3
+    },
+    {
+      "id": "4-56",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "4",
+      "seatNumber": 56,
+      "positionX": 147.47,
+      "positionY": 149.47
+    },
+    {
+      "id": "4-58",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "4",
+      "seatNumber": 58,
+      "positionX": 141.02,
+      "positionY": 149.78
+    },
+    {
+      "id": "4-57",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "4",
+      "seatNumber": 57,
+      "positionX": 135.03,
+      "positionY": 150.06
+    },
+    {
+      "id": "4-55",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "4",
+      "seatNumber": 55,
+      "positionX": 128.57,
+      "positionY": 149.46
+    },
+    {
+      "id": "4-53",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "4",
+      "seatNumber": 53,
+      "positionX": 122.4,
+      "positionY": 148.98
+    },
+    {
+      "id": "4-51",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "4",
+      "seatNumber": 51,
+      "positionX": 115.96,
+      "positionY": 148.86
+    },
+    {
+      "id": "4-49",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "4",
+      "seatNumber": 49,
+      "positionX": 109.74,
+      "positionY": 147.73
+    },
+    {
+      "id": "4-47",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "4",
+      "seatNumber": 47,
+      "positionX": 103.65,
+      "positionY": 146.94
+    },
+    {
+      "id": "4-45",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "4",
+      "seatNumber": 45,
+      "positionX": 97.45,
+      "positionY": 145.87
+    },
+    {
+      "id": "5-59",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "5",
+      "seatNumber": 59,
+      "positionX": 95.17,
+      "positionY": 154.88
+    },
+    {
+      "id": "5-61",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "5",
+      "seatNumber": 61,
+      "positionX": 101.44,
+      "positionY": 156.09
+    },
+    {
+      "id": "5-63",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "5",
+      "seatNumber": 63,
+      "positionX": 107.66,
+      "positionY": 157.4
+    },
+    {
+      "id": "5-65",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "5",
+      "seatNumber": 65,
+      "positionX": 113.93,
+      "positionY": 158.4
+    },
+    {
+      "id": "5-67",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "5",
+      "seatNumber": 67,
+      "positionX": 120.32,
+      "positionY": 159.13
+    },
+    {
+      "id": "5-71",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "5",
+      "seatNumber": 71,
+      "positionX": 132.98,
+      "positionY": 159.91
+    },
+    {
+      "id": "5-73",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "5",
+      "seatNumber": 73,
+      "positionX": 138.94,
+      "positionY": 159.78
+    },
+    {
+      "id": "5-72",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "5",
+      "seatNumber": 72,
+      "positionX": 145.14,
+      "positionY": 159.86
+    },
+    {
+      "id": "5-70",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "5",
+      "seatNumber": 70,
+      "positionX": 151.51,
+      "positionY": 159.65
+    },
+    {
+      "id": "5-68",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "5",
+      "seatNumber": 68,
+      "positionX": 157.59,
+      "positionY": 159.33
+    },
+    {
+      "id": "5-66",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "5",
+      "seatNumber": 66,
+      "positionX": 163.77,
+      "positionY": 158.27
+    },
+    {
+      "id": "5-64",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "5",
+      "seatNumber": 64,
+      "positionX": 170.29,
+      "positionY": 157.74
+    },
+    {
+      "id": "5-62",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "5",
+      "seatNumber": 62,
+      "positionX": 176.57,
+      "positionY": 156.36
+    },
+    {
+      "id": "5-60",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "5",
+      "seatNumber": 60,
+      "positionX": 182.65,
+      "positionY": 155.3
+    },
+    {
+      "id": "5-69",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "5",
+      "seatNumber": 69,
+      "positionX": 126.62,
+      "positionY": 159.46
+    },
+    {
+      "id": "6-74",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "6",
+      "seatNumber": 74,
+      "positionX": 179.28,
+      "positionY": 166.24
+    },
+    {
+      "id": "6-76",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "6",
+      "seatNumber": 76,
+      "positionX": 172.65,
+      "positionY": 166.93
+    },
+    {
+      "id": "6-78",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "6",
+      "seatNumber": 78,
+      "positionX": 166.56,
+      "positionY": 168.26
+    },
+    {
+      "id": "6-80",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "6",
+      "seatNumber": 80,
+      "positionX": 160.74,
+      "positionY": 168.79
+    },
+    {
+      "id": "6-82",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "6",
+      "seatNumber": 82,
+      "positionX": 154.11,
+      "positionY": 169.82
+    },
+    {
+      "id": "6-84",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "6",
+      "seatNumber": 84,
+      "positionX": 147.86,
+      "positionY": 170
+    },
+    {
+      "id": "6-86",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "6",
+      "seatNumber": 86,
+      "positionX": 141.4,
+      "positionY": 170.3
+    },
+    {
+      "id": "6-87",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "6",
+      "seatNumber": 87,
+      "positionX": 135.42,
+      "positionY": 170.58
+    },
+    {
+      "id": "6-85",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "6",
+      "seatNumber": 85,
+      "positionX": 128.96,
+      "positionY": 169.99
+    },
+    {
+      "id": "6-83",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "6",
+      "seatNumber": 83,
+      "positionX": 122.79,
+      "positionY": 169.51
+    },
+    {
+      "id": "6-81",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "6",
+      "seatNumber": 81,
+      "positionX": 116.35,
+      "positionY": 169.39
+    },
+    {
+      "id": "6-79",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "6",
+      "seatNumber": 79,
+      "positionX": 110.13,
+      "positionY": 168.26
+    },
+    {
+      "id": "6-77",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "6",
+      "seatNumber": 77,
+      "positionX": 104.04,
+      "positionY": 167.46
+    },
+    {
+      "id": "6-75",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "6",
+      "seatNumber": 75,
+      "positionX": 97.83,
+      "positionY": 166.4
+    },
+    {
+      "id": "7-88",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "7",
+      "seatNumber": 88,
+      "positionX": 175.68,
+      "positionY": 176.96
+    },
+    {
+      "id": "7-90",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "7",
+      "seatNumber": 90,
+      "positionX": 169.59,
+      "positionY": 178.28
+    },
+    {
+      "id": "7-92",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "7",
+      "seatNumber": 92,
+      "positionX": 163.77,
+      "positionY": 178.81
+    },
+    {
+      "id": "7-94",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "7",
+      "seatNumber": 94,
+      "positionX": 157.14,
+      "positionY": 179.85
+    },
+    {
+      "id": "7-96",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "7",
+      "seatNumber": 96,
+      "positionX": 150.89,
+      "positionY": 180.02
+    },
+    {
+      "id": "7-98",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "7",
+      "seatNumber": 98,
+      "positionX": 144.43,
+      "positionY": 180.33
+    },
+    {
+      "id": "7-100",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "7",
+      "seatNumber": 100,
+      "positionX": 138.45,
+      "positionY": 180.61
+    },
+    {
+      "id": "7-99",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "7",
+      "seatNumber": 99,
+      "positionX": 131.99,
+      "positionY": 180.01
+    },
+    {
+      "id": "7-87",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "7",
+      "seatNumber": 87,
+      "positionX": 125.82,
+      "positionY": 179.53
+    },
+    {
+      "id": "7-95",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "7",
+      "seatNumber": 95,
+      "positionX": 119.38,
+      "positionY": 179.41
+    },
+    {
+      "id": "7-93",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "7",
+      "seatNumber": 93,
+      "positionX": 113.16,
+      "positionY": 178.28
+    },
+    {
+      "id": "7-91",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "7",
+      "seatNumber": 91,
+      "positionX": 107.07,
+      "positionY": 177.49
+    },
+    {
+      "id": "7-89",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "7",
+      "seatNumber": 89,
+      "positionX": 100.86,
+      "positionY": 176.42
+    },
+    {
+      "id": "8-102",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "8",
+      "seatNumber": 102,
+      "positionX": 179.47,
+      "positionY": 186.86
+    },
+    {
+      "id": "8-104",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "8",
+      "seatNumber": 104,
+      "positionX": 172.84,
+      "positionY": 187.55
+    },
+    {
+      "id": "8-106",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "8",
+      "seatNumber": 106,
+      "positionX": 166.75,
+      "positionY": 188.87
+    },
+    {
+      "id": "8-108",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "8",
+      "seatNumber": 108,
+      "positionX": 160.93,
+      "positionY": 189.4
+    },
+    {
+      "id": "8-110",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "8",
+      "seatNumber": 110,
+      "positionX": 154.3,
+      "positionY": 190.44
+    },
+    {
+      "id": "8-112",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "8",
+      "seatNumber": 112,
+      "positionX": 148.05,
+      "positionY": 190.61
+    },
+    {
+      "id": "8-114",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "8",
+      "seatNumber": 114,
+      "positionX": 141.59,
+      "positionY": 190.92
+    },
+    {
+      "id": "8-113",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "8",
+      "seatNumber": 113,
+      "positionX": 135.61,
+      "positionY": 191.2
+    },
+    {
+      "id": "8-111",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "8",
+      "seatNumber": 111,
+      "positionX": 129.15,
+      "positionY": 190.6
+    },
+    {
+      "id": "8-109",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "8",
+      "seatNumber": 109,
+      "positionX": 122.98,
+      "positionY": 190.12
+    },
+    {
+      "id": "8-107",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "8",
+      "seatNumber": 107,
+      "positionX": 116.54,
+      "positionY": 190
+    },
+    {
+      "id": "8-105",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "8",
+      "seatNumber": 105,
+      "positionX": 110.32,
+      "positionY": 188.87
+    },
+    {
+      "id": "8-103",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "8",
+      "seatNumber": 103,
+      "positionX": 104.23,
+      "positionY": 188.08
+    },
+    {
+      "id": "8-101",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "8",
+      "seatNumber": 101,
+      "positionX": 98.02,
+      "positionY": 187.01
+    },
+    {
+      "id": "9-116",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "9",
+      "seatNumber": 116,
+      "positionX": 176.06,
+      "positionY": 197.37
+    },
+    {
+      "id": "9-118",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "9",
+      "seatNumber": 118,
+      "positionX": 169.97,
+      "positionY": 198.69
+    },
+    {
+      "id": "9-120",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "9",
+      "seatNumber": 120,
+      "positionX": 164.15,
+      "positionY": 199.22
+    },
+    {
+      "id": "9-122",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "9",
+      "seatNumber": 122,
+      "positionX": 157.52,
+      "positionY": 200.26
+    },
+    {
+      "id": "9-124",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "9",
+      "seatNumber": 124,
+      "positionX": 151.27,
+      "positionY": 200.43
+    },
+    {
+      "id": "9-126",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "9",
+      "seatNumber": 126,
+      "positionX": 144.81,
+      "positionY": 200.74
+    },
+    {
+      "id": "9-127",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "9",
+      "seatNumber": 127,
+      "positionX": 138.64,
+      "positionY": 200.5
+    },
+    {
+      "id": "9-125",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "9",
+      "seatNumber": 125,
+      "positionX": 132.37,
+      "positionY": 200.42
+    },
+    {
+      "id": "9-123",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "9",
+      "seatNumber": 123,
+      "positionX": 126.2,
+      "positionY": 199.94
+    },
+    {
+      "id": "9-121",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "9",
+      "seatNumber": 121,
+      "positionX": 119.76,
+      "positionY": 199.82
+    },
+    {
+      "id": "9-119",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "9",
+      "seatNumber": 119,
+      "positionX": 113.54,
+      "positionY": 198.69
+    },
+    {
+      "id": "9-117",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "9",
+      "seatNumber": 117,
+      "positionX": 107.45,
+      "positionY": 197.9
+    },
+    {
+      "id": "9-115",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "9",
+      "seatNumber": 115,
+      "positionX": 101.24,
+      "positionY": 196.83
+    },
+    {
+      "id": "10-128",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "10",
+      "seatNumber": 128,
+      "positionX": 179.37,
+      "positionY": 206.98
+    },
+    {
+      "id": "10-130",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "10",
+      "seatNumber": 130,
+      "positionX": 172.73,
+      "positionY": 207.67
+    },
+    {
+      "id": "10-132",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "10",
+      "seatNumber": 132,
+      "positionX": 166.64,
+      "positionY": 209
+    },
+    {
+      "id": "10-134",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "10",
+      "seatNumber": 134,
+      "positionX": 160.82,
+      "positionY": 209.52
+    },
+    {
+      "id": "10-136",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "10",
+      "seatNumber": 136,
+      "positionX": 154.19,
+      "positionY": 210.56
+    },
+    {
+      "id": "10-138",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "10",
+      "seatNumber": 138,
+      "positionX": 147.94,
+      "positionY": 210.73
+    },
+    {
+      "id": "10-140",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "10",
+      "seatNumber": 140,
+      "positionX": 141.49,
+      "positionY": 211.04
+    },
+    {
+      "id": "10-141",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "10",
+      "seatNumber": 141,
+      "positionX": 135.5,
+      "positionY": 211.32
+    },
+    {
+      "id": "10-139",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "10",
+      "seatNumber": 139,
+      "positionX": 129.04,
+      "positionY": 210.73
+    },
+    {
+      "id": "10-137",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "10",
+      "seatNumber": 137,
+      "positionX": 122.87,
+      "positionY": 210.25
+    },
+    {
+      "id": "10-135",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "10",
+      "seatNumber": 135,
+      "positionX": 116.43,
+      "positionY": 210.13
+    },
+    {
+      "id": "10-133",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "10",
+      "seatNumber": 133,
+      "positionX": 110.21,
+      "positionY": 209
+    },
+    {
+      "id": "10-131",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "10",
+      "seatNumber": 131,
+      "positionX": 104.12,
+      "positionY": 208.2
+    },
+    {
+      "id": "10-129",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "10",
+      "seatNumber": 129,
+      "positionX": 97.92,
+      "positionY": 207.14
+    },
+    {
+      "id": "11-142",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "11",
+      "seatNumber": 142,
+      "positionX": 176,
+      "positionY": 217.37
+    },
+    {
+      "id": "11-144",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "11",
+      "seatNumber": 144,
+      "positionX": 170.05,
+      "positionY": 218.43
+    },
+    {
+      "id": "11-146",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "11",
+      "seatNumber": 146,
+      "positionX": 163.71,
+      "positionY": 219.67
+    },
+    {
+      "id": "11-148",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "11",
+      "seatNumber": 148,
+      "positionX": 157.15,
+      "positionY": 220.19
+    },
+    {
+      "id": "11-150",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "11",
+      "seatNumber": 150,
+      "positionX": 151.47,
+      "positionY": 220.3
+    },
+    {
+      "id": "11-152",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "11",
+      "seatNumber": 152,
+      "positionX": 144.95,
+      "positionY": 220.61
+    },
+    {
+      "id": "11-154",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "11",
+      "seatNumber": 154,
+      "positionX": 138.52,
+      "positionY": 221.01
+    },
+    {
+      "id": "11-153",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "11",
+      "seatNumber": 153,
+      "positionX": 131.93,
+      "positionY": 220.87
+    },
+    {
+      "id": "11-151",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "11",
+      "seatNumber": 151,
+      "positionX": 125.76,
+      "positionY": 220.39
+    },
+    {
+      "id": "11-149",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "11",
+      "seatNumber": 149,
+      "positionX": 119.9,
+      "positionY": 219.88
+    },
+    {
+      "id": "11-147",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "11",
+      "seatNumber": 147,
+      "positionX": 113.1,
+      "positionY": 219.14
+    },
+    {
+      "id": "11-145",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "11",
+      "seatNumber": 145,
+      "positionX": 107.01,
+      "positionY": 218.35
+    },
+    {
+      "id": "11-143",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "11",
+      "seatNumber": 143,
+      "positionX": 100.8,
+      "positionY": 217.28
+    },
+    {
+      "id": "12-163",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "12",
+      "seatNumber": 163,
+      "positionX": 109.65,
+      "positionY": 228.9
+    },
+    {
+      "id": "12-155",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "12",
+      "seatNumber": 155,
+      "positionX": 116.51,
+      "positionY": 229.8
+    },
+    {
+      "id": "12-157",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "12",
+      "seatNumber": 157,
+      "positionX": 122.24,
+      "positionY": 230.46
+    },
+    {
+      "id": "12-159",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "12",
+      "seatNumber": 159,
+      "positionX": 128.84,
+      "positionY": 230.84
+    },
+    {
+      "id": "12-161",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "12",
+      "seatNumber": 161,
+      "positionX": 134.93,
+      "positionY": 230.84
+    },
+    {
+      "id": "12-162",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "12",
+      "seatNumber": 162,
+      "positionX": 141.81,
+      "positionY": 231.1
+    },
+    {
+      "id": "12-160",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "12",
+      "seatNumber": 160,
+      "positionX": 147.59,
+      "positionY": 230.77
+    },
+    {
+      "id": "12-158",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "12",
+      "seatNumber": 158,
+      "positionX": 154.12,
+      "positionY": 230.2
+    },
+    {
+      "id": "12-156",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "12",
+      "seatNumber": 156,
+      "positionX": 160,
+      "positionY": 229.47
+    },
+    {
+      "id": "12-164",
+      "sectionId": "section-floor",
+      "sectionName": "Floor",
+      "rowLabel": "12",
+      "seatNumber": 164,
+      "positionX": 167.09,
+      "positionY": 228.66
+    },
+    {
+      "id": "m-1",
+      "sectionId": "section-middle_lodge",
+      "sectionName": "Middle Lodge",
+      "rowLabel": "M",
+      "seatNumber": 1,
+      "positionX": 148.45,
+      "positionY": 265.63
+    },
+    {
+      "id": "m-2",
+      "sectionId": "section-middle_lodge",
+      "sectionName": "Middle Lodge",
+      "rowLabel": "M",
+      "seatNumber": 2,
+      "positionX": 142.22,
+      "positionY": 266.01
+    },
+    {
+      "id": "m-3",
+      "sectionId": "section-middle_lodge",
+      "sectionName": "Middle Lodge",
+      "rowLabel": "M",
+      "seatNumber": 3,
+      "positionX": 135.76,
+      "positionY": 266.1
+    },
+    {
+      "id": "m-4",
+      "sectionId": "section-middle_lodge",
+      "sectionName": "Middle Lodge",
+      "rowLabel": "M",
+      "seatNumber": 4,
+      "positionX": 129.28,
+      "positionY": 265.68
+    },
+    {
+      "id": "m-5",
+      "sectionId": "section-middle_lodge",
+      "sectionName": "Middle Lodge",
+      "rowLabel": "M",
+      "seatNumber": 5,
+      "positionX": 149.13,
+      "positionY": 272.29
+    },
+    {
+      "id": "m-6",
+      "sectionId": "section-middle_lodge",
+      "sectionName": "Middle Lodge",
+      "rowLabel": "M",
+      "seatNumber": 6,
+      "positionX": 142.51,
+      "positionY": 272.03
+    },
+    {
+      "id": "m-7",
+      "sectionId": "section-middle_lodge",
+      "sectionName": "Middle Lodge",
+      "rowLabel": "M",
+      "seatNumber": 7,
+      "positionX": 135.9,
+      "positionY": 272.29
+    },
+    {
+      "id": "m-8",
+      "sectionId": "section-middle_lodge",
+      "sectionName": "Middle Lodge",
+      "rowLabel": "M",
+      "seatNumber": 8,
+      "positionX": 129.56,
+      "positionY": 272.2
+    },
+    {
+      "id": "m-9",
+      "sectionId": "section-middle_lodge",
+      "sectionName": "Middle Lodge",
+      "rowLabel": "M",
+      "seatNumber": 9,
+      "positionX": 145.65,
+      "positionY": 278.18
+    },
+    {
+      "id": "m-10",
+      "sectionId": "section-middle_lodge",
+      "sectionName": "Middle Lodge",
+      "rowLabel": "M",
+      "seatNumber": 10,
+      "positionX": 139.08,
+      "positionY": 277.96
+    },
+    {
+      "id": "m-11",
+      "sectionId": "section-middle_lodge",
+      "sectionName": "Middle Lodge",
+      "rowLabel": "M",
+      "seatNumber": 11,
+      "positionX": 132.94,
+      "positionY": 277.86
+    },
+    {
+      "id": "pbl-7-1",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "7",
+      "seatNumber": 1,
+      "positionX": 64.69,
+      "positionY": 117.19
+    },
+    {
+      "id": "pbl-7-2",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "7",
+      "seatNumber": 2,
+      "positionX": 63.57,
+      "positionY": 111.51
+    },
+    {
+      "id": "pbl-7-3",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "7",
+      "seatNumber": 3,
+      "positionX": 62.76,
+      "positionY": 106.29
+    },
+    {
+      "id": "pbl-7-4",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "7",
+      "seatNumber": 4,
+      "positionX": 58.73,
+      "positionY": 117.33
+    },
+    {
+      "id": "pbl-7-5",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "7",
+      "seatNumber": 5,
+      "positionX": 58.02,
+      "positionY": 111.51
+    },
+    {
+      "id": "pbl-6-1",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "6",
+      "seatNumber": 1,
+      "positionX": 67.15,
+      "positionY": 139.55
+    },
+    {
+      "id": "pbl-6-2",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "6",
+      "seatNumber": 2,
+      "positionX": 66.93,
+      "positionY": 133.61
+    },
+    {
+      "id": "pbl-6-3",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "6",
+      "seatNumber": 3,
+      "positionX": 66.03,
+      "positionY": 127.66
+    },
+    {
+      "id": "pbl-6-4",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "6",
+      "seatNumber": 4,
+      "positionX": 61.37,
+      "positionY": 140.88
+    },
+    {
+      "id": "pbl-6-5",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "6",
+      "seatNumber": 5,
+      "positionX": 60.66,
+      "positionY": 134.61
+    },
+    {
+      "id": "pbl-5-1",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "5",
+      "seatNumber": 1,
+      "positionX": 68.25,
+      "positionY": 164.16
+    },
+    {
+      "id": "pbl-5-2",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "5",
+      "seatNumber": 2,
+      "positionX": 67.99,
+      "positionY": 158.08
+    },
+    {
+      "id": "pbl-5-3",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "5",
+      "seatNumber": 3,
+      "positionX": 67.99,
+      "positionY": 150.67
+    },
+    {
+      "id": "pbl-5-4",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "5",
+      "seatNumber": 4,
+      "positionX": 62.17,
+      "positionY": 165.49
+    },
+    {
+      "id": "pbl-5-5",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "5",
+      "seatNumber": 5,
+      "positionX": 62.17,
+      "positionY": 158.61
+    },
+    {
+      "id": "pbl-4-1",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "4",
+      "seatNumber": 1,
+      "positionX": 68.92,
+      "positionY": 187.89
+    },
+    {
+      "id": "pbl-4-2",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "4",
+      "seatNumber": 2,
+      "positionX": 68.25,
+      "positionY": 181.36
+    },
+    {
+      "id": "pbl-4-3",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "4",
+      "seatNumber": 3,
+      "positionX": 67.72,
+      "positionY": 175.28
+    },
+    {
+      "id": "pbl-4-4",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "4",
+      "seatNumber": 4,
+      "positionX": 62.17,
+      "positionY": 189.3
+    },
+    {
+      "id": "pbl-4-5",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "4",
+      "seatNumber": 5,
+      "positionX": 62.33,
+      "positionY": 182.51
+    },
+    {
+      "id": "pbl-3-1",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "3",
+      "seatNumber": 1,
+      "positionX": 70.48,
+      "positionY": 210.79
+    },
+    {
+      "id": "pbl-3-2",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "3",
+      "seatNumber": 2,
+      "positionX": 69.42,
+      "positionY": 204.26
+    },
+    {
+      "id": "pbl-3-3",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "3",
+      "seatNumber": 3,
+      "positionX": 68.57,
+      "positionY": 197.98
+    },
+    {
+      "id": "pbl-3-4",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "3",
+      "seatNumber": 4,
+      "positionX": 65.23,
+      "positionY": 214.35
+    },
+    {
+      "id": "pbl-3-5",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "3",
+      "seatNumber": 5,
+      "positionX": 64.09,
+      "positionY": 207.5
+    },
+    {
+      "id": "pbl-2-1",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "2",
+      "seatNumber": 1,
+      "positionX": 79.39,
+      "positionY": 234.69
+    },
+    {
+      "id": "pbl-2-2",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "2",
+      "seatNumber": 2,
+      "positionX": 75.56,
+      "positionY": 229
+    },
+    {
+      "id": "pbl-2-3",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "2",
+      "seatNumber": 3,
+      "positionX": 72.68,
+      "positionY": 223.64
+    },
+    {
+      "id": "pbl-2-4",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "2",
+      "seatNumber": 4,
+      "positionX": 73.95,
+      "positionY": 237.89
+    },
+    {
+      "id": "pbl-2-5",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "2",
+      "seatNumber": 5,
+      "positionX": 70.78,
+      "positionY": 232.88
+    },
+    {
+      "id": "pbl-1-1",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "1",
+      "seatNumber": 1,
+      "positionX": 107.1,
+      "positionY": 250.93
+    },
+    {
+      "id": "pbl-1-2",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "1",
+      "seatNumber": 2,
+      "positionX": 100.65,
+      "positionY": 249.66
+    },
+    {
+      "id": "pbl-1-3",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "1",
+      "seatNumber": 3,
+      "positionX": 93.61,
+      "positionY": 247.72
+    },
+    {
+      "id": "pbl-1-4",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "1",
+      "seatNumber": 4,
+      "positionX": 108.08,
+      "positionY": 257.03
+    },
+    {
+      "id": "pbl-1-5",
+      "sectionId": "section-parterre_box_left",
+      "sectionName": "Left Parterre Box",
+      "rowLabel": "1",
+      "seatNumber": 5,
+      "positionX": 100.39,
+      "positionY": 255.53
+    },
+    {
+      "id": "r1l-7-1",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "7",
+      "seatNumber": 1,
+      "positionX": 51.3,
+      "positionY": 118.58
+    },
+    {
+      "id": "r1l-7-2",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "7",
+      "seatNumber": 2,
+      "positionX": 50.17,
+      "positionY": 112.91
+    },
+    {
+      "id": "r1l-7-3",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "7",
+      "seatNumber": 3,
+      "positionX": 49.18,
+      "positionY": 106.67
+    },
+    {
+      "id": "r1l-7-4",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "7",
+      "seatNumber": 4,
+      "positionX": 45.34,
+      "positionY": 118.73
+    },
+    {
+      "id": "r1l-7-5",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "7",
+      "seatNumber": 5,
+      "positionX": 44.63,
+      "positionY": 112.91
+    },
+    {
+      "id": "r1l-6-1",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "6",
+      "seatNumber": 1,
+      "positionX": 53.94,
+      "positionY": 139.93
+    },
+    {
+      "id": "r1l-6-2",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "6",
+      "seatNumber": 2,
+      "positionX": 53.26,
+      "positionY": 134.26
+    },
+    {
+      "id": "r1l-6-3",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "6",
+      "seatNumber": 3,
+      "positionX": 52.64,
+      "positionY": 128.41
+    },
+    {
+      "id": "r1l-6-4",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "6",
+      "seatNumber": 4,
+      "positionX": 47.98,
+      "positionY": 142.28
+    },
+    {
+      "id": "r1l-6-5",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "6",
+      "seatNumber": 5,
+      "positionX": 47.26,
+      "positionY": 136
+    },
+    {
+      "id": "r1l-5-1",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "5",
+      "seatNumber": 1,
+      "positionX": 54.86,
+      "positionY": 164.73
+    },
+    {
+      "id": "r1l-5-2",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "5",
+      "seatNumber": 2,
+      "positionX": 54.6,
+      "positionY": 158.37
+    },
+    {
+      "id": "r1l-5-3",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "5",
+      "seatNumber": 3,
+      "positionX": 54.6,
+      "positionY": 152.06
+    },
+    {
+      "id": "r1l-5-4",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "5",
+      "seatNumber": 4,
+      "positionX": 48.78,
+      "positionY": 166.88
+    },
+    {
+      "id": "r1l-5-5",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "5",
+      "seatNumber": 5,
+      "positionX": 48.78,
+      "positionY": 160
+    },
+    {
+      "id": "r1l-4-1",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "4",
+      "seatNumber": 1,
+      "positionX": 55.53,
+      "positionY": 189.28
+    },
+    {
+      "id": "r1l-4-2",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "4",
+      "seatNumber": 2,
+      "positionX": 54.86,
+      "positionY": 182.76
+    },
+    {
+      "id": "r1l-4-3",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "4",
+      "seatNumber": 3,
+      "positionX": 54.33,
+      "positionY": 176.67
+    },
+    {
+      "id": "r1l-4-4",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "4",
+      "seatNumber": 4,
+      "positionX": 49.88,
+      "positionY": 191.62
+    },
+    {
+      "id": "r1l-4-5",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "4",
+      "seatNumber": 5,
+      "positionX": 49.4,
+      "positionY": 185.84
+    },
+    {
+      "id": "r1l-3-1",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "3",
+      "seatNumber": 1,
+      "positionX": 57.92,
+      "positionY": 217.16
+    },
+    {
+      "id": "r1l-3-2",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "3",
+      "seatNumber": 2,
+      "positionX": 56.86,
+      "positionY": 210.64
+    },
+    {
+      "id": "r1l-3-3",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "3",
+      "seatNumber": 3,
+      "positionX": 56.01,
+      "positionY": 204.36
+    },
+    {
+      "id": "r1l-3-4",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "3",
+      "seatNumber": 4,
+      "positionX": 52.67,
+      "positionY": 220.73
+    },
+    {
+      "id": "r1l-3-5",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "3",
+      "seatNumber": 5,
+      "positionX": 51.53,
+      "positionY": 213.88
+    },
+    {
+      "id": "r1l-2-1",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "2",
+      "seatNumber": 1,
+      "positionX": 69.41,
+      "positionY": 243.75
+    },
+    {
+      "id": "r1l-2-2",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "2",
+      "seatNumber": 2,
+      "positionX": 65.58,
+      "positionY": 238.05
+    },
+    {
+      "id": "r1l-2-3",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "2",
+      "seatNumber": 3,
+      "positionX": 62.7,
+      "positionY": 232.69
+    },
+    {
+      "id": "r1l-2-4",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "2",
+      "seatNumber": 4,
+      "positionX": 63.97,
+      "positionY": 246.94
+    },
+    {
+      "id": "r1l-2-5",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "2",
+      "seatNumber": 5,
+      "positionX": 60.81,
+      "positionY": 241.93
+    },
+    {
+      "id": "r1l-1-1",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "1",
+      "seatNumber": 1,
+      "positionX": 105.71,
+      "positionY": 262.47
+    },
+    {
+      "id": "r1l-1-2",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "1",
+      "seatNumber": 2,
+      "positionX": 98.88,
+      "positionY": 261.02
+    },
+    {
+      "id": "r1l-1-3",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "1",
+      "seatNumber": 3,
+      "positionX": 92.4,
+      "positionY": 259.08
+    },
+    {
+      "id": "r1l-1-4",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "1",
+      "seatNumber": 4,
+      "positionX": 86.11,
+      "positionY": 256.95
+    },
+    {
+      "id": "r1l-1-5",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "1",
+      "seatNumber": 5,
+      "positionX": 108.03,
+      "positionY": 267.9
+    },
+    {
+      "id": "r1l-1-6",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "1",
+      "seatNumber": 6,
+      "positionX": 101.12,
+      "positionY": 266.73
+    },
+    {
+      "id": "r1l-1-7",
+      "sectionId": "section-ring_1_left",
+      "sectionName": "Left Ring 1",
+      "rowLabel": "1",
+      "seatNumber": 7,
+      "positionX": 93.6,
+      "positionY": 264.97
+    },
+    {
+      "id": "r2l-7-1",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "7",
+      "seatNumber": 1,
+      "positionX": 39.25,
+      "positionY": 118.69
+    },
+    {
+      "id": "r2l-7-2",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "7",
+      "seatNumber": 2,
+      "positionX": 38.12,
+      "positionY": 113.01
+    },
+    {
+      "id": "r2l-7-3",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "7",
+      "seatNumber": 3,
+      "positionX": 37.13,
+      "positionY": 106.78
+    },
+    {
+      "id": "r2l-7-4",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "7",
+      "seatNumber": 4,
+      "positionX": 33.65,
+      "positionY": 120.03
+    },
+    {
+      "id": "r2l-7-5",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "7",
+      "seatNumber": 5,
+      "positionX": 32.3,
+      "positionY": 113.93
+    },
+    {
+      "id": "r2l-6-1",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "6",
+      "seatNumber": 1,
+      "positionX": 41.89,
+      "positionY": 140.04
+    },
+    {
+      "id": "r2l-6-2",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "6",
+      "seatNumber": 2,
+      "positionX": 41.21,
+      "positionY": 134.37
+    },
+    {
+      "id": "r2l-6-3",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "6",
+      "seatNumber": 3,
+      "positionX": 40.59,
+      "positionY": 128.51
+    },
+    {
+      "id": "r2l-6-4",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "6",
+      "seatNumber": 4,
+      "positionX": 35.92,
+      "positionY": 142.38
+    },
+    {
+      "id": "r2l-6-5",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "6",
+      "seatNumber": 5,
+      "positionX": 35.21,
+      "positionY": 136.11
+    },
+    {
+      "id": "r2l-5-1",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "5",
+      "seatNumber": 1,
+      "positionX": 42.81,
+      "positionY": 164.83
+    },
+    {
+      "id": "r2l-5-2",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "5",
+      "seatNumber": 2,
+      "positionX": 42.55,
+      "positionY": 158.47
+    },
+    {
+      "id": "r2l-5-3",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "5",
+      "seatNumber": 3,
+      "positionX": 42.55,
+      "positionY": 152.17
+    },
+    {
+      "id": "r2l-5-4",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "5",
+      "seatNumber": 4,
+      "positionX": 37.09,
+      "positionY": 167.73
+    },
+    {
+      "id": "r2l-5-5",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "5",
+      "seatNumber": 5,
+      "positionX": 36.82,
+      "positionY": 161.95
+    },
+    {
+      "id": "r2l-4-1",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "4",
+      "seatNumber": 1,
+      "positionX": 43.57,
+      "positionY": 192.34
+    },
+    {
+      "id": "r2l-4-2",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "4",
+      "seatNumber": 2,
+      "positionX": 42.9,
+      "positionY": 185.81
+    },
+    {
+      "id": "r2l-4-3",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "4",
+      "seatNumber": 3,
+      "positionX": 42.37,
+      "positionY": 179.73
+    },
+    {
+      "id": "r2l-4-4",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "4",
+      "seatNumber": 4,
+      "positionX": 37.92,
+      "positionY": 194.67
+    },
+    {
+      "id": "r2l-4-5",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "4",
+      "seatNumber": 5,
+      "positionX": 37.44,
+      "positionY": 188.9
+    },
+    {
+      "id": "r2l-3-1",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "3",
+      "seatNumber": 1,
+      "positionX": 46.33,
+      "positionY": 222.34
+    },
+    {
+      "id": "r2l-3-2",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "3",
+      "seatNumber": 2,
+      "positionX": 45.27,
+      "positionY": 215.82
+    },
+    {
+      "id": "r2l-3-3",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "3",
+      "seatNumber": 3,
+      "positionX": 44.42,
+      "positionY": 209.54
+    },
+    {
+      "id": "r2l-3-4",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "3",
+      "seatNumber": 4,
+      "positionX": 41.08,
+      "positionY": 225.91
+    },
+    {
+      "id": "r2l-3-5",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "3",
+      "seatNumber": 5,
+      "positionX": 39.94,
+      "positionY": 219.06
+    },
+    {
+      "id": "r2l-2-1",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "2",
+      "seatNumber": 1,
+      "positionX": 60.5,
+      "positionY": 251.42
+    },
+    {
+      "id": "r2l-2-2",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "2",
+      "seatNumber": 2,
+      "positionX": 56.67,
+      "positionY": 245.72
+    },
+    {
+      "id": "r2l-2-3",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "2",
+      "seatNumber": 3,
+      "positionX": 52.22,
+      "positionY": 240.27
+    },
+    {
+      "id": "r2l-2-4",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "2",
+      "seatNumber": 4,
+      "positionX": 56.26,
+      "positionY": 255.63
+    },
+    {
+      "id": "r2l-2-5",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "2",
+      "seatNumber": 5,
+      "positionX": 51.89,
+      "positionY": 249.61
+    },
+    {
+      "id": "r2l-1-1",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "1",
+      "seatNumber": 1,
+      "positionX": 103.71,
+      "positionY": 273
+    },
+    {
+      "id": "r2l-1-2",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "1",
+      "seatNumber": 2,
+      "positionX": 96.89,
+      "positionY": 271.55
+    },
+    {
+      "id": "r2l-1-3",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "1",
+      "seatNumber": 3,
+      "positionX": 90.4,
+      "positionY": 269.61
+    },
+    {
+      "id": "r2l-1-4",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "1",
+      "seatNumber": 4,
+      "positionX": 84.11,
+      "positionY": 267.48
+    },
+    {
+      "id": "r2l-1-5",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "1",
+      "seatNumber": 5,
+      "positionX": 106.04,
+      "positionY": 278.43
+    },
+    {
+      "id": "r2l-1-6",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "1",
+      "seatNumber": 6,
+      "positionX": 99.13,
+      "positionY": 277.26
+    },
+    {
+      "id": "r2l-1-7",
+      "sectionId": "section-ring_2_left",
+      "sectionName": "Left Ring 2",
+      "rowLabel": "1",
+      "seatNumber": 7,
+      "positionX": 91.6,
+      "positionY": 275.5
+    },
+    {
+      "id": "r3l-7-1",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "7",
+      "seatNumber": 1,
+      "positionX": 25.78,
+      "positionY": 121.01
+    },
+    {
+      "id": "r3l-7-2",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "7",
+      "seatNumber": 2,
+      "positionX": 24.65,
+      "positionY": 115.33
+    },
+    {
+      "id": "r3l-7-3",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "7",
+      "seatNumber": 3,
+      "positionX": 23.66,
+      "positionY": 109.1
+    },
+    {
+      "id": "r3l-7-4",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "7",
+      "seatNumber": 4,
+      "positionX": 19.72,
+      "positionY": 121.61
+    },
+    {
+      "id": "r3l-7-5",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "7",
+      "seatNumber": 5,
+      "positionX": 18.73,
+      "positionY": 115.24
+    },
+    {
+      "id": "r3l-6-1",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "6",
+      "seatNumber": 1,
+      "positionX": 29.25,
+      "positionY": 142.18
+    },
+    {
+      "id": "r3l-6-2",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "6",
+      "seatNumber": 2,
+      "positionX": 28.75,
+      "positionY": 136.32
+    },
+    {
+      "id": "r3l-6-3",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "6",
+      "seatNumber": 3,
+      "positionX": 28.41,
+      "positionY": 130.46
+    },
+    {
+      "id": "r3l-6-4",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "6",
+      "seatNumber": 4,
+      "positionX": 23.56,
+      "positionY": 144.52
+    },
+    {
+      "id": "r3l-6-5",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "6",
+      "seatNumber": 5,
+      "positionX": 23.22,
+      "positionY": 138.52
+    },
+    {
+      "id": "r3l-5-1",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "5",
+      "seatNumber": 1,
+      "positionX": 30.35,
+      "positionY": 166.05
+    },
+    {
+      "id": "r3l-5-2",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "5",
+      "seatNumber": 2,
+      "positionX": 30.09,
+      "positionY": 159.68
+    },
+    {
+      "id": "r3l-5-3",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "5",
+      "seatNumber": 3,
+      "positionX": 29.63,
+      "positionY": 153.66
+    },
+    {
+      "id": "r3l-5-4",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "5",
+      "seatNumber": 4,
+      "positionX": 24.55,
+      "positionY": 168.85
+    },
+    {
+      "id": "r3l-5-5",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "5",
+      "seatNumber": 5,
+      "positionX": 24.91,
+      "positionY": 162.24
+    },
+    {
+      "id": "r3l-4-1",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "4",
+      "seatNumber": 1,
+      "positionX": 30.1,
+      "positionY": 194.66
+    },
+    {
+      "id": "r3l-4-2",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "4",
+      "seatNumber": 2,
+      "positionX": 29.43,
+      "positionY": 188.13
+    },
+    {
+      "id": "r3l-4-3",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "4",
+      "seatNumber": 3,
+      "positionX": 30.01,
+      "positionY": 181.68
+    },
+    {
+      "id": "r3l-4-4",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "4",
+      "seatNumber": 4,
+      "positionX": 24.08,
+      "positionY": 196.81
+    },
+    {
+      "id": "r3l-4-5",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "4",
+      "seatNumber": 5,
+      "positionX": 23.51,
+      "positionY": 190.02
+    },
+    {
+      "id": "r3l-3-1",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "3",
+      "seatNumber": 1,
+      "positionX": 34.15,
+      "positionY": 228.08
+    },
+    {
+      "id": "r3l-3-2",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "3",
+      "seatNumber": 2,
+      "positionX": 33.09,
+      "positionY": 221.55
+    },
+    {
+      "id": "r3l-3-3",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "3",
+      "seatNumber": 3,
+      "positionX": 32.24,
+      "positionY": 215.27
+    },
+    {
+      "id": "r3l-3-4",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "3",
+      "seatNumber": 4,
+      "positionX": 28.9,
+      "positionY": 231.64
+    },
+    {
+      "id": "r3l-3-5",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "3",
+      "seatNumber": 5,
+      "positionX": 27.76,
+      "positionY": 224.79
+    },
+    {
+      "id": "r3l-2-1",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "2",
+      "seatNumber": 1,
+      "positionX": 50.53,
+      "positionY": 258.53
+    },
+    {
+      "id": "r3l-2-2",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "2",
+      "seatNumber": 2,
+      "positionX": 46.7,
+      "positionY": 252.84
+    },
+    {
+      "id": "r3l-2-3",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "2",
+      "seatNumber": 3,
+      "positionX": 42.25,
+      "positionY": 247.39
+    },
+    {
+      "id": "r3l-2-4",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "2",
+      "seatNumber": 4,
+      "positionX": 47.03,
+      "positionY": 263.39
+    },
+    {
+      "id": "r3l-2-5",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "2",
+      "seatNumber": 5,
+      "positionX": 41.92,
+      "positionY": 256.72
+    },
+    {
+      "id": "r3l-1-1",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "1",
+      "seatNumber": 1,
+      "positionX": 102.97,
+      "positionY": 285.01
+    },
+    {
+      "id": "r3l-1-2",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "1",
+      "seatNumber": 2,
+      "positionX": 94.85,
+      "positionY": 283.93
+    },
+    {
+      "id": "r3l-1-3",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "1",
+      "seatNumber": 3,
+      "positionX": 86.53,
+      "positionY": 281.8
+    },
+    {
+      "id": "r3l-1-4",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "1",
+      "seatNumber": 4,
+      "positionX": 104.31,
+      "positionY": 290.74
+    },
+    {
+      "id": "r3l-1-5",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "1",
+      "seatNumber": 5,
+      "positionX": 95.7,
+      "positionY": 290.26
+    },
+    {
+      "id": "r3l-1-6",
+      "sectionId": "section-ring_3_left",
+      "sectionName": "Left Ring 3",
+      "rowLabel": "1",
+      "seatNumber": 6,
+      "positionX": 87.59,
+      "positionY": 288.07
+    },
+    {
+      "id": "pbr-7-1",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "7",
+      "seatNumber": 1,
+      "positionX": 211.43,
+      "positionY": 117.31
+    },
+    {
+      "id": "pbr-7-2",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "7",
+      "seatNumber": 2,
+      "positionX": 212.61,
+      "positionY": 111.86
+    },
+    {
+      "id": "pbr-7-3",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "7",
+      "seatNumber": 3,
+      "positionX": 213.24,
+      "positionY": 106.09
+    },
+    {
+      "id": "pbr-7-4",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "7",
+      "seatNumber": 4,
+      "positionX": 218.11,
+      "positionY": 117.68
+    },
+    {
+      "id": "pbr-7-5",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "7",
+      "seatNumber": 5,
+      "positionX": 218.41,
+      "positionY": 111.68
+    },
+    {
+      "id": "pbr-6-1",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "6",
+      "seatNumber": 1,
+      "positionX": 208.95,
+      "positionY": 139.4
+    },
+    {
+      "id": "pbr-6-2",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "6",
+      "seatNumber": 2,
+      "positionX": 209.29,
+      "positionY": 133.13
+    },
+    {
+      "id": "pbr-6-3",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "6",
+      "seatNumber": 3,
+      "positionX": 210.38,
+      "positionY": 127.41
+    },
+    {
+      "id": "pbr-6-4",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "6",
+      "seatNumber": 4,
+      "positionX": 214.47,
+      "positionY": 141.14
+    },
+    {
+      "id": "pbr-6-5",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "6",
+      "seatNumber": 5,
+      "positionX": 215.24,
+      "positionY": 135.05
+    },
+    {
+      "id": "pbr-5-1",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "5",
+      "seatNumber": 1,
+      "positionX": 207.8,
+      "positionY": 164.1
+    },
+    {
+      "id": "pbr-5-2",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "5",
+      "seatNumber": 2,
+      "positionX": 208.46,
+      "positionY": 157.78
+    },
+    {
+      "id": "pbr-5-3",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "5",
+      "seatNumber": 3,
+      "positionX": 208.09,
+      "positionY": 151.58
+    },
+    {
+      "id": "pbr-5-4",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "5",
+      "seatNumber": 4,
+      "positionX": 213.85,
+      "positionY": 165.01
+    },
+    {
+      "id": "pbr-5-5",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "5",
+      "seatNumber": 5,
+      "positionX": 213.85,
+      "positionY": 158.82
+    },
+    {
+      "id": "pbr-4-1",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "4",
+      "seatNumber": 1,
+      "positionX": 207.45,
+      "positionY": 187.55
+    },
+    {
+      "id": "pbr-4-2",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "4",
+      "seatNumber": 2,
+      "positionX": 207.98,
+      "positionY": 181.53
+    },
+    {
+      "id": "pbr-4-3",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "4",
+      "seatNumber": 3,
+      "positionX": 207.96,
+      "positionY": 175.95
+    },
+    {
+      "id": "pbr-4-4",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "4",
+      "seatNumber": 4,
+      "positionX": 213.52,
+      "positionY": 189.42
+    },
+    {
+      "id": "pbr-4-5",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "4",
+      "seatNumber": 5,
+      "positionX": 214.06,
+      "positionY": 183.14
+    },
+    {
+      "id": "pbr-3-1",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "3",
+      "seatNumber": 1,
+      "positionX": 205.92,
+      "positionY": 210.96
+    },
+    {
+      "id": "pbr-3-2",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "3",
+      "seatNumber": 2,
+      "positionX": 206.76,
+      "positionY": 204.25
+    },
+    {
+      "id": "pbr-3-3",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "3",
+      "seatNumber": 3,
+      "positionX": 207.38,
+      "positionY": 198.29
+    },
+    {
+      "id": "pbr-3-4",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "3",
+      "seatNumber": 4,
+      "positionX": 211.01,
+      "positionY": 214.43
+    },
+    {
+      "id": "pbr-3-5",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "3",
+      "seatNumber": 5,
+      "positionX": 212.31,
+      "positionY": 207.67
+    },
+    {
+      "id": "pbr-2-1",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "2",
+      "seatNumber": 1,
+      "positionX": 196.24,
+      "positionY": 234.26
+    },
+    {
+      "id": "pbr-2-2",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "2",
+      "seatNumber": 2,
+      "positionX": 200.62,
+      "positionY": 229.21
+    },
+    {
+      "id": "pbr-2-3",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "2",
+      "seatNumber": 3,
+      "positionX": 203.46,
+      "positionY": 223.76
+    },
+    {
+      "id": "pbr-2-4",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "2",
+      "seatNumber": 4,
+      "positionX": 201.6,
+      "positionY": 238.38
+    },
+    {
+      "id": "pbr-2-5",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "2",
+      "seatNumber": 5,
+      "positionX": 205.26,
+      "positionY": 232.82
+    },
+    {
+      "id": "pbr-1-1",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "1",
+      "seatNumber": 1,
+      "positionX": 169.15,
+      "positionY": 250.68
+    },
+    {
+      "id": "pbr-1-2",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "1",
+      "seatNumber": 2,
+      "positionX": 175.8,
+      "positionY": 249.69
+    },
+    {
+      "id": "pbr-1-3",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "1",
+      "seatNumber": 3,
+      "positionX": 182.05,
+      "positionY": 247.56
+    },
+    {
+      "id": "pbr-1-4",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "1",
+      "seatNumber": 4,
+      "positionX": 168.75,
+      "positionY": 257.43
+    },
+    {
+      "id": "pbr-1-5",
+      "sectionId": "section-parterre_box_right",
+      "sectionName": "Right Parterre Box",
+      "rowLabel": "1",
+      "seatNumber": 5,
+      "positionX": 175.08,
+      "positionY": 255.93
+    },
+    {
+      "id": "r1r-7-1",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "7",
+      "seatNumber": 1,
+      "positionX": 224.34,
+      "positionY": 118.32
+    },
+    {
+      "id": "r1r-7-2",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "7",
+      "seatNumber": 2,
+      "positionX": 225.47,
+      "positionY": 112.65
+    },
+    {
+      "id": "r1r-7-3",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "7",
+      "seatNumber": 3,
+      "positionX": 226.46,
+      "positionY": 106.41
+    },
+    {
+      "id": "r1r-7-4",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "7",
+      "seatNumber": 4,
+      "positionX": 230.31,
+      "positionY": 118.47
+    },
+    {
+      "id": "r1r-7-5",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "7",
+      "seatNumber": 5,
+      "positionX": 231.02,
+      "positionY": 112.65
+    },
+    {
+      "id": "r1r-6-1",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "6",
+      "seatNumber": 1,
+      "positionX": 221.7,
+      "positionY": 139.68
+    },
+    {
+      "id": "r1r-6-2",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "6",
+      "seatNumber": 2,
+      "positionX": 222.38,
+      "positionY": 134.01
+    },
+    {
+      "id": "r1r-6-3",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "6",
+      "seatNumber": 3,
+      "positionX": 223,
+      "positionY": 128.15
+    },
+    {
+      "id": "r1r-6-4",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "6",
+      "seatNumber": 4,
+      "positionX": 227.67,
+      "positionY": 142.02
+    },
+    {
+      "id": "r1r-6-5",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "6",
+      "seatNumber": 5,
+      "positionX": 228.38,
+      "positionY": 135.74
+    },
+    {
+      "id": "r1r-5-1",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "5",
+      "seatNumber": 1,
+      "positionX": 220.78,
+      "positionY": 164.47
+    },
+    {
+      "id": "r1r-5-2",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "5",
+      "seatNumber": 2,
+      "positionX": 221.04,
+      "positionY": 158.11
+    },
+    {
+      "id": "r1r-5-3",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "5",
+      "seatNumber": 3,
+      "positionX": 221.04,
+      "positionY": 151.81
+    },
+    {
+      "id": "r1r-5-4",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "5",
+      "seatNumber": 4,
+      "positionX": 226.87,
+      "positionY": 166.62
+    },
+    {
+      "id": "r1r-5-5",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "5",
+      "seatNumber": 5,
+      "positionX": 226.87,
+      "positionY": 159.74
+    },
+    {
+      "id": "r1r-4-1",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "4",
+      "seatNumber": 1,
+      "positionX": 220.11,
+      "positionY": 189.02
+    },
+    {
+      "id": "r1r-4-2",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "4",
+      "seatNumber": 2,
+      "positionX": 220.78,
+      "positionY": 182.5
+    },
+    {
+      "id": "r1r-4-3",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "4",
+      "seatNumber": 3,
+      "positionX": 221.31,
+      "positionY": 176.41
+    },
+    {
+      "id": "r1r-4-4",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "4",
+      "seatNumber": 4,
+      "positionX": 225.76,
+      "positionY": 191.36
+    },
+    {
+      "id": "r1r-4-5",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "4",
+      "seatNumber": 5,
+      "positionX": 226.24,
+      "positionY": 185.59
+    },
+    {
+      "id": "r1r-3-1",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "3",
+      "seatNumber": 1,
+      "positionX": 217.72,
+      "positionY": 216.91
+    },
+    {
+      "id": "r1r-3-2",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "3",
+      "seatNumber": 2,
+      "positionX": 218.78,
+      "positionY": 210.38
+    },
+    {
+      "id": "r1r-3-3",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "3",
+      "seatNumber": 3,
+      "positionX": 219.63,
+      "positionY": 204.1
+    },
+    {
+      "id": "r1r-3-4",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "3",
+      "seatNumber": 4,
+      "positionX": 222.97,
+      "positionY": 220.47
+    },
+    {
+      "id": "r1r-3-5",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "3",
+      "seatNumber": 5,
+      "positionX": 224.11,
+      "positionY": 213.62
+    },
+    {
+      "id": "r1r-2-1",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "2",
+      "seatNumber": 1,
+      "positionX": 206.23,
+      "positionY": 243.49
+    },
+    {
+      "id": "r1r-2-2",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "2",
+      "seatNumber": 2,
+      "positionX": 210.06,
+      "positionY": 237.79
+    },
+    {
+      "id": "r1r-2-3",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "2",
+      "seatNumber": 3,
+      "positionX": 212.94,
+      "positionY": 232.44
+    },
+    {
+      "id": "r1r-2-4",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "2",
+      "seatNumber": 4,
+      "positionX": 211.67,
+      "positionY": 246.69
+    },
+    {
+      "id": "r1r-2-5",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "2",
+      "seatNumber": 5,
+      "positionX": 214.84,
+      "positionY": 241.68
+    },
+    {
+      "id": "r1r-1-1",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "1",
+      "seatNumber": 1,
+      "positionX": 169.94,
+      "positionY": 262.21
+    },
+    {
+      "id": "r1r-1-2",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "1",
+      "seatNumber": 2,
+      "positionX": 176.76,
+      "positionY": 260.76
+    },
+    {
+      "id": "r1r-1-3",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "1",
+      "seatNumber": 3,
+      "positionX": 183.24,
+      "positionY": 258.82
+    },
+    {
+      "id": "r1r-1-4",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "1",
+      "seatNumber": 4,
+      "positionX": 189.54,
+      "positionY": 256.69
+    },
+    {
+      "id": "r1r-1-5",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "1",
+      "seatNumber": 5,
+      "positionX": 167.61,
+      "positionY": 267.65
+    },
+    {
+      "id": "r1r-1-6",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "1",
+      "seatNumber": 6,
+      "positionX": 174.52,
+      "positionY": 266.47
+    },
+    {
+      "id": "r1r-1-7",
+      "sectionId": "section-ring_1_right",
+      "sectionName": "Right Ring 1",
+      "rowLabel": "1",
+      "seatNumber": 7,
+      "positionX": 182.04,
+      "positionY": 264.71
+    },
+    {
+      "id": "r2r-7-1",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "7",
+      "seatNumber": 1,
+      "positionX": 236.85,
+      "positionY": 118.98
+    },
+    {
+      "id": "r2r-7-2",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "7",
+      "seatNumber": 2,
+      "positionX": 237.98,
+      "positionY": 113.31
+    },
+    {
+      "id": "r2r-7-3",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "7",
+      "seatNumber": 3,
+      "positionX": 238.97,
+      "positionY": 107.07
+    },
+    {
+      "id": "r2r-7-4",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "7",
+      "seatNumber": 4,
+      "positionX": 242.44,
+      "positionY": 120.33
+    },
+    {
+      "id": "r2r-7-5",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "7",
+      "seatNumber": 5,
+      "positionX": 243.8,
+      "positionY": 114.23
+    },
+    {
+      "id": "r2r-6-1",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "6",
+      "seatNumber": 1,
+      "positionX": 234.21,
+      "positionY": 140.34
+    },
+    {
+      "id": "r2r-6-2",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "6",
+      "seatNumber": 2,
+      "positionX": 234.89,
+      "positionY": 134.67
+    },
+    {
+      "id": "r2r-6-3",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "6",
+      "seatNumber": 3,
+      "positionX": 235.51,
+      "positionY": 128.81
+    },
+    {
+      "id": "r2r-6-4",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "6",
+      "seatNumber": 4,
+      "positionX": 240.18,
+      "positionY": 142.68
+    },
+    {
+      "id": "r2r-6-5",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "6",
+      "seatNumber": 5,
+      "positionX": 240.89,
+      "positionY": 136.41
+    },
+    {
+      "id": "r2r-5-1",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "5",
+      "seatNumber": 1,
+      "positionX": 233.29,
+      "positionY": 165.13
+    },
+    {
+      "id": "r2r-5-2",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "5",
+      "seatNumber": 2,
+      "positionX": 233.55,
+      "positionY": 158.77
+    },
+    {
+      "id": "r2r-5-3",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "5",
+      "seatNumber": 3,
+      "positionX": 233.55,
+      "positionY": 152.47
+    },
+    {
+      "id": "r2r-5-4",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "5",
+      "seatNumber": 4,
+      "positionX": 239.01,
+      "positionY": 168.02
+    },
+    {
+      "id": "r2r-5-5",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "5",
+      "seatNumber": 5,
+      "positionX": 239.28,
+      "positionY": 162.25
+    },
+    {
+      "id": "r2r-4-1",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "4",
+      "seatNumber": 1,
+      "positionX": 232.53,
+      "positionY": 192.64
+    },
+    {
+      "id": "r2r-4-2",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "4",
+      "seatNumber": 2,
+      "positionX": 233.2,
+      "positionY": 186.11
+    },
+    {
+      "id": "r2r-4-3",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "4",
+      "seatNumber": 3,
+      "positionX": 233.73,
+      "positionY": 180.03
+    },
+    {
+      "id": "r2r-4-4",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "4",
+      "seatNumber": 4,
+      "positionX": 238.17,
+      "positionY": 194.97
+    },
+    {
+      "id": "r2r-4-5",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "4",
+      "seatNumber": 5,
+      "positionX": 238.65,
+      "positionY": 189.2
+    },
+    {
+      "id": "r2r-3-1",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "3",
+      "seatNumber": 1,
+      "positionX": 229.77,
+      "positionY": 222.64
+    },
+    {
+      "id": "r2r-3-2",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "3",
+      "seatNumber": 2,
+      "positionX": 230.83,
+      "positionY": 216.12
+    },
+    {
+      "id": "r2r-3-3",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "3",
+      "seatNumber": 3,
+      "positionX": 231.68,
+      "positionY": 209.84
+    },
+    {
+      "id": "r2r-3-4",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "3",
+      "seatNumber": 4,
+      "positionX": 235.02,
+      "positionY": 226.21
+    },
+    {
+      "id": "r2r-3-5",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "3",
+      "seatNumber": 5,
+      "positionX": 236.16,
+      "positionY": 219.35
+    },
+    {
+      "id": "r2r-2-1",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "2",
+      "seatNumber": 1,
+      "positionX": 215.6,
+      "positionY": 251.71
+    },
+    {
+      "id": "r2r-2-2",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "2",
+      "seatNumber": 2,
+      "positionX": 219.43,
+      "positionY": 246.02
+    },
+    {
+      "id": "r2r-2-3",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "2",
+      "seatNumber": 3,
+      "positionX": 223.88,
+      "positionY": 240.57
+    },
+    {
+      "id": "r2r-2-4",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "2",
+      "seatNumber": 4,
+      "positionX": 219.84,
+      "positionY": 255.93
+    },
+    {
+      "id": "r2r-2-5",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "2",
+      "seatNumber": 5,
+      "positionX": 224.21,
+      "positionY": 249.9
+    },
+    {
+      "id": "r2r-1-1",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "1",
+      "seatNumber": 1,
+      "positionX": 172.39,
+      "positionY": 273.3
+    },
+    {
+      "id": "r2r-1-2",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "1",
+      "seatNumber": 2,
+      "positionX": 179.21,
+      "positionY": 271.85
+    },
+    {
+      "id": "r2r-1-3",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "1",
+      "seatNumber": 3,
+      "positionX": 185.7,
+      "positionY": 269.91
+    },
+    {
+      "id": "r2r-1-4",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "1",
+      "seatNumber": 4,
+      "positionX": 191.99,
+      "positionY": 267.78
+    },
+    {
+      "id": "r2r-1-5",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "1",
+      "seatNumber": 5,
+      "positionX": 170.06,
+      "positionY": 278.73
+    },
+    {
+      "id": "r2r-1-6",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "1",
+      "seatNumber": 6,
+      "positionX": 176.97,
+      "positionY": 277.56
+    },
+    {
+      "id": "r2r-1-7",
+      "sectionId": "section-ring_2_right",
+      "sectionName": "Right Ring 2",
+      "rowLabel": "1",
+      "seatNumber": 7,
+      "positionX": 184.5,
+      "positionY": 275.8
+    },
+    {
+      "id": "r3r-7-1",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "7",
+      "seatNumber": 1,
+      "positionX": 250.17,
+      "positionY": 120.94
+    },
+    {
+      "id": "r3r-7-2",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "7",
+      "seatNumber": 2,
+      "positionX": 251.29,
+      "positionY": 115.27
+    },
+    {
+      "id": "r3r-7-3",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "7",
+      "seatNumber": 3,
+      "positionX": 252.28,
+      "positionY": 109.03
+    },
+    {
+      "id": "r3r-7-4",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "7",
+      "seatNumber": 4,
+      "positionX": 256.22,
+      "positionY": 121.55
+    },
+    {
+      "id": "r3r-7-5",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "7",
+      "seatNumber": 5,
+      "positionX": 257.21,
+      "positionY": 115.18
+    },
+    {
+      "id": "r3r-6-1",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "6",
+      "seatNumber": 1,
+      "positionX": 246.69,
+      "positionY": 142.11
+    },
+    {
+      "id": "r3r-6-2",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "6",
+      "seatNumber": 2,
+      "positionX": 247.19,
+      "positionY": 136.26
+    },
+    {
+      "id": "r3r-6-3",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "6",
+      "seatNumber": 3,
+      "positionX": 247.53,
+      "positionY": 130.4
+    },
+    {
+      "id": "r3r-6-4",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "6",
+      "seatNumber": 4,
+      "positionX": 252.38,
+      "positionY": 144.46
+    },
+    {
+      "id": "r3r-6-5",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "6",
+      "seatNumber": 5,
+      "positionX": 252.73,
+      "positionY": 138.46
+    },
+    {
+      "id": "r3r-5-1",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "5",
+      "seatNumber": 1,
+      "positionX": 245.59,
+      "positionY": 165.98
+    },
+    {
+      "id": "r3r-5-2",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "5",
+      "seatNumber": 2,
+      "positionX": 245.85,
+      "positionY": 159.62
+    },
+    {
+      "id": "r3r-5-3",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "5",
+      "seatNumber": 3,
+      "positionX": 246.31,
+      "positionY": 153.6
+    },
+    {
+      "id": "r3r-5-4",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "5",
+      "seatNumber": 4,
+      "positionX": 251.4,
+      "positionY": 168.78
+    },
+    {
+      "id": "r3r-5-5",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "5",
+      "seatNumber": 5,
+      "positionX": 251.03,
+      "positionY": 162.18
+    },
+    {
+      "id": "r3r-4-1",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "4",
+      "seatNumber": 1,
+      "positionX": 245.84,
+      "positionY": 194.6
+    },
+    {
+      "id": "r3r-4-2",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "4",
+      "seatNumber": 2,
+      "positionX": 246.51,
+      "positionY": 188.07
+    },
+    {
+      "id": "r3r-4-3",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "4",
+      "seatNumber": 3,
+      "positionX": 245.93,
+      "positionY": 181.62
+    },
+    {
+      "id": "r3r-4-4",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "4",
+      "seatNumber": 4,
+      "positionX": 251.86,
+      "positionY": 196.75
+    },
+    {
+      "id": "r3r-4-5",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "4",
+      "seatNumber": 5,
+      "positionX": 252.43,
+      "positionY": 189.96
+    },
+    {
+      "id": "r3r-3-1",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "3",
+      "seatNumber": 1,
+      "positionX": 241.79,
+      "positionY": 228.01
+    },
+    {
+      "id": "r3r-3-2",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "3",
+      "seatNumber": 2,
+      "positionX": 242.85,
+      "positionY": 221.49
+    },
+    {
+      "id": "r3r-3-3",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "3",
+      "seatNumber": 3,
+      "positionX": 243.7,
+      "positionY": 215.21
+    },
+    {
+      "id": "r3r-3-4",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "3",
+      "seatNumber": 4,
+      "positionX": 247.04,
+      "positionY": 231.58
+    },
+    {
+      "id": "r3r-3-5",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "3",
+      "seatNumber": 5,
+      "positionX": 248.18,
+      "positionY": 224.73
+    },
+    {
+      "id": "r3r-2-1",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "2",
+      "seatNumber": 1,
+      "positionX": 225.41,
+      "positionY": 258.47
+    },
+    {
+      "id": "r3r-2-2",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "2",
+      "seatNumber": 2,
+      "positionX": 229.24,
+      "positionY": 252.78
+    },
+    {
+      "id": "r3r-2-3",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "2",
+      "seatNumber": 3,
+      "positionX": 233.69,
+      "positionY": 247.33
+    },
+    {
+      "id": "r3r-2-4",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "2",
+      "seatNumber": 4,
+      "positionX": 228.91,
+      "positionY": 263.33
+    },
+    {
+      "id": "r3r-2-5",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "2",
+      "seatNumber": 5,
+      "positionX": 234.02,
+      "positionY": 256.66
+    },
+    {
+      "id": "r3r-1-1",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "1",
+      "seatNumber": 1,
+      "positionX": 172.97,
+      "positionY": 284.95
+    },
+    {
+      "id": "r3r-1-2",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "1",
+      "seatNumber": 2,
+      "positionX": 181.09,
+      "positionY": 283.87
+    },
+    {
+      "id": "r3r-1-3",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "1",
+      "seatNumber": 3,
+      "positionX": 189.42,
+      "positionY": 281.74
+    },
+    {
+      "id": "r3r-1-4",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "1",
+      "seatNumber": 4,
+      "positionX": 171.63,
+      "positionY": 290.68
+    },
+    {
+      "id": "r3r-1-5",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "1",
+      "seatNumber": 5,
+      "positionX": 180.24,
+      "positionY": 290.19
+    },
+    {
+      "id": "r3r-1-6",
+      "sectionId": "section-ring_3_right",
+      "sectionName": "Right Ring 3",
+      "rowLabel": "1",
+      "seatNumber": 6,
+      "positionX": 188.35,
+      "positionY": 288.01
+    }
+  ],
+  "outlinePaths": [
+    {
+      "type": "OTHER",
+      "d": "M252.19906 90.91412L245.15364 123.92324 242.80516 147.14704 241.7614 173.76309 240.97857 202.72761C239.88947 213.71814 238.25704 224.3941 234.84644 234.0406 229.66967 249.70961 220.32667 260.44715 209.1437 269.00677 194.09344 277.03434 177.87282 281.29074 160.60856 282.18432M239.02151 93.39307L233.28079 123.92324 230.93232 147.92987 230.54091 172.32791 229.88857 200.37913C228.68948 210.50615 227.36846 220.60269 224.80019 230.38741 220.98025 240.28869 214.97488 249.79262 203.53345 258.30817 194.85064 264.51149 183.32489 269.81704 161.52185 271.87713M225.81303 96.29206L220.83116 121.93945 218.617 145.7417 217.5099 170.0975 216.95637 196.66745C216.71369 207.48796 215.4644 215.8926 214.00415 223.79095 210.19659 236.96436 203.30245 243.9646 196.10633 250.3609 191.35986 253.89494 180.35826 257.65625 161.23327 261.43172M260.8706 88.54249L216.03382 97.58366 209.66808 104.41066 205.14751 145.18816 204.40946 179.50769 201.64176 216.96395C198.07763 229.26973 192.28992 238.11662 184.29747 243.5339 176.79392 246.43124 169.29038 248.47537 161.78683 249.80736M192.78509 52.19332L204.96299 104.77969 200.71918 153.49128 199.98112 195.19134C198.55619 216.86039 193.65209 229.54158 186.32712 235.96885 178.27559 242.19165 169.9613 244.9985 161.41779 244.8255L160.86425 290.40034M24.11086 90.93815L31.15628 123.94726 33.50476 147.17106 34.54852 173.78711 35.33135 202.75163C36.42045 213.74216 38.05288 224.41812 41.46348 234.06462 46.64025 249.73363 55.98325 260.47117 67.16622 269.03079 82.21648 277.05836 98.4371 281.31476 115.70136 282.20834M37.28841 93.41709L43.02913 123.94726 45.3776 147.95389 45.76901 172.35193 46.42135 200.40315C47.62044 210.53017 48.94146 220.62671 51.50973 230.41143 55.32967 240.31271 61.33504 249.81664 72.77647 258.33219 81.45928 264.53551 92.98503 269.84106 114.78807 271.90115M50.49689 96.31609L55.47876 121.96347 57.69292 145.76572 58.80002 170.12152 59.35355 196.69147C59.59623 207.51198 60.84552 215.91662 62.30577 223.81497 66.11333 236.98838 73.00747 243.98862 80.20359 250.38492 84.95006 253.91896 95.95166 257.68027 115.07665 261.45574M15.43932 88.56652L60.2761 97.60768 66.64184 104.43468 71.16241 145.21218 71.90046 179.53171 74.66816 216.98797C78.23229 229.29375 84.02 238.14064 92.01245 243.55792 99.516 246.45526 107.01954 248.49939 114.52309 249.83138M83.52483 52.21734L71.34693 104.80371 75.59074 153.5153 76.3288 195.21536C77.75373 216.88441 82.65783 229.5656 89.9828 235.99287 98.03433 242.21567 106.34862 245.02252 114.89213 244.84952L115.44567 290.42436"
+    }
+  ]
+}

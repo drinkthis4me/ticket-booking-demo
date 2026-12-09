@@ -24,13 +24,19 @@ const at = (hoursFromNow: number) => new Date(NOW.getTime() + hoursFromNow * 60 
 
 type EventRecord = {
   id: string;
+  slug: string;
+  name: string;
   status: EventStatus;
+  startsAt: Date;
+  doorsAt: Date | null;
+  timeZone: string;
   currencyCode: string;
   salesStartsAt: Date | null;
   salesEndsAt: Date | null;
   venue: {
     id: string;
     name: string;
+    city: string;
     mapWidth: number | null;
     mapHeight: number | null;
     mapElements: Array<{
@@ -81,13 +87,19 @@ type EventSeatRecord = {
 function makeEvent(overrides: Partial<EventRecord> = {}): EventRecord {
   return {
     id: EVENT_ID,
+    slug: "taipei-show",
+    name: "Taipei Show",
     status: EventStatus.PUBLISHED,
+    startsAt: new Date("2026-07-01T19:00:00.000Z"),
+    doorsAt: new Date("2026-07-01T18:00:00.000Z"),
+    timeZone: "Asia/Taipei",
     currencyCode: "TWD",
     salesStartsAt: null,
     salesEndsAt: null,
     venue: {
       id: VENUE_ID,
       name: "Taipei Hall",
+      city: "Taipei",
       mapWidth: 1200,
       mapHeight: 800,
       mapElements: [],
@@ -181,7 +193,12 @@ describe("SeatMapService.getSeatMap", () => {
       where: { id: EVENT_ID },
       select: {
         id: true,
+        slug: true,
+        name: true,
         status: true,
+        startsAt: true,
+        doorsAt: true,
+        timeZone: true,
         currencyCode: true,
         salesStartsAt: true,
         salesEndsAt: true,
@@ -189,6 +206,7 @@ describe("SeatMapService.getSeatMap", () => {
           select: {
             id: true,
             name: true,
+            city: true,
             mapWidth: true,
             mapHeight: true,
             mapElements: {
@@ -298,6 +316,7 @@ describe("SeatMapService.getSeatMap", () => {
         venue: {
           id: VENUE_ID,
           name: "Taipei Hall",
+          city: "Taipei",
           mapWidth: null,
           mapHeight: 800,
           mapElements: [],
@@ -319,6 +338,7 @@ describe("SeatMapService.getSeatMap", () => {
         venue: {
           id: VENUE_ID,
           name: "Taipei Hall",
+          city: "Taipei",
           mapWidth: 1200,
           mapHeight: null,
           mapElements: [],
@@ -384,7 +404,7 @@ describe("SeatMapService.getSeatMap", () => {
     );
   });
 
-  it("maps happy path with availability resolution, counts, tiers, labels, and asOf", async () => {
+  it("maps happy path with event summary, availability, seat ids, section aggregates, tiers, labels, and asOf", async () => {
     const { prisma, seatHolds, service } = createMocks();
     const event = makeEvent({
       eventPriceTiers: [
@@ -529,6 +549,19 @@ describe("SeatMapService.getSeatMap", () => {
 
     const expected: SeatMapDto = {
       eventId: EVENT_ID,
+      event: {
+        id: EVENT_ID,
+        slug: "taipei-show",
+        title: "Taipei Show",
+        startsAt: "2026-07-01T19:00:00.000Z",
+        doorsAt: "2026-07-01T18:00:00.000Z",
+        timeZone: "Asia/Taipei",
+        venue: {
+          id: VENUE_ID,
+          name: "Taipei Hall",
+          city: "Taipei",
+        },
+      },
       venue: {
         id: VENUE_ID,
         name: "Taipei Hall",
@@ -561,9 +594,14 @@ describe("SeatMapService.getSeatMap", () => {
           mapPath: "M0 0",
           labelPosition: { x: 10, y: 20 },
           availableCount: 1,
+          totalSeatCount: 3,
+          minPriceMinor: 100000,
+          maxPriceMinor: 200000,
+          priceTierIds: [PRICE_TIER_ID, PRICE_TIER_ID_2],
           seats: [
             {
-              id: SEAT_ID_1,
+              seatId: SEAT_ID_1,
+              eventSeatId: EVENT_SEAT_ID_1,
               rowLabel: "A",
               seatNumber: 1,
               x: 11,
@@ -573,7 +611,8 @@ describe("SeatMapService.getSeatMap", () => {
               availability: "available",
             },
             {
-              id: SEAT_ID_2,
+              seatId: SEAT_ID_2,
+              eventSeatId: EVENT_SEAT_ID_2,
               rowLabel: "A",
               seatNumber: 2,
               x: 12,
@@ -583,7 +622,8 @@ describe("SeatMapService.getSeatMap", () => {
               availability: "held",
             },
             {
-              id: SEAT_ID_3,
+              seatId: SEAT_ID_3,
+              eventSeatId: EVENT_SEAT_ID_3,
               rowLabel: "A",
               seatNumber: 3,
               x: 0,
@@ -601,9 +641,14 @@ describe("SeatMapService.getSeatMap", () => {
           mapPath: undefined,
           labelPosition: undefined,
           availableCount: 0,
+          totalSeatCount: 1,
+          minPriceMinor: undefined,
+          maxPriceMinor: undefined,
+          priceTierIds: [],
           seats: [
             {
-              id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4",
+              seatId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4",
+              eventSeatId: undefined,
               rowLabel: "B",
               seatNumber: 1,
               x: 1,
@@ -619,6 +664,39 @@ describe("SeatMapService.getSeatMap", () => {
     };
 
     expect(result).toEqual(expected);
+  });
+
+  it("omits doorsAt when event has no doors time and keeps event summary mapping", async () => {
+    const { prisma, seatHolds, service } = createMocks();
+    prisma.event.findUnique.mockResolvedValue(makeEvent({ doorsAt: null, name: "Doors TBD" }));
+    prisma.section.findMany.mockResolvedValue([makeSection()]);
+    prisma.eventSeat.findMany.mockResolvedValue([
+      {
+        id: EVENT_SEAT_ID_1,
+        seatId: SEAT_ID_1,
+        status: EventSeatStatus.AVAILABLE,
+        priceTierId: PRICE_TIER_ID,
+      } satisfies EventSeatRecord,
+    ]);
+    seatHolds.getHeldSeatIds.mockResolvedValue(new Set());
+
+    const result = await service.getSeatMap(EVENT_ID, NOW);
+
+    expect(result.event).toEqual({
+      id: EVENT_ID,
+      slug: "taipei-show",
+      title: "Doors TBD",
+      startsAt: "2026-07-01T19:00:00.000Z",
+      doorsAt: undefined,
+      timeZone: "Asia/Taipei",
+      venue: {
+        id: VENUE_ID,
+        name: "Taipei Hall",
+        city: "Taipei",
+      },
+    });
+    expect("doorsAt" in result.event).toBe(true);
+    expect(result.event.doorsAt).toBeUndefined();
   });
 
   it("passes only AVAILABLE event seats to hold lookup (none when all sold)", async () => {
@@ -639,7 +717,11 @@ describe("SeatMapService.getSeatMap", () => {
 
     expect(seatHolds.getHeldSeatIds).toHaveBeenCalledTimes(1);
     expect(seatHolds.getHeldSeatIds).toHaveBeenCalledWith(EVENT_ID, []);
-    expect(result.sections[0]?.seats[0]?.availability).toBe("sold");
+    expect(result.sections[0]?.seats[0]).toMatchObject({
+      seatId: SEAT_ID_1,
+      eventSeatId: EVENT_SEAT_ID_1,
+      availability: "sold",
+    });
   });
 
   it("maps venue.mapElements, normalizing nulls and keeping rect/mapPath forms", async () => {
@@ -649,6 +731,7 @@ describe("SeatMapService.getSeatMap", () => {
         venue: {
           id: VENUE_ID,
           name: "Taipei Hall",
+          city: "Taipei",
           mapWidth: 1200,
           mapHeight: 800,
           mapElements: [
@@ -718,6 +801,7 @@ describe("SeatMapService.getSeatMap", () => {
         venue: {
           id: VENUE_ID,
           name: "Taipei Hall",
+          city: "Taipei",
           mapWidth: 1200,
           mapHeight: 800,
           mapElements: [
@@ -790,6 +874,7 @@ describe("SeatMapService.getSeatMap", () => {
         venue: {
           id: VENUE_ID,
           name: "Taipei Hall",
+          city: "Taipei",
           mapWidth: 1200,
           mapHeight: 800,
           mapElements: [
@@ -845,6 +930,7 @@ describe("SeatMapService.getSeatMap", () => {
         venue: {
           id: VENUE_ID,
           name: "Taipei Hall",
+          city: "Taipei",
           mapWidth: 1200,
           mapHeight: 800,
           mapElements: [
@@ -877,5 +963,84 @@ describe("SeatMapService.getSeatMap", () => {
     const result = await service.getSeatMap(EVENT_ID, NOW);
 
     expect(seatMapSchema.safeParse(result).success).toBe(true);
+  });
+
+  it("computes section aggregates with deduped priceTierIds and no-price fallback", async () => {
+    const { prisma, seatHolds, service } = createMocks();
+    prisma.event.findUnique.mockResolvedValue(
+      makeEvent({
+        eventPriceTiers: [
+          { id: PRICE_TIER_ID, name: "Std", description: null, priceMinor: 90000, sortOrder: 1 },
+          { id: PRICE_TIER_ID_2, name: "VIP", description: null, priceMinor: 150000, sortOrder: 2 },
+        ],
+      }),
+    );
+    prisma.section.findMany.mockResolvedValue([
+      makeSection({
+        seats: [
+          {
+            id: SEAT_ID_1,
+            rowLabel: "A",
+            seatNumber: 1,
+            seatType: "STANDARD",
+            positionX: 1,
+            positionY: 1,
+          },
+          {
+            id: SEAT_ID_2,
+            rowLabel: "A",
+            seatNumber: 2,
+            seatType: "STANDARD",
+            positionX: 2,
+            positionY: 2,
+          },
+          {
+            id: SEAT_ID_3,
+            rowLabel: "A",
+            seatNumber: 3,
+            seatType: "STANDARD",
+            positionX: 3,
+            positionY: 3,
+          },
+        ],
+      }),
+    ]);
+    prisma.eventSeat.findMany.mockResolvedValue([
+      {
+        id: EVENT_SEAT_ID_1,
+        seatId: SEAT_ID_1,
+        status: EventSeatStatus.AVAILABLE,
+        priceTierId: PRICE_TIER_ID_2,
+      },
+      {
+        id: EVENT_SEAT_ID_2,
+        seatId: SEAT_ID_2,
+        status: EventSeatStatus.AVAILABLE,
+        priceTierId: PRICE_TIER_ID,
+      },
+      // duplicate tier + sold still contributes to min/max/priceTierIds presence
+      {
+        id: EVENT_SEAT_ID_3,
+        seatId: SEAT_ID_3,
+        status: EventSeatStatus.SOLD,
+        priceTierId: PRICE_TIER_ID_2,
+      },
+    ] satisfies EventSeatRecord[]);
+    seatHolds.getHeldSeatIds.mockResolvedValue(new Set());
+
+    const result = await service.getSeatMap(EVENT_ID, NOW);
+    const section = result.sections[0]!;
+
+    expect(section.totalSeatCount).toBe(3);
+    expect(section.availableCount).toBe(2);
+    expect(section.minPriceMinor).toBe(90000);
+    expect(section.maxPriceMinor).toBe(150000);
+    expect(section.priceTierIds).toEqual([PRICE_TIER_ID_2, PRICE_TIER_ID]);
+    // every mapped seat uses seatId/eventSeatId (no legacy id)
+    for (const seat of section.seats) {
+      expect(seat).toHaveProperty("seatId");
+      expect(seat).not.toHaveProperty("id");
+      expect(typeof seat.eventSeatId).toBe("string");
+    }
   });
 });

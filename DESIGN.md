@@ -33,7 +33,7 @@ Swiss International Typographic Style applied to box-office material: the season
 3. **One accent, spent carefully.** Red occupies no more than 5% of any screen and has a fixed list of jobs.
 4. **Price is a promise.** The first price shown for a seat is the total for that seat. Fees are itemized at checkout but never added to the quoted total.
 5. **The seat is the decision.** The seat map and order summary receive more care than the homepage. Everything else supports them.
-6. **Calm at commitment.** From holding seats through payment, remove choices, motion, and noise. In a healthy checkout the only red is the hold timer when it warns.
+6. **Calm at commitment.** Keep seat selection calm and reversible. Once a hold is created at checkout, remove choices, motion, and noise. In a healthy checkout the only red is the hold timer when it warns.
 7. **Show real inventory.** Sold-out shows stay listed. Low availability is labeled from data. Empty shelves are never faked.
 
 ---
@@ -525,29 +525,30 @@ The seat map is the product. It gets the page.
 - Seat numbers appear at zoom ≥150% or in the summary. Nothing essential lives only in a tooltip.
 - Selected seats are always listed in the summary with section, row, and seat.
 - Zoom: 40px square buttons on wide, 44px on compact, ink 1px borders, a tabular "100%" readout, and reset. 100–250% by buttons, wheel, and pinch. No rotation.
-- Compact: map full width and pannable; summary is a bottom sheet; the timer stays in the header.
+- Compact: map full width and pannable; the cart is a bottom sheet. No timer is shown during selection. On checkout, the hold timer stays in the header.
 - Map background white, 1px Ash frame, no radius, no shadow. The summary is the only ink-bordered panel on the page.
 
 **Interaction**
 
-1. Selecting seats is local until "Hold 2 seats" is pressed.
-2. The hold is created atomically on the server; only then does the 10-minute timer start.
-3. If any seat is lost at hold time, the whole hold fails, the lost seats are named inline, and selection stays open. Never silently substitute seats.
-4. Removing a held seat releases it immediately with a toast.
+1. Selecting seats is local cart state until "Continue to payment" is pressed. No server-side hold and no countdown run during selection.
+2. "Continue to payment" creates the hold atomically on the server. Only after the hold is confirmed does the flow move to checkout and the 10-minute checkout timer start.
+3. If any seat is lost at reserve time, the whole hold fails, the lost seats are named inline, and the cart stays open with the lost seats removed. Never silently substitute seats.
+4. Removing a cart seat is local and immediate with a toast. After a hold exists on checkout, seats can only change by returning to seat selection while the hold is live.
 5. Maximum 8 seats per order; at 8, further selection is disabled and the reason is stated.
 
-**Live updates.** SSE changes seat states in place over 120ms, no flashing. If a selected seat is taken, remove it, announce "Balcony C, row C, seat 4 was just taken", and keep the rest.
+**Live updates.** SSE changes seat states in place over 120ms, no flashing. If a cart seat is taken, mark it unavailable, remove it from the cart, announce "Balcony C, row C, seat 4 was just taken. We removed it from your cart.", and keep the rest.
 
 **Keyboard and list view.** A "List view" toggle reveals a table: Section, Row, Seat, Price, Availability, Select. Rows 44px with real buttons. The map supports arrow-key movement, Enter or Space to select, plus and minus to zoom, Escape to exit zoom. Provide a "Skip seat map" link. Seats are buttons with `aria-pressed`; the list view is the guaranteed accessible path.
 
-**Timer.** "Seats held for 9:42", 14/600 tabular, in the summary and in the header on compact. A 2px ink rule sits under the label and shortens with time. Under 2:00, rule and text switch to Signal. No pulsing. Announce at 5:00, 2:00, 1:00, and 0:30 through a polite live region; the visual count updates every second without announcements. At zero: "Your hold expired. The seats went back on sale." with "Select seats again".
+**Checkout hold timer.** The timer appears only after reserve/checkout creates a hold. "Seats held for 9:42", 14/600 tabular, appears in the checkout summary and in the checkout header on compact. A 2px ink rule sits under the label and shortens with time. Under 2:00, rule and text switch to Signal. No pulsing. Announce at 5:00, 2:00, 1:00, and 0:30 through a polite live region; the visual count updates every second without announcements. At zero: "Your hold expired. The seats went back on sale." with "Select seats again".
 
-### 11.10 Order summary
+### 11.10 Order summary and cart panel
 
 - One bordered panel, 1px ink on white, 24px padding, sticky at 80px on wide. The ink border marks the active order; supporting panels use Ash.
 - Order: event title (`title-2`), date and venue (`small`), 1px rule, seat list with "Remove" actions, 1px rule, line items, total (`price`, tabular), trust line "Fees are included in the price you saw." (`caption` Slate), primary action.
-- Selection shows "2 × $64" and "Fees included". Checkout itemizes face value, service fee, and facility fee without changing the total.
-- Compact: collapsed bottom sheet at 88px with total and primary action visible; expanding reveals seats and lines. Not dismissible while seats are held.
+- Selection cart shows "2 × $64" and "Fees included", no timer, and the primary action "Continue to payment" (disabled when empty or when a cart seat is unavailable).
+- Checkout itemizes face value, service fee, and facility fee without changing the total, shows the hold timer, and uses the exact "Pay $128.00" action.
+- Compact: collapsed bottom sheet at 88px with total and primary action visible; expanding reveals seats and lines. Dismissible during selection; not dismissible on checkout while seats are held.
 - No shadow, no radius.
 
 ### 11.11 Alerts, toasts, and status
@@ -694,22 +695,23 @@ Job: show what is on sale now and establish that this is the official box office
 
 ### 12.4 Seat selection
 
-- Header carries the wordmark and the two-step indicator "1 Seats / 2 Payment" — a real sequence, so numbering is earned here.
-- Map 8 columns, summary 4, summary sticky at 80px.
-- Primary action is disabled until a seat is selected. Its label is count-aware: "Hold 2 seats", "Hold seats" when empty, "Continue to payment" once held.
-- On hold creation the timer starts in the header and the summary reads "Seats held for 9:59".
-- Compact: 56px header with step and timer, map fills the viewport, 88px bottom sheet with total and action, "List view" prominent.
-- Errors appear inline above the summary action, never as browser alerts.
+- Header shows the event title, venue, date/time, and the two-step indicator "1 Seats / 2 Payment" — a real sequence, so numbering is earned here. The global site header already provides the wordmark. No countdown is shown during selection.
+- Map 8 columns, cart panel 4, cart panel sticky at 80px. The panel has Sections and Cart tabs; cart items show section, row, seat, price, and a Remove action.
+- Primary action is "Continue to payment". It is disabled when the cart is empty or contains a seat that is no longer available.
+- "Continue to payment" creates the server-side hold atomically, then moves to checkout. Guests are sent to sign-in with the pending selection preserved; after sign-in the hold is created and checkout continues. No hold and no timer exist before this step.
+- Compact: 56px header with step indicator only, full-width pannable map, 44px zoom controls, and an 88px collapsed bottom sheet showing total, ticket count, "Fees included", and "Continue to payment". Expanding the sheet reveals Sections/Cart tabs and removable seat lines; no timer is shown. "List view" remains prominent.
+- Errors appear inline below the event summary, never as browser alerts.
 
 ### 12.5 Checkout
 
 - One page, three field groups: Contact, Payment, Terms. Not a wizard; the two-step indicator refers only to Seats and Payment.
-- Order summary repeats event, date, venue, seats, itemization, total, trust line, and timer.
+- Checkout is reached after "Continue to payment" creates the server-side hold. The 10-minute hold timer starts at that reserve action.
+- Order summary repeats event, date, venue, seats, itemization, total, trust line, and hold timer.
 - Demo notice at the top of the form: 12px Slate, 1px dashed Ash frame.
 - "Pay $128.00" is exact and tabular. Loading label "Processing payment…".
-- Timer visible but not alarming until 2:00. At expiry, payment is blocked, form state is preserved, and the alert says the seats were released with "Select seats again".
+- The hold timer is visible but not alarming until 2:00. At expiry, payment is blocked, form state is preserved, and the alert says the seats were released with "Select seats again".
 - Decline: "Your card was declined. Nothing was charged. Try another card." Fields keep their values except CVC; focus moves to the alert.
-- Compact: single column, summary collapses to a 64px total bar, sticky pay button with safe-area padding.
+- Compact: single column, summary collapses to a 64px total bar, hold timer in the header, sticky pay button with safe-area padding.
 
 ### 12.6 Confirmation and My tickets
 
@@ -747,7 +749,7 @@ Also verify at 320px width with no horizontal page scroll, at 200% zoom, and in 
 - **Tone:** precise, urban, culturally aware. A well-run box office, not a hype machine.
 - **Headlines:** short, declarative, sentence case. "The seat is yours." "On sale now." "Just announced."
 - **Supporting copy:** factual and specific. Name the venue, date, category, and price. Cut adjectives that add no information.
-- **Buttons** say exactly what happens: "Find seats", "Hold 2 seats", "Pay $128.00", "View my tickets". The same verb carries through the flow.
+- **Buttons** say exactly what happens: "Find seats", "Continue to payment", "Pay $128.00", "View my tickets". The same verb carries through the flow.
 - **Errors** state what happened and what to do, in the interface's voice. They never apologize and never blame the user: "Your card was declined. Nothing was charged. Try another card."
 - **Empty states** are invitations, not moods: one sentence and one action.
 - No exclamation marks, no "Don't miss out", no fake testimonials, no invented urgency, no emoji.

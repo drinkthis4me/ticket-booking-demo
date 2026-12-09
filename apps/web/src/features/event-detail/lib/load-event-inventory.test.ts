@@ -56,7 +56,9 @@ describe("loadEventInventory", () => {
 
     expect(result).toEqual({ status: "ready", data: eventInventory });
     expect(apiRequest).toHaveBeenCalledTimes(1);
-    expect(apiRequest).toHaveBeenCalledWith(`/events/${eventInventory.eventId}/inventory`);
+    expect(apiRequest).toHaveBeenCalledWith(`/events/${eventInventory.eventId}/inventory`, {
+      cache: "no-store",
+    });
 
     if (result.status !== "ready") {
       throw new Error("Expected a ready inventory result");

@@ -100,13 +100,16 @@ from the root).
 
 Pages that exist today:
 
-| Path                   | Description                                                                     |
-| ---------------------- | ------------------------------------------------------------------------------- |
-| `/`                    | Home page                                                                       |
-| `/sign-in`             | Sign in                                                                         |
-| `/sign-up`             | Create an account                                                               |
-| `/forgot-password`     | Request a password reset                                                        |
-| `/verify-email?token=` | Email verification page. Nestjs server send this link to newly registered user. |
+| Path                       | Description                                                                     |
+| -------------------------- | ------------------------------------------------------------------------------- |
+| `/`                        | Home page.                                                                      |
+| `/sign-in`                 | Sign in page.                                                                   |
+| `/sign-up`                 | Create an account.                                                              |
+| `/forgot-password`         | Request a password reset                                                        |
+| `/verify-email?token=`     | Email verification page. Nestjs server send this link to newly registered user. |
+| `/events`                  | Event list and search page.                                                     |
+| `/events/:slugAndId`       | Event detail page.                                                              |
+| `/events/:slugAndId/seats` | Event seat map page. Interactive seat map and seat selection.                   |
 
 Route handlers:
 
@@ -114,22 +117,19 @@ Route handlers:
 | ------------------------- | --------------------------------------------------------- |
 | `/api/auth/session/clear` | Clears a stale session cookie and redirects to `/sign-in` |
 
-`src/proxy.ts` (the Next.js 16 replacement for middleware) performs optimistic
-cookie checks: it redirects visitors without a session away from
-`/my-tickets` and `/settings`, and redirects signed-in users away from the
-auth pages. Session truth is resolved server-side by the data access layer.
+`src/proxy.ts` performs optimistic cookie checks:
+it redirects visitors without a session away from `/my-tickets` and `/settings`,
+and redirects signed-in users away from the auth pages. Session truth is
+resolved server-side by the data access layer.
 
 ## Project structure
 
 ```text
 src/app/                 App Router pages, root layout, and route handler
-src/app/(auth)/          Sign-in, sign-up, forgot-password pages
-src/features/home/       Home components and typed catalog fixture
-src/features/auth/       Forms, Server Actions, validation, auth hydrator
-src/components/          Shared site header and footer
-src/lib/api/             Browser/server API clients and session DAL
-src/lib/routes.ts        Canonical internal URLs and href helpers
-src/store/auth-store.ts  Zustand mirror of the server-confirmed session
+src/features/            Components, server actions, utils, etc. Grouped by feature.
+src/components/          Shared components
+src/lib/                 Shared utils
+src/store/               Zustand store
 src/proxy.ts             Request-time route guards
 test/                    Test-only mocks (e.g. server-only)
 DESIGN.md                Design language specification

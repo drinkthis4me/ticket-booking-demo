@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { eventIdSchema } from "../event";
-import { isoDatetimeSchema } from "../utils";
+import { isoDatetimeSchema, timeZoneSchema } from "../primitives/date";
 import { priceTierSchema } from "../event/price-tier";
 import { venueMapElementSchema, type VenueMapElementDto } from "./venue-map-element";
 import { seatAvailabilitySchema } from "./seat-availability";
@@ -72,7 +72,8 @@ export const SEAT_TYPE = {
 export type SeatType = ConstValue<typeof SEAT_TYPE>;
 
 export interface SeatDto {
-  id: string;
+  seatId: string;
+  eventSeatId?: string;
   rowLabel: string;
   seatNumber: number;
   seatType: SeatType;
@@ -83,7 +84,8 @@ export interface SeatDto {
 }
 
 export type SeatShape = {
-  id: z.ZodUUID;
+  seatId: z.ZodUUID;
+  eventSeatId: z.ZodOptional<z.ZodUUID>;
   rowLabel: z.ZodString;
   seatNumber: z.ZodInt;
   seatType: z.ZodEnum<typeof SEAT_TYPE>;
@@ -94,7 +96,8 @@ export type SeatShape = {
 };
 
 export const seatSchema: z.ZodObject<SeatShape> = z.object({
-  id: z.uuidv4(),
+  seatId: z.uuidv4(),
+  eventSeatId: z.uuidv4().optional(),
   rowLabel: z.string(),
   seatNumber: z.int().positive(),
   seatType: z.enum(SEAT_TYPE),
@@ -113,6 +116,10 @@ export interface SeatMapSectionDto {
   mapPath?: string;
   labelPosition?: MapPositionDto;
   availableCount: number;
+  totalSeatCount: number;
+  minPriceMinor?: number;
+  maxPriceMinor?: number;
+  priceTierIds: string[];
   seats: SeatDto[];
 }
 
@@ -123,6 +130,10 @@ export type SeatMapSectionShape = {
   mapPath: z.ZodOptional<z.ZodString>;
   labelPosition: z.ZodOptional<typeof mapPositionSchema>;
   availableCount: z.ZodInt;
+  totalSeatCount: z.ZodInt;
+  minPriceMinor: z.ZodOptional<z.ZodInt>;
+  maxPriceMinor: z.ZodOptional<z.ZodInt>;
+  priceTierIds: z.ZodArray<z.ZodUUID>;
   seats: z.ZodArray<typeof seatSchema>;
 };
 
@@ -133,13 +144,68 @@ export const seatMapSectionSchema: z.ZodObject<SeatMapSectionShape> = z.object({
   mapPath: z.string().optional().describe("Section boundary for frontend."),
   labelPosition: mapPositionSchema.optional().describe("Position for frontend to draw the label"),
   availableCount: z.int().nonnegative(),
+  totalSeatCount: z.int().nonnegative(),
+  minPriceMinor: z.int().nonnegative().optional(),
+  maxPriceMinor: z.int().nonnegative().optional(),
+  priceTierIds: z.array(z.uuidv4()),
   seats: z.array(seatSchema),
+});
+
+// --- Event Summary ---
+
+export interface SeatMapEventVenueDto {
+  id: string;
+  name: string;
+  city: string;
+}
+
+export type SeatMapEventVenueShape = {
+  id: z.ZodUUID;
+  name: z.ZodString;
+  city: z.ZodString;
+};
+
+export const seatMapEventVenueSchema: z.ZodObject<SeatMapEventVenueShape> = z.object({
+  id: z.uuidv4(),
+  name: z.string(),
+  city: z.string(),
+});
+
+export interface SeatMapEventDto {
+  id: string;
+  slug: string;
+  title: string;
+  startsAt: string;
+  doorsAt?: string;
+  timeZone: string;
+  venue: SeatMapEventVenueDto;
+}
+
+export type SeatMapEventShape = {
+  id: z.ZodUUID;
+  slug: z.ZodString;
+  title: z.ZodString;
+  startsAt: z.ZodISODateTime;
+  doorsAt: z.ZodOptional<z.ZodISODateTime>;
+  timeZone: typeof timeZoneSchema;
+  venue: typeof seatMapEventVenueSchema;
+};
+
+export const seatMapEventSchema: z.ZodObject<SeatMapEventShape> = z.object({
+  id: z.uuidv4(),
+  slug: z.string(),
+  title: z.string(),
+  startsAt: isoDatetimeSchema,
+  doorsAt: isoDatetimeSchema.optional(),
+  timeZone: timeZoneSchema,
+  venue: seatMapEventVenueSchema,
 });
 
 // --- Seat Map ---
 
 export interface SeatMapDto {
   eventId: string;
+  event: SeatMapEventDto;
   venue: SeatMapVenueDto;
   priceTiers: z.infer<typeof priceTierSchema>[];
   sections: SeatMapSectionDto[];
@@ -148,6 +214,7 @@ export interface SeatMapDto {
 
 export type SeatMapShape = {
   eventId: typeof eventIdSchema;
+  event: typeof seatMapEventSchema;
   venue: typeof seatMapVenueSchema;
   priceTiers: z.ZodArray<typeof priceTierSchema>;
   sections: z.ZodArray<typeof seatMapSectionSchema>;
@@ -156,6 +223,7 @@ export type SeatMapShape = {
 
 export const seatMapSchema: z.ZodObject<SeatMapShape> = z.object({
   eventId: eventIdSchema,
+  event: seatMapEventSchema,
   venue: seatMapVenueSchema,
   priceTiers: z.array(priceTierSchema),
   sections: z.array(seatMapSectionSchema),

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import type { SectionInventoryDto } from "@ticket-booking/types";
 import { Button } from "@ticket-booking/ui/components/button";
 import { StatusLabel } from "@ticket-booking/ui/components/status-label";
@@ -38,14 +39,18 @@ function sectionAction(section: SectionInventoryDto) {
 interface EventDetailSectionsProps {
   sections: SectionInventoryDto[];
   currencyCode: string;
+  seatsHref?: string;
 }
 
 /**
  * Section, total price, and availability. More than eight sections start
- * collapsed behind "View all sections". Row and map actions are placeholders
- * until the seat-selection route lands.
+ * collapsed behind "View all sections".
  */
-export function EventDetailSections({ sections, currencyCode }: EventDetailSectionsProps) {
+export function EventDetailSections({
+  sections,
+  currencyCode,
+  seatsHref,
+}: EventDetailSectionsProps) {
   const [expanded, setExpanded] = useState(false);
 
   if (sections.length === 0) {
@@ -98,9 +103,15 @@ export function EventDetailSections({ sections, currencyCode }: EventDetailSecti
                     <SectionAvailability section={section} />
                   </td>
                   <td className="hidden text-right md:table-cell">
-                    <Button type="button" variant="tertiary" size="sm" disabled={action.disabled}>
-                      {action.label}
-                    </Button>
+                    {seatsHref && !action.disabled ? (
+                      <Button asChild variant="tertiary" size="sm">
+                        <Link href={seatsHref}>{action.label}</Link>
+                      </Button>
+                    ) : (
+                      <Button type="button" variant="tertiary" size="sm" disabled={action.disabled}>
+                        {action.label}
+                      </Button>
+                    )}
                   </td>
                 </tr>
               );
@@ -122,9 +133,15 @@ export function EventDetailSections({ sections, currencyCode }: EventDetailSecti
             </Button>
           ) : null}
         </div>
-        <Button type="button" variant="tertiary" size="sm">
-          View map
-        </Button>
+        {seatsHref ? (
+          <Button asChild variant="tertiary" size="sm">
+            <Link href={seatsHref}>View map</Link>
+          </Button>
+        ) : (
+          <Button type="button" variant="tertiary" size="sm">
+            View map
+          </Button>
+        )}
       </div>
 
       <p className="type-small text-slate border-ash mt-6 max-w-[68ch] border-t pt-3">

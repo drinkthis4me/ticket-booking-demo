@@ -106,4 +106,33 @@ describe("EventDetailSections", () => {
     expect(cell?.className).toContain("hidden");
     expect(cell?.className).toContain("md:table-cell");
   });
+
+  it("renders section and map actions as seat-selection links when seatsHref is provided", () => {
+    render(
+      <EventDetailSections
+        sections={[
+          makeEventSection(0, { name: "Floor", availability: "available" }),
+          makeEventSection(1, { name: "Balcony", availability: "sold_out" }),
+        ]}
+        currencyCode="USD"
+        seatsHref="/events/mira-sol-night-bloom-tour-3f3a9a1e-6c2d-4f8b-9a12-7d5e0b2c4f60/seats"
+      />,
+    );
+
+    const sectionRows = rows();
+    const floorRow = sectionRows[0];
+    const balconyRow = sectionRows[1];
+    if (!floorRow || !balconyRow) throw new Error("Missing section row");
+
+    expect(within(floorRow).getByRole("link", { name: "Select" }).getAttribute("href")).toBe(
+      "/events/mira-sol-night-bloom-tour-3f3a9a1e-6c2d-4f8b-9a12-7d5e0b2c4f60/seats",
+    );
+    expect(
+      (within(balconyRow).getByRole("button", { name: "Sold out" }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+
+    expect(screen.getByRole("link", { name: "View map" }).getAttribute("href")).toBe(
+      "/events/mira-sol-night-bloom-tour-3f3a9a1e-6c2d-4f8b-9a12-7d5e0b2c4f60/seats",
+    );
+  });
 });

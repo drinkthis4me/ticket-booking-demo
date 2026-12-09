@@ -4,7 +4,9 @@ This project is a Turborepo monorepo. Scaffold contains:
 
 - `apps/web`: Next.js frontend
 - `apps/server`: NestJS backend
-- `packages/*`: shared packages used by both apps
+- `packages/types`: shared contracts used by both apps
+- `packages/typescript-config`: Baseline TypeScript config
+- `packages/ui`: Shared UI primitives (shadcn)
 
 ## Prerequisites
 
@@ -23,9 +25,9 @@ pnpm install
 
 ### Env
 
-Create a `.env` file in `apps/server`.
+Create a `.env` file in `apps/server` and in `apps/web`.
 
-Set `DATABASE_URL` postgres connection string. See [.env.example](./apps/server/.env.example).
+See [/apps/server/.env.example](./apps/server/.env.example) and [/apps/web/.env.example](./apps/web/.env.example).
 
 ### Docker Containers
 
@@ -109,20 +111,3 @@ http://localhost:5432
 # Redis
 http://localhost:6379
 ```
-
-## Notes
-
-- Shared contracts are Zod schemas exported from `@ticket-booking/types` (`packages/types`) and imported by both `apps/web` and `apps/server`. The TypeScript types are inferred from the schemas with `z.infer`, so the runtime validator and the static type stay in sync:
-
-  ```ts
-  import { bookingSummarySchema, type BookingSummary } from "@ticket-booking/types";
-
-  const summary: BookingSummary = bookingSummarySchema.parse(input);
-  ```
-
-- Zod is a runtime dependency of `@ticket-booking/types` (`packages/types/package.json`). Consumers import schemas and types from the package root and do not need their own Zod dependency for this contract.
-- The types package compiles to `dist/`, which is gitignored. Run `pnpm --filter @ticket-booking/types build` (or `pnpm build`) before consumers resolve new package exports. `pnpm typecheck` builds dependency packages first through Turborepo's `typecheck` task (`dependsOn: ["^typecheck", "^build"]`).
-- Shared UI primitives, shadcn/ui theme tokens, and shadcn/ui configuration live in `@ticket-booking/ui` (`packages/ui`). Each app owns its Tailwind entry point and scans the package source. See [packages/ui/README.md](./packages/ui/README.md) for import paths and how to add components.
-- Turborepo task pipelines are configured in `turbo.json`.
-- Workspace members are defined in `pnpm-workspace.yaml` (`apps/*`, `packages/*`).
-- A baseline TypeScript config is provided in `packages/typescript-config/base.json`.

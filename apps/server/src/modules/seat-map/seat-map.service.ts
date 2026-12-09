@@ -18,7 +18,12 @@ export class SeatMapService {
       where: { id },
       select: {
         id: true,
+        slug: true,
+        name: true,
         status: true,
+        startsAt: true,
+        doorsAt: true,
+        timeZone: true,
         currencyCode: true,
         salesStartsAt: true,
         salesEndsAt: true,
@@ -26,6 +31,7 @@ export class SeatMapService {
           select: {
             id: true,
             name: true,
+            city: true,
             mapWidth: true,
             mapHeight: true,
             mapElements: {
@@ -115,9 +121,23 @@ export class SeatMapService {
       event.id,
       eventSeats.filter((es) => es.status === EventSeatStatus.AVAILABLE).map((es) => es.id),
     );
+    const priceTierById = new Map(event.eventPriceTiers.map((tier) => [tier.id, tier]));
 
     return {
       eventId: event.id,
+      event: {
+        id: event.id,
+        slug: event.slug,
+        title: event.name,
+        startsAt: event.startsAt.toISOString(),
+        doorsAt: event.doorsAt?.toISOString(),
+        timeZone: event.timeZone,
+        venue: {
+          id: event.venue.id,
+          name: event.venue.name,
+          city: event.venue.city,
+        },
+      },
       venue: {
         id: event.venue.id,
         name: event.venue.name,
@@ -160,7 +180,8 @@ export class SeatMapService {
           const eventSeat = eventSeatBySeatId.get(seat.id);
           const availability = this.resolveAvailability(eventSeat, heldSeatIds);
           return {
-            id: seat.id,
+            seatId: seat.id,
+            eventSeatId: eventSeat?.id,
             rowLabel: seat.rowLabel,
             seatNumber: seat.seatNumber,
             x: seat.positionX ?? 0,
@@ -172,6 +193,16 @@ export class SeatMapService {
         });
 
         const availableCount = seats.filter((s) => s.availability === "available").length;
+        const sectionPrices = section.seats
+          .map((seat) => {
+            const tierId = eventSeatBySeatId.get(seat.id)?.priceTierId;
+            if (!tierId) return undefined;
+            return priceTierById.get(tierId)?.priceMinor;
+          })
+          .filter((price): price is number => typeof price === "number");
+        const priceTierIds = [
+          ...new Set(seats.map((seat) => seat.priceTierId).filter((id): id is string => !!id)),
+        ];
 
         return {
           id: section.id,
@@ -183,6 +214,10 @@ export class SeatMapService {
               ? { x: section.labelX, y: section.labelY }
               : undefined,
           availableCount,
+          totalSeatCount: seats.length,
+          minPriceMinor: sectionPrices.length > 0 ? Math.min(...sectionPrices) : undefined,
+          maxPriceMinor: sectionPrices.length > 0 ? Math.max(...sectionPrices) : undefined,
+          priceTierIds,
           seats,
         };
       }),

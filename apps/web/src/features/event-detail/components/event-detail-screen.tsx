@@ -12,7 +12,7 @@ export function EventDetailScreen({ event }: { event: EventDetailDto }) {
       event={event}
       sections={
         <Suspense fallback={<EventDetailSectionsSkeleton />}>
-          <EventSectionsIsland eventId={event.id} />
+          <EventSectionsIsland eventId={event.id} eventSlug={event.slug} />
         </Suspense>
       }
     />

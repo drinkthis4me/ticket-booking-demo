@@ -20,7 +20,9 @@ function isNotFound(err: unknown): boolean {
  */
 export const loadEventInventory = cache(async (id: string): Promise<EventInventoryResult> => {
   try {
-    const response = await apiRequest<EventInventoryDto>(`/events/${id}/inventory`);
+    const response = await apiRequest<EventInventoryDto>(`/events/${id}/inventory`, {
+      cache: "no-store",
+    });
 
     const parsedResponse = eventInventorySchema.safeParse(response);
 

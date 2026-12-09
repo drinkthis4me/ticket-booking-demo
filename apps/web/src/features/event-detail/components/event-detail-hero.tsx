@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { EventDetailDto } from "@ticket-booking/types";
 import { Button } from "@ticket-booking/ui/components/button";
 
@@ -9,7 +10,7 @@ import {
   formatDoorAndAgeLine,
   formatVenueCity,
 } from "../lib/format-event-detail";
-import { EventDetailCta } from "./event-detail-cta";
+import { EventDetailCta, EventDetailCtaFallback } from "./event-detail-cta";
 
 /** 3:2 media at left, event facts and the primary action at right. */
 export function EventDetailHero({ event }: { event: EventDetailDto }) {
@@ -44,12 +45,14 @@ export function EventDetailHero({ event }: { event: EventDetailDto }) {
           <EventLifeCycleLabel eventLifecycle={event.eventLifecycle} />
         </p>
 
-        {event.eventLifecycle === "ended" ? (
+        {event.eventLifecycle === "ended" && (
           <p className="type-small text-slate mt-2">This event has ended.</p>
-        ) : null}
+        )}
 
         <div className="mt-6 hidden md:block">
-          <EventDetailCta event={event} />
+          <Suspense fallback={<EventDetailCtaFallback />}>
+            <EventDetailCta event={event} />
+          </Suspense>
         </div>
 
         <div className="mt-4">

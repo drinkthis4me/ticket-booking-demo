@@ -57,7 +57,7 @@ The design is deliberately closer to a printed program than to a SaaS product.
 3. **One accent, spent carefully.** Red occupies no more than 5% of any screen and has a fixed list of jobs.
 4. **Price is a promise.** The first price shown for a seat is the total for that seat. Fees are itemized at checkout but never added to the quoted total.
 5. **The seat is the decision.** The seat map and order summary receive more care than the homepage. Everything else supports them.
-6. **Calm at commitment.** From holding seats through payment, remove choices, motion, and noise. In a healthy checkout, the only red is the hold timer when it warns.
+6. **Calm at commitment.** Keep seat selection calm and reversible. Once a hold is created at checkout, remove choices, motion, and noise. In a healthy checkout, the only red is the hold timer when it warns.
 7. **Show real inventory.** Live availability, sold-out shows, and lost seats are stated plainly. Empty shelves are never faked.
 
 ---
@@ -537,42 +537,46 @@ The seat map is the product. It gets the page.
 | Accessible available | White                           | 1px Ink                  | 12px wheelchair icon | “… accessible, available”                  |
 | Not for sale         | Concrete                        | 1px Ash, 45° Slate hatch | None                 | “… not for sale”                           |
 
-- Once a hold exists, your seats keep the ink/check treatment; the summary and timer are the source of truth. The accessible name changes from “selected” to “held by you”.
+- During selection, chosen seats use the ink/check treatment and the cart is the source of truth; the accessible name is “… selected”. After reserve, the checkout summary and timer are the source of truth for the held seats.
 - The 12px wheelchair glyph inside a 20px seat square is a seat-state mark, the one exception to the 16px minimum icon size.
 - Legend below the map: 16px swatch plus 12/500 label for each state. It wraps, never scrolls horizontally.
 - Seat numbers appear only at zoom ≥150% or in the summary. Nothing essential lives in a hover tooltip.
 - Selected seats are always listed in the summary with section, row, and seat.
 - Zoom controls: 40px square buttons on wide and 44px on compact, with ink 1px borders, a “100%” tabular readout, and a reset. Zoom 100–250% via buttons, wheel, and pinch. No rotation.
-- On compact, the map is full-width and pannable; the summary is a bottom sheet. The timer remains in the header.
+- On compact, the map is full-width and pannable; the cart is a bottom sheet. No timer is shown during selection. On checkout, the hold timer remains in the header.
 - Map background white, 1px Ash frame, no radius, no shadow. The summary is the only ink-bordered panel on the page; the map frame stays in Ash.
 
 **Interaction**
 
-1. Selecting seats is local until “Hold 2 seats” is pressed.
-2. The hold is created atomically on the server; only then does the 10-minute timer start.
-3. If any seat is lost at hold time, the whole hold fails, the lost seats are named in an inline alert, and selection remains open. Never silently substitute seats.
-4. Removing a held seat releases it immediately. Show “Seat removed.” in a toast; no undo in v1.
+1. Selecting seats is local cart state until “Continue to payment” is pressed. No server-side hold and no countdown run during selection.
+2. “Continue to payment” creates the hold atomically on the server. Only after the hold is confirmed does the flow move to checkout and the 10-minute checkout timer start.
+3. If any seat is lost at reserve time, the whole hold fails, the lost seats are named in an inline alert, and the cart remains open with the lost seats removed. Never silently substitute seats.
+4. Removing a cart seat is local and immediate. Show “Seat removed.” in a toast; no undo in v1. After a hold exists on checkout, seats can only change by returning to seat selection while the hold is live, which releases the hold before re-selection.
 5. Maximum 8 seats per order. Disable further selection at 8 and state why.
 
-**Live updates.** SSE updates seat states in place, 120ms fill change, no flashing. If a seat in the current selection is taken, remove it, announce “Balcony C, row C, seat 4 was just taken”, and keep the rest of the selection.
+**Live updates.** SSE updates seat states in place, 120ms fill change, no flashing. If a seat in the current cart is taken, mark it unavailable, remove it from the cart, announce “Balcony C, row C, seat 4 was just taken. We removed it from your cart.”, and keep the rest of the cart. A cart item that is no longer available blocks “Continue to payment” until it is removed.
 
 **Keyboard and list view.** A “List view” toggle reveals a table: Section, Row, Seat, Price, Availability, Select. Rows are 44px with real buttons. The map itself supports arrow-key movement, Enter/Space to select, +/- to zoom, and Escape to close zoom. Provide a “Skip seat map” link. Mark seats as buttons with `aria-pressed`; the list view is the guaranteed accessible path.
 
-**Timer.** “Seats held for 9:42”, 14/600 tabular, in the summary and in the header on compact. A 2px ink rule sits under the label and shortens with time. Under 2:00, both rule and text switch to Signal (red). No pulsing. Announce at 5:00, 2:00, 1:00, and 0:30 through a polite live region; the visual count updates every second without announcements. At zero: “Your hold expired. The seats went back on sale.” with “Select seats again”.
+**Checkout hold timer.** The timer appears only after a hold is created at reserve/checkout. “Seats held for 9:42”, 14/600 tabular, appears in the checkout summary and in the checkout header on compact. A 2px ink rule sits under the label and shortens with time. Under 2:00, both rule and text switch to Signal (red). No pulsing. Announce at 5:00, 2:00, 1:00, and 0:30 through a polite live region; the visual count updates every second without announcements. At zero: “Your hold expired. The seats went back on sale.” with “Select seats again”.
 
 **Conflict and expiry copy**
 
-- `Balcony C, row C, seat 4 was just taken. We removed it from your selection.`
-- `Your hold expired. The seats went back on sale. Select seats again.`
+- `Balcony C, row C, seat 4 was just taken. We removed it from your cart.`
+- `Balcony C, row C, seat 4 is no longer available. Remove it to continue.`
+- `Balcony C, row C, seat 4 was taken before your hold started. Nothing was held.`
+- `Your hold expired. The seats went back on sale.`
 - `Only 8 seats per order. Remove a seat to add another.`
 
-### 10.10 Order summary and hold bar
+### 10.10 Order summary and cart panel
 
 - One bordered panel, 1px Ink on white, 24px padding, sticky at 80px on wide. The ink border marks the active order; supporting panels on the same page use Ash.
 - Contents, in order: event title (`title-2`), date and venue (`small`), 1px rule, seat list with section/row/seat and “Remove” text actions, 1px rule, line items, total (`price`, tabular), trust line “Fees are included in the price you saw.” (`caption` Slate), primary action.
 - Line items at checkout: face value, service fee, facility fee. At selection: “2 × $64” and “Fees included”.
+- Selection cart: no timer and no hold state. The primary action is “Continue to payment”. The action is disabled when the cart is empty or contains a seat that is no longer available.
+- Checkout hold summary: shows the hold timer (“Seats held for 9:42”) and the exact “Pay $128.00” action. Seats are read-only here; changing seats means returning to seat selection while the hold is live.
 - Total always right-aligned and tabular.
-- Compact: collapsed bottom sheet, 88px: total and primary button visible; drag handle is a 32px paper tab with a 1px top rule; expanding reveals seats and lines. The sheet is not dismissible while seats are held.
+- Compact: collapsed bottom sheet, 88px: total and primary button visible; drag handle is a 32px paper tab with a 1px top rule; expanding reveals seats and lines. During selection the sheet is dismissible/expandable as normal; on checkout it is not dismissible while seats are held.
 - No shadow. No rounded corners.
 
 ### 10.11 Alerts, toasts, and status
@@ -812,38 +816,66 @@ Admin inherits the tokens and drops the marketing layer.
 
 ### 11.4 Seat selection
 
-**Job:** choose seats without doubt, then hold them.
+**Job:** choose seats and add them to a cart, then create a hold when continuing to checkout.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│ LiveTickets            1 Seats   2 Payment                            │
+│ Mira Sol: Night Bloom Tour             1 Seats / 2 Payment          │
+│ Meridian Theatre / Sat, Mar 13, 8:00 PM ET                           │
 ├──────────────────────────────────────────────────┬───────────────────┤
-│ [−] [100%] [+]                          ┌──────┐ │ Mira Sol          │
-│                                         │ Stage│ │ Sat, Mar 13       │
-│      ┌──────────────────────────────────┴──────┘ │ 8:00 PM ET        │
-│      │            FLOOR A                      │ │ Meridian Theatre  │
-│      │  ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■               │  ├───────────────────┤
-│      │  ■ ■ □ □ □ □ □ ■ ■ ■ ■ ■               │ │ Your seats   2     │
-│      │                                        │ │ Balcony C          │
-│      │            MEZZANINE B                  │ │ Row C             │
-│      │  ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■               │ │ Seats 4 and 5      │
-│      │                                        │ │                    │
-│      │            BALCONY C                    │ │ 2 × $64      $128 │
-│      │  ■ ■ ■ ● ● ■ ■ ■ ■ ■ ■ ■               │ │ Fees included      │
-│      └────────────────────────────────────────┘ │ Total     $128.00  │
-│  Available  Selected  On hold  Sold  Accessible  │ [ Hold 2 seats ]  │
-│  List view                                       │                   │
+│ [−] [100%] [+]                          ┌──────┐ │ [Sections] [Cart] │
+│                                         │ Stage│ │   ────────────    │
+│      ┌──────────────────────────────────┴──────┐ │ Balcony C, C4     │
+│      │            FLOOR A                     │  │ $64      [Remove] │
+│      │  ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■               │  │                   │
+│      │  ■ ■ □ □ □ □ □ ■ ■ ■ ■ ■              │   │ Balcony C, C5     │
+│      │                                        │  │ $64      [Remove] │
+│      │            BALCONY C                   │  │                   │
+│      │  ■ ■ ■ ● ● ■ ■ ■ ■ ■ ■ ■               │  │ Subtotal     $128 │
+│      └────────────────────────────────────────┘  │ Fees included     │
+│  Available  Selected  On hold  Sold  Accessible  │ 2 tickets         │
+│  List view                                       │[Continue to payment]│
 └──────────────────────────────────────────────────┴───────────────────┘
 ```
 
-- Header: wordmark and step indicator “1 Seats / 2 Payment” (a genuine sequence). Step 1 is active with a 2px ink underline; step 2 is disabled until a hold exists. The timer appears at the right once a hold exists.
-- Map 8 cols, summary 4. Summary sticky at 80px.
+- Header: event title, venue, date/time, and step indicator “1 Seats / 2 Payment” (a genuine sequence). Step 1 is active with a 2px ink underline; step 2 is disabled until a hold exists. No countdown is shown during selection. The global site header already provides the LiveTickets wordmark.
+- Map 8 cols, cart panel 4 cols. The cart panel is sticky at 80px.
+- Map sub-header: event summary (title, venue, date/time).
 - Legend below the map with text labels; “List view” toggle at the right of the legend.
-- The primary action is disabled until at least one seat is selected. Its label is count-aware (“Hold 2 seats”) and reads “Hold seats” only when the selection is empty; the helper line above it says “Select at least one seat.”
-- On hold creation: button label changes to “Continue to payment”; header timer begins; summary line becomes “Seats held for 9:59”.
-- Compact: 56px header with wordmark and step, plus the timer once held; map fills the viewport; bottom sheet collapsed at 88px showing total and the count-aware primary action (“Hold 2 seats”); expand for seats and fees. “List view” is prominent, not buried.
-- Errors appear inline above the summary CTA, not as browser alerts.
+- Cart panel: two tabs, “Sections” and “Cart”. “Sections” shows section name, price, and seats left; selecting a section zooms the map to it and is disabled when no seats are left. “Cart” shows selected seats with section, row, seat, price, and a “Remove” text action.
+- Primary action below the tabs and tab panel. Label reads “Continue to payment”. It is disabled when the cart is empty or when any cart seat is no longer available.
+- On “Continue to payment”, redirect to sign-in if the user is a guest, preserving the pending seat selection. After successful sign-in, create the hold and redirect to checkout. If already signed in, create the hold and redirect to checkout.
+- Hold creation is atomic on the server. No hold and no timer exist before this step. If any seat cannot be held, nothing is held; name the lost seats in an inline alert and keep the remaining cart intact.
+- Errors appear inline under the header, not as browser alerts.
 - The map never auto-scrolls or zooms on load beyond fitting the stage and sections.
+
+**Compact (≤767px)**
+
+```
+┌──────────────────────────────────────────┐
+│ Mira Sol: Night Bloom Tour               │
+│ Meridian Theatre / Sat, Mar 13, 8:00 PM  │
+│                        1 Seats / 2 Payment│
+├──────────────────────────────────────────┤
+│ [−] [100%] [+]                  ┌──────┐ │
+│                                 │ Stage│ │
+│  ┌──────────────────────────────┴──────┐ │
+│  │ BALCONY C                           │ │
+│  │ ■ ■ ■ ● ● ■ ■ ■ ■ ■ ■ ■             │ │
+│  └─────────────────────────────────────┘ │
+│ Available Selected On hold Sold Access.  │
+│ List view                                │
+├──────────────────────────────────────────┤
+│ Total $128.00        [Continue to payment]│
+│ 2 tickets · Fees included                │
+└──────────────────────────────────────────┘
+```
+
+- The map is full-width and pannable. Zoom controls are 44px targets.
+- The cart is a bottom sheet collapsed to 88px: total, ticket count, “Fees included”, and the “Continue to payment” button stay visible. A 32px paper drag handle with a 1px top rule expands the sheet.
+- The expanded sheet shows the Sections/Cart tabs, seat list with “Remove” actions, subtotal, and the same primary action. No timer is shown.
+- The bottom sheet is dismissible during selection. It does not cover the sticky header.
+- Inline conflict alerts appear below the event summary and push the map down; they are not hidden behind the sheet.
 
 ### 11.5 Checkout
 
@@ -874,15 +906,16 @@ Admin inherits the tokens and drops the marketing layer.
 ```
 
 - One page, three field groups: Contact, Payment, Terms. Not a multi-step wizard; the two-step indicator refers to Seats and Payment only.
+- This page is reached only after “Continue to payment” creates a server-side hold. The 10-minute hold timer starts at that reserve action, not during seat selection.
 - Step 2 is active with a 2px ink underline. Step 1 links back to seat selection only while the hold is live; after expiry it is disabled.
 - Demo notice at the top of the form, 12px Slate, 1px dashed Ash frame, no yellow warning banner.
-- Order summary repeats event, date, venue, seats, itemization, total, trust line, timer.
+- Order summary repeats event, date, venue, seats, itemization, total, trust line, and hold timer.
 - Email is the account identifier. Submitting payment creates or finds the account; no password is set. The confirmation email includes a one-time sign-in link.
 - “Pay $128.00” is exact and tabular. Loading label “Processing payment…”.
-- The timer is visible but not alarming until 2:00. At expiry, payment is blocked, the form state is preserved, and the alert says the seats were released with “Select seats again”.
+- The hold timer is visible but not alarming until 2:00. At expiry, payment is blocked, the form state is preserved, and the alert says the seats were released with “Select seats again”.
 - Decline: alert above the form, “Your card was declined. Nothing was charged. Try another card.” Fields retain values except CVC. Focus moves to the alert.
 - Submit failure: keep the form, disable pay, show a retry action.
-- Compact: single column; summary collapses to a 64px bar above the pay button showing “Total $128.00” and expand; timer in header; pay button in a sticky bottom bar with safe-area padding.
+- Compact: single column; summary collapses to a 64px bar above the pay button showing “Total $128.00” and expand; hold timer in header; pay button in a sticky bottom bar with safe-area padding.
 - Never add fees on this screen that were not in the quoted total. If a fee cannot be quoted earlier, the flow must quote it before seat selection, not after.
 
 ### 11.6 Confirmation
@@ -1133,20 +1166,19 @@ Plain, specific, calm. Write as the box office would speak to a customer at the 
 
 ### 13.2 Action vocabulary
 
-| Moment                        | Copy                                         | Result                     |
-| ----------------------------- | -------------------------------------------- | -------------------------- |
-| Browse CTA                    | `Browse events`                              | Browse page                |
-| Event CTA                     | `Find seats`                                 | Seat map                   |
-| Section link                  | `View map`                                   | Seat map scoped to section |
-| Selection CTA                 | `Hold 2 seats`                               | Hold created, timer starts |
-| After hold                    | `Continue to payment`                        | Checkout                   |
-| Payment                       | `Pay $128.00`                                | Confirmation               |
-| Confirmation                  | `You’re in.`                                 | Ticket stub                |
-| Ticket access                 | `View my tickets`                            | My tickets                 |
-| Sign in                       | `Email me a sign-in link`                    | One-time link sent         |
-| Resend verification (sign-up) | `Resend` → `Resend in 45s`                   | New verification link sent |
-| Resend verification (verify)  | `Send a new link` → `Send a new link in 45s` | New verification link sent |
-| Remove                        | `Remove` → toast `Seat removed.`             | Seat released              |
+| Moment                        | Copy                                         | Result                      |
+| ----------------------------- | -------------------------------------------- | --------------------------- |
+| Browse CTA                    | `Browse events`                              | Browse page                 |
+| Event CTA                     | `Find seats`                                 | Seat map                    |
+| Section link                  | `View map`                                   | Seat map scoped to section  |
+| Selection CTA                 | `Continue to payment`                        | Creates hold, then checkout |
+| Payment                       | `Pay $128.00`                                | Confirmation                |
+| Confirmation                  | `You’re in.`                                 | Ticket stub                 |
+| Ticket access                 | `View my tickets`                            | My tickets                  |
+| Sign in                       | `Email me a sign-in link`                    | One-time link sent          |
+| Resend verification (sign-up) | `Resend` → `Resend in 45s`                   | New verification link sent  |
+| Resend verification (verify)  | `Send a new link` → `Send a new link in 45s` | New verification link sent  |
+| Remove                        | `Remove` → toast `Seat removed.`             | Seat released               |
 
 One action keeps one name through the flow. “Hold” is the product term; “reserve” does not appear. “Seats” while choosing, “tickets” after payment.
 
@@ -1166,7 +1198,8 @@ One action keeps one name through the flow. “Hold” is the product term; “r
 | Situation                           | Copy                                                                                      | Action                                |
 | ----------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------- |
 | No search results                   | `No events match “jazz in Baltimore”. Try a city or a different date.`                    | `Clear filters` / `Browse all events` |
-| Seat taken during selection         | `Balcony C, row C, seat 4 was just taken. We removed it from your selection.`             | Dismiss                               |
+| Seat taken during selection         | `Balcony C, row C, seat 4 was just taken. We removed it from your cart.`                  | Dismiss                               |
+| Cart seat unavailable at reserve    | `Balcony C, row C, seat 4 is no longer available. Remove it to continue.`                 | `Remove seat`                         |
 | Hold creation conflict              | `Balcony C, row C, seat 4 was taken before your hold started. Nothing was held.`          | `Select seats again`                  |
 | Hold expired                        | `Your hold expired. The seats went back on sale.`                                         | `Select seats again`                  |
 | Payment declined                    | `Your card was declined. Nothing was charged. Try another card.`                          | Focus payment fields                  |
@@ -1230,8 +1263,8 @@ Target WCAG 2.2 AA across consumer and admin surfaces.
 
 **Time limits**
 
-- The 10-minute hold is essential to inventory and cannot be extended.
-- Announce remaining time at 5:00, 2:00, 1:00, and 0:30 via `aria-live="polite"`.
+- No countdown runs during seat selection. A 10-minute hold starts when the user continues to payment and is essential to inventory; it cannot be extended.
+- During checkout, announce remaining hold time at 5:00, 2:00, 1:00, and 0:30 via `aria-live="polite"`.
 - The visual seconds counter is not a live region.
 - On expiry, state clearly that seats were released and offer immediate re-selection.
 
@@ -1388,7 +1421,7 @@ Replace the current theme values in `packages/ui/src/styles/globals.css`. Keep s
 - Use `aria-pressed` on seat buttons, with an accessible name containing section, row, seat, price, and state.
 - The list view is a real table, not a visual alternative.
 - Availability arrives via SSE; patch only changed seats. Keep a client map of seat IDs to nodes.
-- Timer derives from the server hold expiry, not a local 10:00 countdown, to survive clock drift and reconnects.
+- No server-side hold is created during seat selection. The checkout hold timer derives from the server hold expiry returned by the reserve action, not a local 10:00 countdown, to survive clock drift and reconnects.
 - Prevent layout shift by fixing the map frame height per breakpoint.
 
 ### 15.6 Images and performance
@@ -1397,7 +1430,7 @@ Replace the current theme values in `packages/ui/src/styles/globals.css`. Keep s
 - Reserve aspect ratios; never let an image load change layout.
 - No blur placeholders; use Concrete.
 - Avoid autoplay video, icon fonts, and large client components for static sections.
-- Keep the event row a server component where possible; the seat map and timer are the client islands.
+- Keep the event row a server component where possible; the seat map/cart and checkout hold timer are the client islands.
 - Set `theme-color: #FAFBFC`.
 
 ### 15.7 Print
@@ -1431,10 +1464,11 @@ Before shipping any screen:
 - [ ] Every interactive state has explicit hover, focus, active, disabled, loading, error, empty, and success designs.
 - [ ] Keyboard-only path works for filters, seat map, checkout, and dialogs.
 - [ ] The seat map has a working list view and 24px seat targets that do not overlap.
-- [ ] Timer announcements fire at 5:00, 2:00, 1:00, 0:30; expiry is announced.
+- [ ] No server-side hold or countdown is created during seat selection; cart changes are local until “Continue to payment”.
+- [ ] Checkout hold timer announcements fire at 5:00, 2:00, 1:00, 0:30; expiry is announced.
 - [ ] Reduced motion removes transitions and progress animation.
 - [ ] Images have alt text or are marked decorative; QR has a text equivalent.
-- [ ] Action names match across the flow (“Hold” → “held” → “Continue to payment”).
+- [ ] Action names match across the flow (“Continue to payment” → checkout hold → “Pay $128.00”).
 - [ ] No middot metadata strings, no all-caps labels outside ticket microprint and QR entry copy, no arrow glyphs appended to links.
 - [ ] Empty, error, and loading states exist for every fetch.
 - [ ] Print preview of the ticket is legible and the QR scans.
@@ -1458,7 +1492,7 @@ Before shipping any screen:
 - Accounts are identified by email; sign-in uses a one-time link that expires after 15 minutes, and no password is stored.
 - Primary inventory only; no resale, no seller identities, no ratings.
 - Maximum 8 seats per order (working limit; confirm with product).
-- The 10-minute hold is fixed and not extendable.
+- No countdown runs during seat selection. A 10-minute hold starts when the server confirms the reserve action at checkout and is fixed, not extendable.
 - Fees are known before seat selection and quoted into the all-in price.
 - Sales tax is out of scope for the demo. If it is added, it must be quoted before seat selection so the all-in promise holds.
 - Seat map data comes from venue layouts; the list view ships with the map.
