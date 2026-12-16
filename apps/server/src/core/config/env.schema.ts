@@ -11,6 +11,11 @@ export const envSchema = z.object({
   // server proxies /api, so its X-Forwarded-For is the client address by
   // default. Set 0 when the API is exposed directly.
   TRUST_PROXY: z.coerce.number().int().min(0).max(10).default(1),
+
+  // Seat holds
+  HOLD_TTL_SECONDS: z.coerce.number().int().min(30).max(86_400).default(600),
+  HOLD_MAX_SEATS: z.coerce.number().int().min(1).max(100).default(8),
+  HOLD_PENDING_STALE_SECONDS: z.coerce.number().int().min(5).max(3_600).default(60),
 });
 
 export type Env = z.infer<typeof envSchema>;

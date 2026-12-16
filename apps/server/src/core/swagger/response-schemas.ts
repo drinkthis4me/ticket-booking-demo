@@ -4,6 +4,7 @@ import {
   eventFiltersSchema,
   eventInventorySchema,
   eventListResponseSchema,
+  holdDetailSchema,
   seatMapSchema,
   sessionResponseSchema,
   signInResponseSchema,
@@ -24,6 +25,7 @@ export const responseSchemaComponents = {
   EventDetail: zodToOpenApi(eventDetailSchema),
   EventInventory: zodToOpenApi(eventInventorySchema),
   SeatMap: zodToOpenApi(seatMapSchema),
+  HoldDetail: zodToOpenApi(holdDetailSchema),
 };
 
 export type ResponseSchemaName = keyof typeof responseSchemaComponents;

@@ -1,6 +1,6 @@
 import { ProblemException } from "@/common/problem/problem.exception";
 import type { PrismaService } from "@/core/prisma/prisma.service";
-import type { SeatHoldsService } from "@/modules/seat-holds/seat-holds.service";
+import type { SeatLockService } from "@/modules/seat-holds/seat-lock.service";
 import { EventSeatStatus, EventStatus } from "@/generated/prisma/enums";
 import { INTERNAL_ERROR_CODE, seatMapSchema, type SeatMapDto } from "@ticket-booking/types";
 import { describe, expect, it, vi } from "vitest";
@@ -145,24 +145,24 @@ type MockPrisma = {
   eventSeat: { findMany: ReturnType<typeof vi.fn> };
 };
 
-type MockSeatHolds = {
+type MockSeatLocks = {
   getHeldSeatIds: ReturnType<typeof vi.fn>;
 };
 
-function createMocks(): { prisma: MockPrisma; seatHolds: MockSeatHolds; service: SeatMapService } {
+function createMocks(): { prisma: MockPrisma; seatLocks: MockSeatLocks; service: SeatMapService } {
   const prisma: MockPrisma = {
     event: { findUnique: vi.fn() },
     section: { findMany: vi.fn() },
     eventSeat: { findMany: vi.fn() },
   };
-  const seatHolds: MockSeatHolds = {
+  const seatLocks: MockSeatLocks = {
     getHeldSeatIds: vi.fn(),
   };
   const service = new SeatMapService(
     prisma as unknown as PrismaService,
-    seatHolds as unknown as SeatHoldsService,
+    seatLocks as unknown as SeatLockService,
   );
-  return { prisma, seatHolds, service };
+  return { prisma, seatLocks, service };
 }
 
 async function expectProblem(
@@ -180,7 +180,7 @@ async function expectProblem(
 
 describe("SeatMapService.getSeatMap", () => {
   it("returns 404 EVENT_NOT_FOUND when event is missing", async () => {
-    const { prisma, seatHolds, service } = createMocks();
+    const { prisma, seatLocks, service } = createMocks();
     prisma.event.findUnique.mockResolvedValue(null);
 
     await expectProblem(
@@ -238,7 +238,7 @@ describe("SeatMapService.getSeatMap", () => {
       },
     });
     expect(prisma.section.findMany).not.toHaveBeenCalled();
-    expect(seatHolds.getHeldSeatIds).not.toHaveBeenCalled();
+    expect(seatLocks.getHeldSeatIds).not.toHaveBeenCalled();
   });
 
   it("returns 404 EVENT_NOT_FOUND when event is DRAFT/unpublished", async () => {
@@ -378,7 +378,7 @@ describe("SeatMapService.getSeatMap", () => {
   });
 
   it("propagates 503 SERVICE_UNAVAILABLE when hold lookup fails", async () => {
-    const { prisma, seatHolds, service } = createMocks();
+    const { prisma, seatLocks, service } = createMocks();
     prisma.event.findUnique.mockResolvedValue(makeEvent());
     prisma.section.findMany.mockResolvedValue([makeSection()]);
     prisma.eventSeat.findMany.mockResolvedValue([
@@ -389,7 +389,7 @@ describe("SeatMapService.getSeatMap", () => {
         priceTierId: PRICE_TIER_ID,
       } satisfies EventSeatRecord,
     ]);
-    seatHolds.getHeldSeatIds.mockRejectedValue(
+    seatLocks.getHeldSeatIds.mockRejectedValue(
       new ProblemException({
         status: 503,
         code: INTERNAL_ERROR_CODE.SERVICE_UNAVAILABLE,
@@ -405,7 +405,7 @@ describe("SeatMapService.getSeatMap", () => {
   });
 
   it("maps happy path with event summary, availability, seat ids, section aggregates, tiers, labels, and asOf", async () => {
-    const { prisma, seatHolds, service } = createMocks();
+    const { prisma, seatLocks, service } = createMocks();
     const event = makeEvent({
       eventPriceTiers: [
         {
@@ -503,7 +503,7 @@ describe("SeatMapService.getSeatMap", () => {
     ] satisfies EventSeatRecord[]);
 
     // AVAILABLE event seats are queried in eventSeat.findMany result order filtered to AVAILABLE
-    seatHolds.getHeldSeatIds.mockResolvedValue(new Set([EVENT_SEAT_ID_2]));
+    seatLocks.getHeldSeatIds.mockResolvedValue(new Set([EVENT_SEAT_ID_2]));
 
     const result = await service.getSeatMap(EVENT_ID, NOW);
 
@@ -541,8 +541,8 @@ describe("SeatMapService.getSeatMap", () => {
       },
     });
 
-    expect(seatHolds.getHeldSeatIds).toHaveBeenCalledTimes(1);
-    expect(seatHolds.getHeldSeatIds).toHaveBeenCalledWith(EVENT_ID, [
+    expect(seatLocks.getHeldSeatIds).toHaveBeenCalledTimes(1);
+    expect(seatLocks.getHeldSeatIds).toHaveBeenCalledWith(EVENT_ID, [
       EVENT_SEAT_ID_1,
       EVENT_SEAT_ID_2,
     ]);
@@ -667,7 +667,7 @@ describe("SeatMapService.getSeatMap", () => {
   });
 
   it("omits doorsAt when event has no doors time and keeps event summary mapping", async () => {
-    const { prisma, seatHolds, service } = createMocks();
+    const { prisma, seatLocks, service } = createMocks();
     prisma.event.findUnique.mockResolvedValue(makeEvent({ doorsAt: null, name: "Doors TBD" }));
     prisma.section.findMany.mockResolvedValue([makeSection()]);
     prisma.eventSeat.findMany.mockResolvedValue([
@@ -678,7 +678,7 @@ describe("SeatMapService.getSeatMap", () => {
         priceTierId: PRICE_TIER_ID,
       } satisfies EventSeatRecord,
     ]);
-    seatHolds.getHeldSeatIds.mockResolvedValue(new Set());
+    seatLocks.getHeldSeatIds.mockResolvedValue(new Set());
 
     const result = await service.getSeatMap(EVENT_ID, NOW);
 
@@ -700,7 +700,7 @@ describe("SeatMapService.getSeatMap", () => {
   });
 
   it("passes only AVAILABLE event seats to hold lookup (none when all sold)", async () => {
-    const { prisma, seatHolds, service } = createMocks();
+    const { prisma, seatLocks, service } = createMocks();
     prisma.event.findUnique.mockResolvedValue(makeEvent());
     prisma.section.findMany.mockResolvedValue([makeSection()]);
     prisma.eventSeat.findMany.mockResolvedValue([
@@ -711,12 +711,12 @@ describe("SeatMapService.getSeatMap", () => {
         priceTierId: PRICE_TIER_ID,
       } satisfies EventSeatRecord,
     ]);
-    seatHolds.getHeldSeatIds.mockResolvedValue(new Set());
+    seatLocks.getHeldSeatIds.mockResolvedValue(new Set());
 
     const result = await service.getSeatMap(EVENT_ID, NOW);
 
-    expect(seatHolds.getHeldSeatIds).toHaveBeenCalledTimes(1);
-    expect(seatHolds.getHeldSeatIds).toHaveBeenCalledWith(EVENT_ID, []);
+    expect(seatLocks.getHeldSeatIds).toHaveBeenCalledTimes(1);
+    expect(seatLocks.getHeldSeatIds).toHaveBeenCalledWith(EVENT_ID, []);
     expect(result.sections[0]?.seats[0]).toMatchObject({
       seatId: SEAT_ID_1,
       eventSeatId: EVENT_SEAT_ID_1,
@@ -725,7 +725,7 @@ describe("SeatMapService.getSeatMap", () => {
   });
 
   it("maps venue.mapElements, normalizing nulls and keeping rect/mapPath forms", async () => {
-    const { prisma, seatHolds, service } = createMocks();
+    const { prisma, seatLocks, service } = createMocks();
     prisma.event.findUnique.mockResolvedValue(
       makeEvent({
         venue: {
@@ -770,7 +770,7 @@ describe("SeatMapService.getSeatMap", () => {
         priceTierId: PRICE_TIER_ID,
       } satisfies EventSeatRecord,
     ]);
-    seatHolds.getHeldSeatIds.mockResolvedValue(new Set());
+    seatLocks.getHeldSeatIds.mockResolvedValue(new Set());
 
     const result = await service.getSeatMap(EVENT_ID, NOW);
 
@@ -795,7 +795,7 @@ describe("SeatMapService.getSeatMap", () => {
   });
 
   it("skips venue.mapElements that have neither mapPath nor complete rect", async () => {
-    const { prisma, seatHolds, service } = createMocks();
+    const { prisma, seatLocks, service } = createMocks();
     prisma.event.findUnique.mockResolvedValue(
       makeEvent({
         venue: {
@@ -851,7 +851,7 @@ describe("SeatMapService.getSeatMap", () => {
         priceTierId: PRICE_TIER_ID,
       } satisfies EventSeatRecord,
     ]);
-    seatHolds.getHeldSeatIds.mockResolvedValue(new Set());
+    seatLocks.getHeldSeatIds.mockResolvedValue(new Set());
 
     const result = await service.getSeatMap(EVENT_ID, NOW);
 
@@ -868,7 +868,7 @@ describe("SeatMapService.getSeatMap", () => {
   });
 
   it("preserves venue.mapElements order as returned by Prisma", async () => {
-    const { prisma, seatHolds, service } = createMocks();
+    const { prisma, seatLocks, service } = createMocks();
     prisma.event.findUnique.mockResolvedValue(
       makeEvent({
         venue: {
@@ -913,7 +913,7 @@ describe("SeatMapService.getSeatMap", () => {
         priceTierId: PRICE_TIER_ID,
       } satisfies EventSeatRecord,
     ]);
-    seatHolds.getHeldSeatIds.mockResolvedValue(new Set());
+    seatLocks.getHeldSeatIds.mockResolvedValue(new Set());
 
     const result = await service.getSeatMap(EVENT_ID, NOW);
 
@@ -924,7 +924,7 @@ describe("SeatMapService.getSeatMap", () => {
   });
 
   it("returns a seat map whose venue.mapElements are accepted by seatMapSchema", async () => {
-    const { prisma, seatHolds, service } = createMocks();
+    const { prisma, seatLocks, service } = createMocks();
     prisma.event.findUnique.mockResolvedValue(
       makeEvent({
         venue: {
@@ -958,7 +958,7 @@ describe("SeatMapService.getSeatMap", () => {
         priceTierId: PRICE_TIER_ID,
       } satisfies EventSeatRecord,
     ]);
-    seatHolds.getHeldSeatIds.mockResolvedValue(new Set());
+    seatLocks.getHeldSeatIds.mockResolvedValue(new Set());
 
     const result = await service.getSeatMap(EVENT_ID, NOW);
 
@@ -966,7 +966,7 @@ describe("SeatMapService.getSeatMap", () => {
   });
 
   it("computes section aggregates with deduped priceTierIds and no-price fallback", async () => {
-    const { prisma, seatHolds, service } = createMocks();
+    const { prisma, seatLocks, service } = createMocks();
     prisma.event.findUnique.mockResolvedValue(
       makeEvent({
         eventPriceTiers: [
@@ -1026,7 +1026,7 @@ describe("SeatMapService.getSeatMap", () => {
         priceTierId: PRICE_TIER_ID_2,
       },
     ] satisfies EventSeatRecord[]);
-    seatHolds.getHeldSeatIds.mockResolvedValue(new Set());
+    seatLocks.getHeldSeatIds.mockResolvedValue(new Set());
 
     const result = await service.getSeatMap(EVENT_ID, NOW);
     const section = result.sections[0]!;

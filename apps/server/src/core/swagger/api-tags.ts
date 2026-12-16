@@ -32,4 +32,8 @@ export const API_TAGS = {
     name: "Events",
     description: "Public event browsing, filtering, and event details.",
   },
+  Holds: {
+    name: "Holds",
+    description: "Temporary seat holds for checkout.",
+  },
 } as const;

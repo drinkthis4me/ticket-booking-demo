@@ -79,14 +79,20 @@ http://localhost:3001/api-json
 | GET    | `/events/:id/inventory` | Ticket inventory for the event                                                                                                  |
 | GET    | `/events/:id/seat-map`  | Event seat map                                                                                                                  |
 
+### Seat holds
+
+| Method | Endpoint            | Description         |
+| ------ | ------------------- | ------------------- |
+| POST   | `/events/:id/holds` | Hold selected seats |
+| GET    | `/holds/:id`        | Get hold details    |
+| DELETE | `/holds/:id`        | Release a hold      |
+
 ### TODO
 
 | Method | Endpoint              | Description         |
 | ------ | --------------------- | ------------------- |
-| POST   | `/events/:id/holds`   | Hold selected seats |
-| GET    | `/holds/:id`          | Get hold details    |
-| DELETE | `/holds/:id`          | Release a hold      |
 | POST   | `/holds/:id/purchase` | Purchase held seats |
+| GET    | `/bookings`           | List all bookings   |
 | GET    | `/bookings/:id`       | Get booking details |
 
 ## Password reset and email verification (development)

@@ -33,4 +33,16 @@ export class AppConfigService {
   get trustProxy(): number {
     return this.configService.get("TRUST_PROXY", { infer: true });
   }
+
+  get holdTtlSeconds(): number {
+    return this.configService.get("HOLD_TTL_SECONDS", { infer: true });
+  }
+
+  get holdMaxSeats(): number {
+    return this.configService.get("HOLD_MAX_SEATS", { infer: true });
+  }
+
+  get holdPendingStaleSeconds(): number {
+    return this.configService.get("HOLD_PENDING_STALE_SECONDS", { infer: true });
+  }
 }

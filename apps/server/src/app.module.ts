@@ -1,11 +1,13 @@
 import { Module } from "@nestjs/common";
 import { AuthenticationModule } from "@nestjs/authentication";
+import { ScheduleModule } from "@nestjs/schedule";
 import { ThrottlerModule } from "@nestjs/throttler";
 import { AuthModule } from "./modules/auth/auth.module";
 import { HealthModule } from "./modules/health/health.module";
 import { EventsModule } from "./modules/events/events.module";
 import { CatalogModule } from "./modules/catalog/catalog.module";
 import { InventoryModule } from "./modules/inventory/inventory.module";
+import { SeatHoldsModule } from "./modules/seat-holds/seat-holds.module";
 import { SeatMapModule } from "./modules/seat-map/seat-map.module";
 import { AppConfigModule, AppConfigService } from "./core/config";
 import { CoreModule } from "./core/core.module";
@@ -14,12 +16,14 @@ import { CoreModule } from "./core/core.module";
   imports: [
     AppConfigModule,
     CoreModule,
+    ScheduleModule.forRoot(),
     AuthModule,
     HealthModule,
     EventsModule,
     CatalogModule,
     InventoryModule,
     SeatMapModule,
+    SeatHoldsModule,
 
     ThrottlerModule.forRoot([
       {

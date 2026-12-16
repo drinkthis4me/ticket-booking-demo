@@ -21,6 +21,8 @@ import { CatalogService } from "../../modules/catalog/catalog.service";
 import { EventsController } from "../../modules/events/events.controller";
 import { EventsService } from "../../modules/events/events.service";
 import { HEALTH_PATH, HealthController } from "../../modules/health/health.controller";
+import { HoldsController } from "../../modules/seat-holds/holds.controller";
+import { HoldsService } from "../../modules/seat-holds/holds.service";
 import { MeController } from "../../modules/users/me.controller";
 import { UsersService } from "../../modules/users/users.service";
 import { API_TAGS } from "./api-tags";
@@ -38,6 +40,7 @@ async function createDocument() {
       HealthController,
       CatalogController,
       EventsController,
+      HoldsController,
     ],
     providers: [
       { provide: CredentialsService, useValue: {} },
@@ -48,6 +51,7 @@ async function createDocument() {
       { provide: UsersService, useValue: {} },
       { provide: CatalogService, useValue: {} },
       { provide: EventsService, useValue: {} },
+      { provide: HoldsService, useValue: {} },
     ],
   })
     .overrideGuard(ThrottlerGuard)
@@ -119,6 +123,8 @@ describe("Swagger documentation", () => {
         "/api/v1/events",
         "/api/v1/events/filters",
         "/api/v1/events/{id}",
+        "/api/v1/events/{eventId}/holds",
+        "/api/v1/holds/{holdId}",
         "/api/v1/me",
         "/health",
       ].sort(),
@@ -374,6 +380,112 @@ describe("Swagger documentation", () => {
         },
       },
     });
+  });
+
+  it("documents hold endpoints with the single HoldDetail response component", async () => {
+    const document = await createDocument();
+
+    expect(document.paths["/api/v1/events/{eventId}/holds"]?.post).toMatchObject({
+      tags: [API_TAGS.Holds.name],
+      summary: "Create a seat hold",
+      responses: {
+        "201": {
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/HoldDetail" },
+            },
+          },
+        },
+      },
+    });
+
+    expect(document.paths["/api/v1/holds/{holdId}"]?.get).toMatchObject({
+      tags: [API_TAGS.Holds.name],
+      summary: "Get hold details",
+      responses: {
+        "200": {
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/HoldDetail" },
+            },
+          },
+        },
+      },
+    });
+
+    expect(document.paths["/api/v1/holds/{holdId}"]?.delete).toMatchObject({
+      tags: [API_TAGS.Holds.name],
+      summary: "Release a seat hold",
+      responses: {
+        "204": { description: "Hold released (or already released)." },
+      },
+    });
+
+    expect(document.components?.schemas).toMatchObject({
+      HoldDetail: {
+        type: "object",
+        required: [
+          "id",
+          "eventId",
+          "event",
+          "status",
+          "expiresAt",
+          "serverNow",
+          "seats",
+          "totalMinor",
+          "currencyCode",
+        ],
+        properties: {
+          id: { type: "string", format: "uuid" },
+          eventId: { type: "string", format: "uuid" },
+          event: {
+            type: "object",
+            required: ["slug", "title", "startsAt", "timeZone", "venue"],
+            properties: {
+              slug: { type: "string" },
+              title: { type: "string" },
+              startsAt: { type: "string", format: "date-time" },
+              doorsAt: { type: "string", format: "date-time" },
+              timeZone: { type: "string" },
+              venue: {
+                type: "object",
+                required: ["name", "city"],
+                properties: {
+                  name: { type: "string" },
+                  city: { type: "string" },
+                },
+              },
+            },
+          },
+          status: {
+            type: "string",
+            enum: ["PENDING", "ACTIVE", "CONSUMED", "EXPIRED", "RELEASED", "FAILED"],
+          },
+          expiresAt: { type: "string", format: "date-time" },
+          serverNow: { type: "string", format: "date-time" },
+          seats: {
+            type: "array",
+            items: {
+              type: "object",
+              required: ["eventSeatId", "sectionName", "rowLabel", "seatNumber", "priceMinor"],
+              properties: {
+                eventSeatId: { type: "string", format: "uuid" },
+                sectionName: { type: "string" },
+                rowLabel: { type: "string" },
+                seatNumber: { type: "integer", minimum: 0 },
+                priceMinor: { type: "integer", minimum: 0 },
+              },
+            },
+          },
+          totalMinor: { type: "integer", minimum: 0 },
+          currencyCode: { type: "string", minLength: 3, maxLength: 3 },
+          bookingId: { type: "string", format: "uuid" },
+        },
+      },
+    });
+
+    expect(document.components?.schemas).not.toHaveProperty("CreateHoldResponse");
+    expect(document.components?.schemas).not.toHaveProperty("HoldDetailResponse");
   });
 
   it("registers the event list and event detail response schemas", async () => {

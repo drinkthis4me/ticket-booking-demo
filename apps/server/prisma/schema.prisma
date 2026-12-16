@@ -35,10 +35,12 @@ enum EventSeatStatus {
 }
 
 enum HoldStatus {
+  PENDING
   ACTIVE
   CONSUMED
   EXPIRED
   RELEASED
+  FAILED
 }
 
 enum BookingStatus {
@@ -196,6 +198,7 @@ model Event {
   eventSeats      EventSeat[]
   placements      EventPlacement[]
   eventPriceTiers EventPriceTier[]
+  holds           Hold[]
 
   @@index([status, startsAt])
   @@index([categoryId, startsAt])
@@ -268,21 +271,28 @@ model EventPriceTier {
 }
 
 model Hold {
-  id         String     @id @default(uuid()) @db.Uuid
-  userId     String     @db.Uuid
+  id              String     @id @default(uuid()) @db.Uuid
+  userId          String     @db.Uuid
+  eventId         String     @db.Uuid
   // Idempotency key for holding request
-  requestKey String     @db.VarChar(100)
-  status     HoldStatus @default(ACTIVE)
-  expiresAt  DateTime   @db.Timestamptz(6)
-  createdAt  DateTime   @default(now()) @db.Timestamptz(6)
+  requestKey      String     @db.VarChar(100)
+  status          HoldStatus @default(PENDING)
+  locksReleasedAt DateTime?  @db.Timestamptz(6)
+  expiresAt       DateTime   @db.Timestamptz(6)
+  createdAt       DateTime   @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime   @updatedAt @db.Timestamptz(6)
 
   user    User       @relation(fields: [userId], references: [id])
+  event   Event      @relation(fields: [eventId], references: [id])
   seats   HoldSeat[]
   booking Booking?
 
   @@unique([userId, requestKey])
   @@index([userId, status])
+  @@index([eventId, status])
   @@index([status, expiresAt])
+  @@index([status, createdAt])
+  // Partial index (Hold_pending_lock_cleanup_idx) on terminal status and locksReleasedAt
 }
 
 model HoldSeat {

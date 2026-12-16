@@ -55,7 +55,7 @@ The design is deliberately closer to a printed program than to a SaaS product.
 1. **The grid carries the page.** Every element sits on a 4px unit and a column. Asymmetry is intentional (7/5, 8/4); centering is reserved for the waiting room.
 2. **Hierarchy comes from scale, weight, and space.** Not from color, badges, icons, or boxes. If a heading needs a colored bar to be noticed, it is the wrong size.
 3. **One accent, spent carefully.** Red occupies no more than 5% of any screen and has a fixed list of jobs.
-4. **Price is a promise.** The first price shown for a seat is the total for that seat. Fees are itemized at checkout but never added to the quoted total.
+4. **Price is a promise.** The first price shown for a seat is the total for that seat. Nothing is added to the quoted total at checkout.
 5. **The seat is the decision.** The seat map and order summary receive more care than the homepage. Everything else supports them.
 6. **Calm at commitment.** Keep seat selection calm and reversible. Once a hold is created at checkout, remove choices, motion, and noise. In a healthy checkout, the only red is the hold timer when it warns.
 7. **Show real inventory.** Live availability, sold-out shows, and lost seats are stated plainly. Empty shelves are never faked.
@@ -152,7 +152,7 @@ Focus rings are always ink. Links never use red underlines.
 
 v1 ships light only. Remove the existing `.dark` token block rather than maintaining a second palette that is never designed.
 
-Ink surfaces are local components: the footer, the seat-map stage bar, and primary buttons. They are not a theme. Ticket photography, dense availability grids, and fee tables need one stable contrast environment, and dark mode would double the QA surface for no user benefit in this release.
+Ink surfaces are local components: the footer, the seat-map stage bar, and primary buttons. They are not a theme. Ticket photography, dense availability grids, and admin tables need one stable contrast environment, and dark mode would double the QA surface for no user benefit in this release.
 
 ---
 
@@ -184,7 +184,7 @@ The UI uses a compact 1.125–1.2 text scale. Display sizes jump deliberately fo
 | `body-lg`   | 18           | 18              | 18         | 400    | 1.5         | 0        | Intro copy, date line on event page   |
 | `body`      | 16           | 16              | 16         | 400    | 1.55        | 0        | Default                               |
 | `small`     | 14           | 14              | 14         | 400    | 1.45        | 0        | Metadata, navigation, table cells     |
-| `caption`   | 12           | 12              | 12         | 500    | 1.35        | 0.005em  | Field labels, fee notes, status       |
+| `caption`   | 12           | 12              | 12         | 500    | 1.35        | 0.005em  | Field labels, notes, status           |
 | `price`     | 28           | 32              | 40         | 600    | 1.0         | -0.02em  | Hero price, totals                    |
 | `micro`     | 10           | 10              | 10         | 600    | 1.2         | 0.09em   | Ticket microprint only, uppercase     |
 
@@ -255,7 +255,7 @@ Column spans:
 | Browse filters / results | 3 / 9      | 3 / 5       | Filters in sheet, results full |
 | Event media / details    | 7 / 5      | 4 / 4       | Stacked                        |
 | Seat map / summary       | 8 / 4      | 5 / 3       | Map full, summary sheet        |
-| Checkout form / summary  | 7 / 5      | 5 / 3       | Stacked, summary collapses     |
+| Checkout review / commit | 7 / 5      | 5 / 3       | Stacked, sticky action bar     |
 | Ticket stub / details    | 6 / 6      | 4 / 4       | Stacked                        |
 | Venue media / facts      | 7 / 5      | 4 / 4       | Stacked                        |
 | Sign-in form / support   | 5 / 7      | 4 / 4       | Stacked                        |
@@ -409,7 +409,7 @@ All buttons: radius 0, 1px border (transparent when unfilled), sentence-case lab
 
 - Primary is ink. Red is never a button fill.
 - Full-width primary on compact for checkout and hold actions; the event CTA bar pairs the from-price with a button on the right. Inline on wider screens.
-- Loading: replace the label with a present-participle (“Holding seats…”, “Processing payment…”), disable the control, keep its width, set `aria-busy="true"`. No spinner; the label carries the state and works with reduced motion.
+- Loading: replace the label with a present-participle (“Holding seats…”, “Recording booking…”, “Releasing seats…”), disable the control, keep its width, set `aria-busy="true"`. No spinner; the label carries the state and works with reduced motion.
 - Focus: 2px ink outline, 2px offset. On ink surfaces, 2px paper outline, 2px offset. Never remove the outline.
 - Do not put an icon in a button unless it carries meaning (Map, Add to calendar). No chevrons.
 
@@ -437,9 +437,9 @@ All buttons: radius 0, 1px border (transparent when unfilled), sentence-case lab
 - Select: native select with a 16px chevron, 1px `--line-strong`; no custom listbox for simple choices.
 - Checkbox: 16px square, 1px `--line-strong`, checked = ink fill with paper check; 16px gap to a 14px label; whole row is a 44px target.
 - Radio: 16px square, 1px `--line-strong`; selected = 8px ink square inset. The whole row is a 44px target. Semantics stay `role="radio"` with group labeling; the square is a visual style, not a checkbox.
-- Card fields: `inputmode="numeric"`, `autocomplete` tokens, `aria-describedby` for format hints. CVC accepts 3–4 digits.
+- Checkout has no form fields. Do not render card number, expiry, CVC, billing address, or payment-method inputs anywhere in the consumer flow.
 - Validation runs on blur, not on every keystroke. On submit, render an error summary at the top of the form with links to each invalid field, and move focus to it.
-- The demo notice sits above the form: 12px Slate inside a 1px dashed Ash frame, labeled “Demo checkout. No real payment is taken.” It is the only demo notice on the page; payment fields are not framed separately.
+- The demo notice sits above the checkout actions: 12px Slate inside a 1px dashed Ash frame, labeled “Demo checkout. No payment is taken. Pay records the booking and opens your ticket.” It is the only demo notice on the page; no payment fields are framed separately.
 
 ### 10.4 Search
 
@@ -470,7 +470,7 @@ incl. fees
 ```
 
 - Price: 16/600 on rows, 28–40/600 for the event hero, tabular numerals. “From” and “incl. fees” are 12/500 Slate.
-- All prices are all-in. If a seat is $64, the customer pays $64 for that seat. Fees are itemized at checkout for disclosure but do not raise the total.
+- All prices are all-in. If a seat is $64, the customer pays $64 for that seat. Nothing is added at checkout.
 - Show “From” only when more than one price exists in surfaces that have price counts. The homepage catalog DTO exposes only a starting price, so its rows and cards show “From” whenever a starting price is published.
 - Never animate a price.
 - No struck-through prices, no “was/now”, no resale markup language.
@@ -571,10 +571,10 @@ The seat map is the product. It gets the page.
 ### 10.10 Order summary and cart panel
 
 - One bordered panel, 1px Ink on white, 24px padding, sticky at 80px on wide. The ink border marks the active order; supporting panels on the same page use Ash.
-- Contents, in order: event title (`title-2`), date and venue (`small`), 1px rule, seat list with section/row/seat and “Remove” text actions, 1px rule, line items, total (`price`, tabular), trust line “Fees are included in the price you saw.” (`caption` Slate), primary action.
-- Line items at checkout: face value, service fee, facility fee. At selection: “2 × $64” and “Fees included”.
+- Contents, in order: event title (`title-2`), date and venue (`small`), 1px rule, seat list with section/row/seat and “Remove” text actions, 1px rule, seat count and all-in price (`2 × $64`), total (`price`, tabular), trust line “Fees are included in the price you saw.” (`caption` Slate), primary action.
+- No itemized charges. Show one all-in line at selection and checkout: “2 × $64” with the trust line above.
 - Selection cart: no timer and no hold state. The primary action is “Continue to payment”. The action is disabled when the cart is empty or contains a seat that is no longer available.
-- Checkout hold summary: shows the hold timer (“Seats held for 9:42”) and the exact “Pay $128.00” action. Seats are read-only here; changing seats means returning to seat selection while the hold is live.
+- Checkout hold summary: shows the hold timer (“Seats held for 9:42”), the exact “Pay $128.00” action, and a “Cancel checkout” text action. Seats are read-only here; changing seats means cancelling checkout and returning to seat selection while the hold is live.
 - Total always right-aligned and tabular.
 - Compact: collapsed bottom sheet, 88px: total and primary button visible; drag handle is a 32px paper tab with a 1px top rule; expanding reveals seats and lines. During selection the sheet is dismissible/expandable as normal; on checkout it is not dismissible while seats are held.
 - No shadow. No rounded corners.
@@ -793,7 +793,7 @@ Admin inherits the tokens and drops the marketing layer.
 │ Balcony C                              $64        Low availability   │
 │                                                         [ View map ] │
 │                                                                      │
-│ Venue  Accessibility  Fees                                           │
+│ Venue  Accessibility                                                 │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -804,7 +804,7 @@ Admin inherits the tokens and drops the marketing layer.
 - Facts use a definition list in two columns, not icon rows.
 - About copy max 68ch, two paragraphs.
 - Sections table: Section, Price, Availability, action. Rows 56px, 1px Ash rules, price tabular right-aligned. “View all sections” if more than 8. Selecting a section opens the map scoped to it.
-- Fee explainer: “Face value, service fee, and facility fee are itemized in checkout. The price shown here is the total.”
+- All-in price: the price shown here is the total; nothing is added at checkout.
 - Venue block: address, map link, transit note, accessibility contact. No embedded autoplay map.
 - Sticky compact CTA bar: from-price left, “Find seats” right, 64px, 1px top rule, paper.
 - States:
@@ -879,44 +879,39 @@ Admin inherits the tokens and drops the marketing layer.
 
 ### 11.5 Checkout
 
-**Job:** take payment with no surprises and no doubt.
+**Job:** confirm the held seats and commit the demo booking with no surprises and no payment data.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│ LiveTickets            1 Seats   2 Payment                8:51       │
+│ LiveTickets            1 Seats   2 Confirm               8:51        │
 ├──────────────────────────────────────────────────────────────────────┤
-│ Demo checkout. No real payment is taken.                             │
+│ Demo checkout. No payment is taken. Pay records the booking.         │
 │                                                                      │
-│ Contact                              │ Mira Sol: Night Bloom Tour    │
-│ Email                                │ Sat, Mar 13, 8:00 PM ET       │
-│ [name@example.com              ]     │ Meridian Theatre              │
-│                                      │ ───────────────────────────── │
-│ Payment                              │ Balcony C, Row C, Seats 4, 5  │
-│ Card number                          │ ───────────────────────────── │
-│ [4242 4242 4242 4242           ]     │ Face value (2)        $104.00 │
-│ Expiry            CVC                │ Service fee (2)        $14.00 │
-│ [MM / YY]         [123]              │ Facility fee (2)       $10.00 │
-│ Name on card                         │ ───────────────────────────── │
-│ [Name                          ]     │ Total                 $128.00 │
-│                                      │ Fees are included in the      │
-│ [ ] I agree to the ticket terms      │ price you saw.                │
-│                                      │ [ Pay $128.00 ]               │
-│                                      │ Seats held for 8:51           │
+│ Mira Sol: Night Bloom Tour            │ Total                        │
+│ Sat, Mar 13, 8:00 PM ET               │ $128.00                      │
+│ Meridian Theatre                      │ ──────────────────────────── │
+│ ────────────────────────────────────  │ Seats held for 8:51          │
+│ Balcony C  Row C  Seats 4, 5          │ ━━━━━━━━━━━━━━━              │
+│ ────────────────────────────────────  │                              │
+│ 2 × $64                      $128.00  │ [ Pay $128.00 ]              │
+│ Fees are included in the price you    │ Cancel checkout              │
+│ saw.                                  │ Releases your seats.         │
+│                                      │ By selecting Pay you agree    │
+│                                      │ to the ticket terms.          │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-- One page, three field groups: Contact, Payment, Terms. Not a multi-step wizard; the two-step indicator refers to Seats and Payment only.
-- This page is reached only after “Continue to payment” creates a server-side hold. The 10-minute hold timer starts at that reserve action, not during seat selection.
-- Step 2 is active with a 2px ink underline. Step 1 links back to seat selection only while the hold is live; after expiry it is disabled.
-- Demo notice at the top of the form, 12px Slate, 1px dashed Ash frame, no yellow warning banner.
-- Order summary repeats event, date, venue, seats, itemization, total, trust line, and hold timer.
-- Email is the account identifier. Submitting payment creates or finds the account; no password is set. The confirmation email includes a one-time sign-in link.
-- “Pay $128.00” is exact and tabular. Loading label “Processing payment…”.
-- The hold timer is visible but not alarming until 2:00. At expiry, payment is blocked, the form state is preserved, and the alert says the seats were released with “Select seats again”.
-- Decline: alert above the form, “Your card was declined. Nothing was charged. Try another card.” Fields retain values except CVC. Focus moves to the alert.
-- Submit failure: keep the form, disable pay, show a retry action.
-- Compact: single column; summary collapses to a 64px bar above the pay button showing “Total $128.00” and expand; hold timer in header; pay button in a sticky bottom bar with safe-area padding.
-- Never add fees on this screen that were not in the quoted total. If a fee cannot be quoted earlier, the flow must quote it before seat selection, not after.
+- This is a review and commit screen, not a form. There are no card, expiry, CVC, billing, or payment-method fields. No payment data is collected, transmitted, or stored, so the consumer flow stays outside PCI card-data scope.
+- Reached only after “Continue to payment” creates a server-side hold. The 10-minute hold timer starts at that reserve action, not during seat selection.
+- Step 2 “Confirm” is active with a 2px ink underline. Step 1 links back to seat selection only while the hold is live; using it cancels checkout and releases the hold, exactly like “Cancel checkout”. After expiry it is disabled and replaced by “Select seats again”.
+- Demo notice sits directly under the header: 12px Slate inside a 1px dashed Ash frame, no yellow warning banner.
+- Left ledger: event title, date, venue, 1px rule, section/row/seat lines, 1px rule, all-in line (`2 × $64`), trust line. Right commit panel: “Total” caption, total at `price` tabular, hold timer with its 2px rule, Pay, Cancel, and a plain terms line. No checkbox.
+- “Pay $128.00” is exact and tabular. Clicking it records the demo booking, disables the button to prevent a duplicate, swaps the label to “Recording booking…”, and redirects to 11.6 Confirmation. No payment processor, no decline state, and no card validation.
+- “Cancel checkout” is a text action below Pay with helper copy “Releases your seats and returns to seat selection.” While active, it releases the hold, shows the toast “Hold released. Your seats are back on sale.”, and returns to the event seat map. Its loading label is “Releasing seats…”, disabled with `aria-busy="true"`.
+- The hold timer follows 10.9: quiet until 2:00, then Signal red. At zero, Pay is disabled, the alert says “Your hold expired. The seats went back on sale.”, and the only action is “Select seats again”. No release call is needed for an expired hold.
+- Booking failure: keep the review intact, disable Pay, show the alert “We couldn’t record the demo booking. Try again.” with a retry action. Cancel failure: “We couldn’t release your seats. Try again.” Keep the hold and the page until release succeeds.
+- Compact: single column; event and seat ledger first, then a sticky bottom bar with total, Pay, and “Cancel checkout” as a text action. The hold timer stays in the header. No inputs means no on-screen-keyboard handling.
+- Never add charges on this screen that were not in the quoted total. If a charge cannot be quoted earlier, the flow must quote it before seat selection, not after.
 
 ### 11.6 Confirmation
 
@@ -943,9 +938,10 @@ Admin inherits the tokens and drops the marketing layer.
 ```
 
 - H1 “You’re in.” `display-2`. No exclamation mark, no confetti, no success illustration.
-- Delivery line names the email address used and notes that the email includes a one-time sign-in link. No password is set.
+- A 12px Slate line under the H1 reads “Demo booking recorded. No payment was taken.”
+- Delivery line names the email address on the signed-in account and notes that a real booking emails a one-time sign-in link. No password is set.
 - Stub as specified in 10.12. Actions: primary “View my tickets”, secondary “Add to calendar”, tertiary “Email tickets”.
-- A 1px rule, then a compact order recap: order number, payment method ending, total, and the trust line “Fees are included in the price you saw.”
+- A 1px rule, then a compact order recap: order number, total, and the trust line “Fees are included in the price you saw.” No payment method is shown.
 - Compact: detail copy first, then stub full width, then actions. QR at least 160px.
 - Email uses the same text hierarchy and ticket data; no image-only ticket.
 
@@ -955,7 +951,7 @@ Admin inherits the tokens and drops the marketing layer.
 - Tabs Upcoming / Past, underline treatment.
 - Booking rows with date stamp, event, venue, seats, order, status, “View ticket”.
 - Ticket detail: stub, event info, venue address and door time, add to calendar, cancellation policy link.
-- Cancelled bookings show status and refund line: “Refunded to Visa ending 4242 on Mar 2. Allow 5–10 business days.”
+- Cancelled bookings show status and the original all-in total, with a link to the cancellation policy. No payment-method or refund-instrument copy.
 - Empty Upcoming: “No tickets yet. When you book, they’ll appear here and in your email.” Primary “Browse events”.
 - Empty Past: “Your past tickets will collect here.”
 - Error: “We couldn’t load your tickets. Try again.”
@@ -1023,7 +1019,7 @@ As specified in 10.14. One centered column, no marketing chrome, no images, no f
 
 - Sign-up: a successful sign-up sets no session cookies and does not sign the visitor in. Show the verification-required message with the address, and a “Resend” button that requests a fresh link for that address. The send endpoint responds 204 whether or not a link was sent; on success show the confirmation dialog and start the 45s cooldown (“Resend in 45s”, tabular numerals). The confirmation dialog uses the same grammar as elsewhere: “Sent. Check spam if you don't see it within a minute.”
 
-- Checkout creates or finds the account by email. Browsing and seat selection never require sign-in; booking/checkout requires a verified account. The confirmation email carries the one-time link.
+- Browsing and seat selection never require sign-in; booking/checkout requires a verified account. The email on that account is the delivery address shown on confirmation.
 
 - Unverified accounts cannot sign in; sign-in reports the same error as invalid credentials. Verification starts from the sign-up confirmation or the emailed link, not from a session banner.
 
@@ -1065,7 +1061,7 @@ Route: `/verify-email?token=verification_token`.
 - **Events list:** table of title, venue, date, status, on-sale date, sold/total. Filters by status and venue. Primary “New event”.
 - **Event editor:** title, description, venue, date/time, doors, age, hero image, on-sale date, status. Two-column form on wide; collapse to one column when the editor pane is narrower than 720px (container query, not a new viewport breakpoint).
 - **Venues and layouts:** venue details, address, accessibility notes, sections, rows, seats. SVG layout editor with the consumer seat states and a numeric inspector.
-- **Pricing:** price tiers per section, fees, publish state. Store money in minor units; display dollars with cents in admin and exact totals in consumer checkout.
+- **Pricing:** price tiers per section, publish state. Store money in minor units; display dollars with cents in admin and exact totals in consumer checkout.
 - Validation is inline and blocks publish. Cancelling an event requires a typed confirmation.
 - Empty states and audit metadata use the same tokens; no new colors.
 
@@ -1137,8 +1133,8 @@ Route: `/verify-email?token=verification_token`.
 | Editorial cards   | 1-up                                                                     | 2-up                                      | 3-up                                                 |
 | Event detail      | Stacked; CTA bar fixed bottom                                            | Media 4 / info 4                          | Media 7 / info 5                                     |
 | Seat map          | Full-width, pannable; list view prominent                                | Map 5 / summary 3                         | Map 8 / summary 4                                    |
-| Order summary     | Seat map: bottom sheet, 88px collapsed. Checkout: 64px total bar.        | Sidebar 3 cols                            | Sticky sidebar 4 cols                                |
-| Checkout          | Single column; summary collapses; sticky pay                             | Form 5 / summary 3                        | Form 7 / summary 5                                   |
+| Order summary     | Seat map: bottom sheet, 88px collapsed. Checkout: sticky 64px action bar. | Sidebar 3 cols                            | Sticky sidebar 4 cols                                |
+| Checkout          | Single column; review then sticky actions                                | Review 5 / commit 3                       | Review 7 / commit 5                                  |
 | Confirmation      | Stub full width, QR 160                                                  | Stub / copy                               | Stub 6 / copy 6                                      |
 | Venue page        | Stacked; image 3:2                                                       | Media 4 / facts 4                         | Media 7 / facts 5                                    |
 | Sign in / account | Full-width form                                                          | Form 4 / support 4                        | Form 5 / support 7                                   |
@@ -1146,7 +1142,7 @@ Route: `/verify-email?token=verification_token`.
 | Footer            | Stacked groups                                                           | 2 columns                                 | 4 groups × 3 cols                                    |
 | Admin             | Not supported                                                            | Not supported; desktop only               | Full                                                 |
 
-Also verify at 320px width (no horizontal page scroll), 200% zoom, and landscape mobile at 667px height with the on-screen keyboard open during checkout. Inputs must remain reachable above the keyboard.
+Also verify at 320px width (no horizontal page scroll), 200% zoom, and landscape mobile at 667px height. Keep Pay and Cancel reachable in the sticky action bar at short viewport heights; checkout has no inputs to clear.
 
 ---
 
@@ -1172,7 +1168,8 @@ Plain, specific, calm. Write as the box office would speak to a customer at the 
 | Event CTA                     | `Find seats`                                 | Seat map                    |
 | Section link                  | `View map`                                   | Seat map scoped to section  |
 | Selection CTA                 | `Continue to payment`                        | Creates hold, then checkout |
-| Payment                       | `Pay $128.00`                                | Confirmation                |
+| Demo commit                   | `Pay $128.00`                                | Confirmation                |
+| Checkout cancel               | `Cancel checkout`                            | Seat map; hold released     |
 | Confirmation                  | `You’re in.`                                 | Ticket stub                 |
 | Ticket access                 | `View my tickets`                            | My tickets                  |
 | Sign in                       | `Email me a sign-in link`                    | One-time link sent          |
@@ -1187,11 +1184,11 @@ One action keeps one name through the flow. “Hold” is the product term; “r
 - Browse: `From $64` with `incl. fees` beneath.
 - Event: `From $64 incl. fees`.
 - Selection: `2 × $64` and `Fees included`.
-- Checkout: itemize face value, service fee, facility fee; total equals the quote.
-- Confirmation: total and payment method, no new fees.
+- Checkout: one all-in line (`2 × $64`); total equals the quote.
+- Confirmation: total, no new charges, no payment method.
 - Trust line: “Fees are included in the price you saw.” Use this exact phrasing on checkout and confirmation.
 - Do not write “No fees” or “zero fees”. Fees exist; they are included.
-- Refunds: “Refunded to Visa ending 4242 on Mar 2. Allow 5–10 business days.”
+- Cancellations: “Cancelled. Your seats are back on sale.” No refund-instrument copy.
 
 ### 13.4 States and errors
 
@@ -1202,7 +1199,8 @@ One action keeps one name through the flow. “Hold” is the product term; “r
 | Cart seat unavailable at reserve    | `Balcony C, row C, seat 4 is no longer available. Remove it to continue.`                 | `Remove seat`                         |
 | Hold creation conflict              | `Balcony C, row C, seat 4 was taken before your hold started. Nothing was held.`          | `Select seats again`                  |
 | Hold expired                        | `Your hold expired. The seats went back on sale.`                                         | `Select seats again`                  |
-| Payment declined                    | `Your card was declined. Nothing was charged. Try another card.`                          | Focus payment fields                  |
+| Demo booking failed                 | `We couldn’t record the demo booking. Try again.`                                         | `Try again`; Pay disabled             |
+| Cancel failed                       | `We couldn’t release your seats. Try again.`                                               | `Try again`; hold kept                |
 | Network failure                     | `We couldn’t load the seat map. Check your connection and try again.`                     | `Try again`                           |
 | Sold out                            | `This show is sold out. Join the waitlist to hear if seats are released.`                 | `Join waitlist`                       |
 | Max seats                           | `Only 8 seats per order. Remove a seat to add another.`                                   | Dismiss                               |
@@ -1230,7 +1228,7 @@ Use this content in mocks and seeds. Names are fictional; cities are real.
 | Sat, Apr 17, 2027 | Meridian Symphony: Rachmaninoff  | Meridian Concert Hall  | Washington, DC | $35  |
 | Sun, May 2, 2027  | Capital Derby                    | Foundry Arena          | Washington, DC | $58  |
 
-Sample order: Balcony C, Row C, Seats 4 and 5, $64 each. Face value $52, service fee $7, facility fee $5. Total $128.00. Order LT-7F3K9Q. Email `james@example.com`.
+Sample order: Balcony C, Row C, Seats 4 and 5, $64 each. Total $128.00. Order LT-7F3K9Q. Email `james@example.com`.
 
 ---
 
@@ -1250,7 +1248,7 @@ Target WCAG 2.2 AA across consumer and admin surfaces.
 
 - Primary controls 48px high. Minimum target 24×24px, with 8px separation where the layout allows. Seat targets touch by design; the list view provides 44px rows.
 - Seats have 24px hit areas at 100% zoom, meeting the WCAG 2.2 minimum; the list view provides 44px rows.
-- Checkout inputs are 48px, labeled, and use `autocomplete`, `inputmode`, and `enterkeyhint` appropriately.
+- Sign-in and account inputs are 48px, labeled, and use `autocomplete`, `inputmode`, and `enterkeyhint` appropriately. Checkout has no inputs.
 - Inverse fields on ink surfaces: transparent background, 1px Mist border, paper text and label; focus is a 2px paper outline.
 - No placeholder-only labels. Error messages are linked with `aria-describedby`; an error summary receives focus on submit.
 
@@ -1424,7 +1422,13 @@ Replace the current theme values in `packages/ui/src/styles/globals.css`. Keep s
 - No server-side hold is created during seat selection. The checkout hold timer derives from the server hold expiry returned by the reserve action, not a local 10:00 countdown, to survive clock drift and reconnects.
 - Prevent layout shift by fixing the map frame height per breakpoint.
 
-### 15.6 Images and performance
+### 15.6 Checkout implementation
+
+- Checkout is a read-only review of the hold. Render no card, billing, or payment-method fields and send no payment data.
+- “Pay $128.00” calls the demo booking action once, disables itself, then routes to 11.6 Confirmation. Confirmation is the success state; there is no decline path.
+- “Cancel checkout” calls the hold release endpoint while the hold is active, then routes back to the event seat map. Expired holds skip the release call.
+
+### 15.7 Images and performance
 
 - Use `next/image` with explicit `width`/`height` and `sizes`. Only the home hero uses `priority`.
 - Reserve aspect ratios; never let an image load change layout.
@@ -1433,7 +1437,7 @@ Replace the current theme values in `packages/ui/src/styles/globals.css`. Keep s
 - Keep the event row a server component where possible; the seat map/cart and checkout hold timer are the client islands.
 - Set `theme-color: #FAFBFC`.
 
-### 15.7 Print
+### 15.8 Print
 
 - A dedicated print stylesheet for the confirmation stub: hide header, footer, navigation, and actions; set 16mm margins; QR 160px; remove backgrounds; keep 1px rules.
 - Test in Chrome print preview and Safari; the QR must remain scannable.
@@ -1460,6 +1464,7 @@ Before shipping any screen:
 - [ ] Layout verified at 360, 768, 1024, 1440, and 1920.
 - [ ] No horizontal page scroll at 320px or 200% zoom.
 - [ ] Prices are all-in from list to checkout; totals match to the cent.
+- [ ] Checkout collects no payment data; no card, CVC, or billing fields appear.
 - [ ] The primary button is ink; no red fills.
 - [ ] Every interactive state has explicit hover, focus, active, disabled, loading, error, empty, and success designs.
 - [ ] Keyboard-only path works for filters, seat map, checkout, and dialogs.
@@ -1468,7 +1473,7 @@ Before shipping any screen:
 - [ ] Checkout hold timer announcements fire at 5:00, 2:00, 1:00, 0:30; expiry is announced.
 - [ ] Reduced motion removes transitions and progress animation.
 - [ ] Images have alt text or are marked decorative; QR has a text equivalent.
-- [ ] Action names match across the flow (“Continue to payment” → checkout hold → “Pay $128.00”).
+- [ ] Action names match across the flow (“Continue to payment” → checkout hold → “Pay $128.00” / “Cancel checkout”).
 - [ ] No middot metadata strings, no all-caps labels outside ticket microprint and QR entry copy, no arrow glyphs appended to links.
 - [ ] Empty, error, and loading states exist for every fetch.
 - [ ] Print preview of the ticket is legible and the QR scans.
@@ -1493,7 +1498,7 @@ Before shipping any screen:
 - Primary inventory only; no resale, no seller identities, no ratings.
 - Maximum 8 seats per order (working limit; confirm with product).
 - No countdown runs during seat selection. A 10-minute hold starts when the server confirms the reserve action at checkout and is fixed, not extendable.
-- Fees are known before seat selection and quoted into the all-in price.
+- Prices are known before seat selection and quoted all-in.
 - Sales tax is out of scope for the demo. If it is added, it must be quoted before seat selection so the all-in promise holds.
 - Seat map data comes from venue layouts; the list view ships with the map.
 - General admission is out of scope for v1. If added, it needs a quantity stepper and a non-map selection state; do not reuse the assigned-seat map.
@@ -1504,7 +1509,7 @@ Before shipping any screen:
 **Open decisions**
 
 - Confirm the 8-seat order limit with product.
-- Confirm fee composition and that the pricing API can quote all-in per seat before selection.
+- Confirm the pricing API can quote all-in per seat before selection.
 - Choose the photography source and licensing for seed events.
 - Legal review of “Fees are included in the price you saw.” in each launch jurisdiction.
 - Decide whether accessible seating is bookable online or by phone; the UI reserves both an accessible seat state and a contact path.

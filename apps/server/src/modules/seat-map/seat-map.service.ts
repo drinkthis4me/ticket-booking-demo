@@ -3,13 +3,13 @@ import { INTERNAL_ERROR_CODE, type SeatAvailability, type SeatMapDto } from "@ti
 import { ProblemException } from "@/common/problem/problem.exception";
 import { PrismaService } from "@/core/prisma/prisma.service";
 import { EventSeatStatus, EventStatus } from "@/generated/prisma/enums";
-import { SeatHoldsService } from "../seat-holds/seat-holds.service";
+import { SeatLockService } from "../seat-holds/seat-lock.service";
 
 @Injectable()
 export class SeatMapService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly seatHolds: SeatHoldsService,
+    private readonly seatLocks: SeatLockService,
   ) {}
 
   // GET /events/:id/seat-map
@@ -117,7 +117,7 @@ export class SeatMapService {
     });
 
     const eventSeatBySeatId = new Map(eventSeats.map((es) => [es.seatId, es]));
-    const heldSeatIds = await this.seatHolds.getHeldSeatIds(
+    const heldSeatIds = await this.seatLocks.getHeldSeatIds(
       event.id,
       eventSeats.filter((es) => es.status === EventSeatStatus.AVAILABLE).map((es) => es.id),
     );

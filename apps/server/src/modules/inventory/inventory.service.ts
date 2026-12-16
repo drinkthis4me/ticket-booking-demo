@@ -11,7 +11,7 @@ import {
 import { ProblemException } from "@/common/problem/problem.exception";
 import { PrismaService } from "@/core/prisma/prisma.service";
 import { EventSeatStatus, EventStatus } from "@/generated/prisma/enums";
-import { SeatHoldsService } from "../seat-holds/seat-holds.service";
+import { SeatLockService } from "../seat-holds/seat-lock.service";
 
 type InventoryEvent = {
   id: string;
@@ -40,7 +40,7 @@ type InventorySeat = {
 export class InventoryService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly seatHolds: SeatHoldsService,
+    private readonly seatLocks: SeatLockService,
   ) {}
 
   async getEventInventory(id: string, now: Date = new Date()): Promise<EventInventoryDto> {
@@ -150,7 +150,7 @@ export class InventoryService {
     const availableSeatIds = seats
       .filter((seat) => seat.status === EventSeatStatus.AVAILABLE)
       .map((seat) => seat.id);
-    const heldSeatIds = await this.seatHolds.getHeldSeatIds(eventId, availableSeatIds);
+    const heldSeatIds = await this.seatLocks.getHeldSeatIds(eventId, availableSeatIds);
 
     return sections.map((section) => {
       const sectionSeats = seatsBySectionId.get(section.id) ?? [];
