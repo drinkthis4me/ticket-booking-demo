@@ -15,6 +15,7 @@ export const routes = {
   forgotPassword: "/forgot-password",
   clearSession: "/api/auth/session/clear",
   account: "/account",
+  checkout: "/checkout",
   about: "/about",
   careers: "/careers",
   press: "/press",
@@ -55,4 +56,27 @@ export function browseHref(options?: { range?: BrowseRange }) {
 export function searchHref(query?: string) {
   const trimmed = query?.trim();
   return trimmed ? `${routes.events}?search=${encodeURIComponent(trimmed)}` : routes.events;
+}
+
+/** Checkout page for an active hold. */
+export function checkoutHoldHref(holdId: string) {
+  return `${routes.checkout}/${encodeURIComponent(holdId)}`;
+}
+
+/** Allow only same-origin relative paths for auth redirects. */
+export function safeCallbackPath(value: string | null | undefined): string | null {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) return null;
+  return value;
+}
+
+/** Sign-in page, optionally returning to a safe internal path. */
+export function signInHref(callbackUrl?: string) {
+  const safe = safeCallbackPath(callbackUrl);
+  return safe ? `${routes.signIn}?callbackUrl=${encodeURIComponent(safe)}` : routes.signIn;
+}
+
+/** Sign-up page, optionally returning to a safe internal path. */
+export function signUpHref(callbackUrl?: string) {
+  const safe = safeCallbackPath(callbackUrl);
+  return safe ? `${routes.signUp}?callbackUrl=${encodeURIComponent(safe)}` : routes.signUp;
 }

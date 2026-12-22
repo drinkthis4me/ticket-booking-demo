@@ -18,6 +18,7 @@ interface SeatSelectionPanelProps {
   onFocusPriceTier: (priceTierId: string) => void;
   onRemoveSeat: (eventSeatId: string) => void;
   onContinue: () => void;
+  continueBusy?: boolean;
 }
 
 interface PriceTierGroup {
@@ -55,6 +56,7 @@ export function SeatSelectionPanel({
   onFocusPriceTier,
   onRemoveSeat,
   onContinue,
+  continueBusy = false,
 }: SeatSelectionPanelProps) {
   const currencyCode = seatMap.priceTiers[0]?.currencyCode ?? "USD";
   const total = cartTotalMinor(state);
@@ -195,13 +197,19 @@ export function SeatSelectionPanel({
         </p>
 
         <div className="mt-4">
-          <Button type="button" className="w-full" disabled={!canContinue} onClick={onContinue}>
-            Continue to payment
+          <Button
+            type="button"
+            className="w-full"
+            disabled={!canContinue || continueBusy}
+            aria-busy={continueBusy}
+            onClick={onContinue}
+          >
+            {continueBusy ? "Holding seats..." : "Continue to payment"}
           </Button>
         </div>
-        {!canContinue && state.cart.length > 0 && hasUnavailableSeats(state) ? (
+        {!canContinue && state.cart.length > 0 && hasUnavailableSeats(state) && (
           <p className="type-caption text-signal mt-2">Remove unavailable seats to continue.</p>
-        ) : null}
+        )}
       </div>
     </aside>
   );

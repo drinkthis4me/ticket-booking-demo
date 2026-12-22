@@ -26,7 +26,7 @@ describe("SignInPage", () => {
   });
 
   it("shows its own form skeleton, not generic loading text, while guestOnly is pending", async () => {
-    const page = await SignInPage();
+    const page = await SignInPage({ searchParams: Promise.resolve({}) });
 
     renderWithAuthStore(page);
 

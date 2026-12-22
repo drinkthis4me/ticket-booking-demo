@@ -110,6 +110,7 @@ Pages that exist today:
 | `/events`                  | Event list and search page.                                                     |
 | `/events/:slugAndId`       | Event detail page.                                                              |
 | `/events/:slugAndId/seats` | Event seat map page. Interactive seat map and seat selection.                   |
+| `/checkout/:holdId`        | Ticket checkout and payment.                                                    |
 
 Route handlers:
 

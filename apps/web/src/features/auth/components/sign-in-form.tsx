@@ -8,7 +8,7 @@ import { Field, FieldMessage, Label } from "@ticket-booking/ui/components/field"
 import { Input } from "@ticket-booking/ui/components/input";
 
 import { initialSignInActionState, type SignInAction } from "@/features/auth/lib/auth-action-state";
-import { routes } from "@/lib/routes";
+import { routes, signUpHref } from "@/lib/routes";
 import { textLinkClassName } from "@/lib/styles";
 import {
   firstFieldError,
@@ -21,11 +21,12 @@ import {
   type AuthFieldError,
 } from "@/features/auth/components/auth-error-summary";
 
-type SignInFormProps = {
+interface SignInFormProps {
   action: SignInAction;
-};
+  callbackUrl?: string;
+}
 
-export function SignInForm({ action }: SignInFormProps) {
+export function SignInForm({ action, callbackUrl }: SignInFormProps) {
   const summaryRef = useRef<HTMLDivElement>(null);
   const [actionState, formAction, pending] = useActionState(action, initialSignInActionState);
 
@@ -48,6 +49,7 @@ export function SignInForm({ action }: SignInFormProps) {
 
       formData.set("email", value.email);
       formData.set("password", value.password);
+      if (callbackUrl) formData.set("callbackUrl", callbackUrl);
       startTransition(() => formAction(formData));
     },
   });
@@ -64,6 +66,7 @@ export function SignInForm({ action }: SignInFormProps) {
         }}
         className="mt-6"
       >
+        {callbackUrl ? <input type="hidden" name="callbackUrl" value={callbackUrl} /> : null}
         <form.Subscribe
           selector={(state) => ({
             emailErrors: state.fieldMeta.email?.errors,
@@ -186,7 +189,7 @@ export function SignInForm({ action }: SignInFormProps) {
 
                   <p className="type-small text-slate">
                     New to LiveTickets?{" "}
-                    <Link href={routes.signUp} className={textLinkClassName}>
+                    <Link href={signUpHref(callbackUrl)} className={textLinkClassName}>
                       Create an account
                     </Link>
                     .

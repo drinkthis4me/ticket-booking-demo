@@ -4,6 +4,7 @@ import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { eventSeatsHref } from "@/lib/routes";
+import { renderWithAuthStore } from "@/test/auth-store-test-utils";
 import { seatMap, makeSeatMap } from "@/test/fixtures/seat-map";
 
 const { loadSeatMap, notFoundMock, redirectMock, notFoundError, redirectError } = vi.hoisted(() => {
@@ -23,7 +24,18 @@ const { loadSeatMap, notFoundMock, redirectMock, notFoundError, redirectError } 
   };
 });
 
-vi.mock("next/navigation", () => ({ notFound: notFoundMock, redirect: redirectMock }));
+vi.mock("next/navigation", () => ({
+  notFound: notFoundMock,
+  redirect: redirectMock,
+  useRouter: () => ({
+    push: vi.fn(),
+    refresh: vi.fn(),
+    replace: vi.fn(),
+    back: vi.fn(),
+    forward: vi.fn(),
+    prefetch: vi.fn(),
+  }),
+}));
 vi.mock("@/features/seat-selection/lib/load-seat-map", () => ({ loadSeatMap }));
 
 import SeatSelectionRoutePage, { generateMetadata } from "./page";
@@ -101,7 +113,7 @@ describe("SeatSelectionRoutePage", () => {
 
     const content = await runRoute(`${seatMap.event.slug}-${seatMap.eventId}`);
 
-    render(content);
+    renderWithAuthStore(content);
 
     expect(screen.getByText(seatMap.event.title)).toBeTruthy();
     expect(screen.getByRole("button", { name: "List view" })).toBeTruthy();

@@ -9,7 +9,7 @@ import { Input } from "@ticket-booking/ui/components/input";
 import { initialSignUpActionState, type SignUpAction } from "@/features/auth/lib/auth-action-state";
 import { useCountDown } from "@/hooks/use-count-down";
 import { clientApiRequest } from "@/lib/api/client-http";
-import { routes } from "@/lib/routes";
+import { routes, signInHref } from "@/lib/routes";
 import { textLinkClassName } from "@/lib/styles";
 import {
   firstFieldError,
@@ -26,11 +26,12 @@ import { EmailSentDialog } from "./email-sent-dialog";
 
 const RESEND_COOLDOWN_SECONDS = 45;
 
-type SignUpFormProps = {
+interface SignUpFormProps {
   action: SignUpAction;
-};
+  callbackUrl?: string;
+}
 
-export function SignUpForm({ action }: SignUpFormProps) {
+export function SignUpForm({ action, callbackUrl }: SignUpFormProps) {
   const summaryRef = useRef<HTMLDivElement>(null);
   const [actionState, formAction, pending] = useActionState(action, initialSignUpActionState);
   const { remaining, isRunning, start: startCooldown } = useCountDown();
@@ -90,7 +91,7 @@ export function SignUpForm({ action }: SignUpFormProps) {
         </p>
         <p className="type-small text-slate mt-4">
           Once verified,{" "}
-          <Link href={routes.signIn} className={textLinkClassName}>
+          <Link href={signInHref(callbackUrl)} className={textLinkClassName}>
             sign in
           </Link>
           .
@@ -311,7 +312,7 @@ export function SignUpForm({ action }: SignUpFormProps) {
 
               <p className="type-small text-slate mt-4">
                 Already have an account?{" "}
-                <Link href={routes.signIn} className={textLinkClassName}>
+                <Link href={signInHref(callbackUrl)} className={textLinkClassName}>
                   Sign in
                 </Link>
                 .

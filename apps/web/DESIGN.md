@@ -883,7 +883,7 @@ Admin inherits the tokens and drops the marketing layer.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│ LiveTickets            1 Seats   2 Confirm               8:51        │
+│ LiveTickets            1 Seats   2 Confirm                           │
 ├──────────────────────────────────────────────────────────────────────┤
 │ Demo checkout. No payment is taken. Pay records the booking.         │
 │                                                                      │
@@ -1123,24 +1123,24 @@ Route: `/verify-email?token=verification_token`.
 
 ## 12. Responsive behavior
 
-| Element           | Compact <768                                                             | Medium 768–1023                           | Wide ≥1024                                           |
-| ----------------- | ------------------------------------------------------------------------ | ----------------------------------------- | ---------------------------------------------------- |
-| Header            | 56px; wordmark 20px; “Menu” text button; 44px search icon; no inline nav | 64px; inline nav begins; 44px search icon | 64px; icon + “Search” button; account and My tickets |
-| Home hero         | Stacked; title 40; image 4:3                                             | 4/4 split; title 64                       | 5/7 split; title 96                                  |
-| Category tabs     | Horizontal scroll, no scrollbar                                          | All visible                               | All visible                                          |
-| Filters           | Bottom sheet, sticky Apply                                               | 3-column rail                             | 3-column rail, sticky                                |
-| Event row         | 80px; thumb 48; price right; availability under venue                    | 88px; thumb 56; availability under venue  | 88px; availability under venue                       |
-| Editorial cards   | 1-up                                                                     | 2-up                                      | 3-up                                                 |
-| Event detail      | Stacked; CTA bar fixed bottom                                            | Media 4 / info 4                          | Media 7 / info 5                                     |
-| Seat map          | Full-width, pannable; list view prominent                                | Map 5 / summary 3                         | Map 8 / summary 4                                    |
+| Element           | Compact <768                                                              | Medium 768–1023                           | Wide ≥1024                                           |
+| ----------------- | ------------------------------------------------------------------------- | ----------------------------------------- | ---------------------------------------------------- |
+| Header            | 56px; wordmark 20px; “Menu” text button; 44px search icon; no inline nav  | 64px; inline nav begins; 44px search icon | 64px; icon + “Search” button; account and My tickets |
+| Home hero         | Stacked; title 40; image 4:3                                              | 4/4 split; title 64                       | 5/7 split; title 96                                  |
+| Category tabs     | Horizontal scroll, no scrollbar                                           | All visible                               | All visible                                          |
+| Filters           | Bottom sheet, sticky Apply                                                | 3-column rail                             | 3-column rail, sticky                                |
+| Event row         | 80px; thumb 48; price right; availability under venue                     | 88px; thumb 56; availability under venue  | 88px; availability under venue                       |
+| Editorial cards   | 1-up                                                                      | 2-up                                      | 3-up                                                 |
+| Event detail      | Stacked; CTA bar fixed bottom                                             | Media 4 / info 4                          | Media 7 / info 5                                     |
+| Seat map          | Full-width, pannable; list view prominent                                 | Map 5 / summary 3                         | Map 8 / summary 4                                    |
 | Order summary     | Seat map: bottom sheet, 88px collapsed. Checkout: sticky 64px action bar. | Sidebar 3 cols                            | Sticky sidebar 4 cols                                |
-| Checkout          | Single column; review then sticky actions                                | Review 5 / commit 3                       | Review 7 / commit 5                                  |
-| Confirmation      | Stub full width, QR 160                                                  | Stub / copy                               | Stub 6 / copy 6                                      |
-| Venue page        | Stacked; image 3:2                                                       | Media 4 / facts 4                         | Media 7 / facts 5                                    |
-| Sign in / account | Full-width form                                                          | Form 4 / support 4                        | Form 5 / support 7                                   |
-| Waiting room      | Centered 480; position 40                                                | Centered 480; position 64                 | Centered 480; position 96                            |
-| Footer            | Stacked groups                                                           | 2 columns                                 | 4 groups × 3 cols                                    |
-| Admin             | Not supported                                                            | Not supported; desktop only               | Full                                                 |
+| Checkout          | Single column; review then sticky actions                                 | Review 5 / commit 3                       | Review 7 / commit 5                                  |
+| Confirmation      | Stub full width, QR 160                                                   | Stub / copy                               | Stub 6 / copy 6                                      |
+| Venue page        | Stacked; image 3:2                                                        | Media 4 / facts 4                         | Media 7 / facts 5                                    |
+| Sign in / account | Full-width form                                                           | Form 4 / support 4                        | Form 5 / support 7                                   |
+| Waiting room      | Centered 480; position 40                                                 | Centered 480; position 64                 | Centered 480; position 96                            |
+| Footer            | Stacked groups                                                            | 2 columns                                 | 4 groups × 3 cols                                    |
+| Admin             | Not supported                                                             | Not supported; desktop only               | Full                                                 |
 
 Also verify at 320px width (no horizontal page scroll), 200% zoom, and landscape mobile at 667px height. Keep Pay and Cancel reachable in the sticky action bar at short viewport heights; checkout has no inputs to clear.
 
@@ -1200,7 +1200,7 @@ One action keeps one name through the flow. “Hold” is the product term; “r
 | Hold creation conflict              | `Balcony C, row C, seat 4 was taken before your hold started. Nothing was held.`          | `Select seats again`                  |
 | Hold expired                        | `Your hold expired. The seats went back on sale.`                                         | `Select seats again`                  |
 | Demo booking failed                 | `We couldn’t record the demo booking. Try again.`                                         | `Try again`; Pay disabled             |
-| Cancel failed                       | `We couldn’t release your seats. Try again.`                                               | `Try again`; hold kept                |
+| Cancel failed                       | `We couldn’t release your seats. Try again.`                                              | `Try again`; hold kept                |
 | Network failure                     | `We couldn’t load the seat map. Check your connection and try again.`                     | `Try again`                           |
 | Sold out                            | `This show is sold out. Join the waitlist to hear if seats are released.`                 | `Join waitlist`                       |
 | Max seats                           | `Only 8 seats per order. Remove a seat to add another.`                                   | Dismiss                               |

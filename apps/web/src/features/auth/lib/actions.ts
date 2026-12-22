@@ -21,7 +21,7 @@ import type {
   SignUpActionState,
 } from "@/features/auth/lib/auth-action-state";
 import { formString } from "@/lib/form-string";
-import { routes } from "@/lib/routes";
+import { routes, safeCallbackPath } from "@/lib/routes";
 import { SESSION_COOKIE_NAME } from "@/lib/session";
 import { z } from "zod";
 
@@ -135,6 +135,7 @@ export async function signInAction(
     email: formString(formData, "email"),
     password: formString(formData, "password"),
   });
+  const callbackUrl = safeCallbackPath(formString(formData, "callbackUrl"));
 
   if (!parsed.success) {
     return { status: "error", message: firstIssueMessage(parsed.error, "Check your details.") };
@@ -168,7 +169,7 @@ export async function signInAction(
   // `redirect` throws, so it must stay outside the try/catch. The cookie has
   // already been applied; the destination's RSC payload confirms the session
   // through /me and seeds the client store.
-  redirect(routes.home, RedirectType.push);
+  redirect(callbackUrl ?? routes.home, RedirectType.push);
 }
 
 const signUpSchemaWithConfirmation = z
