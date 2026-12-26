@@ -45,4 +45,8 @@ export class AppConfigService {
   get holdPendingStaleSeconds(): number {
     return this.configService.get("HOLD_PENDING_STALE_SECONDS", { infer: true });
   }
+
+  get ticketQrSecret(): string {
+    return this.configService.get("TICKET_QR_SECRET", { infer: true });
+  }
 }

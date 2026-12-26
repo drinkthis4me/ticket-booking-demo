@@ -16,6 +16,8 @@ import { EmailVerificationController } from "../../modules/auth/email-verificati
 import { PasswordResetController } from "../../modules/auth/password-reset.controller";
 import { SessionsController } from "../../modules/auth/sessions.controller";
 import { CredentialsService } from "../../modules/auth/credentials.service";
+import { BookingsController } from "../../modules/bookings/bookings.controller";
+import { BookingsService } from "../../modules/bookings/bookings.service";
 import { CatalogController } from "../../modules/catalog/catalog.controller";
 import { CatalogService } from "../../modules/catalog/catalog.service";
 import { EventsController } from "../../modules/events/events.controller";
@@ -41,6 +43,7 @@ async function createDocument() {
       CatalogController,
       EventsController,
       HoldsController,
+      BookingsController,
     ],
     providers: [
       { provide: CredentialsService, useValue: {} },
@@ -52,6 +55,7 @@ async function createDocument() {
       { provide: CatalogService, useValue: {} },
       { provide: EventsService, useValue: {} },
       { provide: HoldsService, useValue: {} },
+      { provide: BookingsService, useValue: {} },
     ],
   })
     .overrideGuard(ThrottlerGuard)
@@ -119,12 +123,15 @@ describe("Swagger documentation", () => {
         "/api/v1/auth/sign-out",
         "/api/v1/auth/sign-out-everywhere",
         "/api/v1/auth/sign-up",
+        "/api/v1/bookings",
+        "/api/v1/bookings/{bookingId}",
         "/api/v1/catalog",
         "/api/v1/events",
         "/api/v1/events/filters",
         "/api/v1/events/{id}",
         "/api/v1/events/{eventId}/holds",
         "/api/v1/holds/{holdId}",
+        "/api/v1/holds/{holdId}/purchase",
         "/api/v1/me",
         "/health",
       ].sort(),

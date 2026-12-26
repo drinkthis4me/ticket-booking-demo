@@ -6,3 +6,4 @@ export * from "./seat-map";
 export * from "./seat-hold";
 export * from "./utils";
 export * from "./error";
+export * from "./primitives/id";

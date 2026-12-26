@@ -25,7 +25,7 @@ async function main() {
     async (tx) => {
       // Booking rows are included so re-seeding cannot leave orphaned seats.
       await tx.$executeRaw`TRUNCATE TABLE
-        "Payment", "BookingSeat", "Booking", "HoldSeat", "Hold",
+        "Ticket", "BookingSeat", "Booking", "HoldSeat", "Hold",
         "EventSeat", "EventPriceTier", "EventPlacement", "Event", "Seat", "Section", "VenueMapElement", "Venue", "Category"
         RESTART IDENTITY CASCADE;`;
 

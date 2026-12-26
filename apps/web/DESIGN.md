@@ -928,11 +928,11 @@ Admin inherits the tokens and drops the marketing layer.
 │ │ 2px red rule                       │   Meridian Theatre            │
 │ │ Mira Sol: Night Bloom Tour         │   1201 K St NW                │
 │ │ Saturday, March 13, 2027, 8:00 PM ET│   Washington, DC             │
-│ │ ─────────────────────────────────  │                               │
+│ │ ─────────────────────────────────  │   [ My Tickets ]              │
 │ │ SECTION   ROW    SEAT              │   [ Add to calendar ]         │
 │ │ Balcony C  C     4 and 5           │   [ Email tickets ]           │
 │ │ ─────────────────────────────────  │                               │
-│ │ [ QR ]    Scan at entry            │   Need help? Contact support. │
+│ │                                    │   Need help? Contact support. │
 │ └────────────────────────────────────┘                               │
 └──────────────────────────────────────────────────────────────────────┘
 ```
@@ -942,7 +942,7 @@ Admin inherits the tokens and drops the marketing layer.
 - Delivery line names the email address on the signed-in account and notes that a real booking emails a one-time sign-in link. No password is set.
 - Stub as specified in 10.12. Actions: primary “View my tickets”, secondary “Add to calendar”, tertiary “Email tickets”.
 - A 1px rule, then a compact order recap: order number, total, and the trust line “Fees are included in the price you saw.” No payment method is shown.
-- Compact: detail copy first, then stub full width, then actions. QR at least 160px.
+- Compact: detail copy first, then stub full width, then actions.
 - Email uses the same text hierarchy and ticket data; no image-only ticket.
 
 ### 11.7 My tickets

@@ -42,6 +42,7 @@ export function createSwaggerConfig() {
     .addTag(API_TAGS.Catalog.name, API_TAGS.Catalog.description)
     .addTag(API_TAGS.Events.name, API_TAGS.Events.description)
     .addTag(API_TAGS.Holds.name, API_TAGS.Holds.description)
+    .addTag(API_TAGS.Bookings.name, API_TAGS.Bookings.description)
     .build();
 
   return {

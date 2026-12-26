@@ -44,17 +44,8 @@ enum HoldStatus {
 }
 
 enum BookingStatus {
-  PENDING_PAYMENT
   CONFIRMED
-  FAILED
   CANCELLED
-}
-
-enum PaymentStatus {
-  PENDING
-  SUCCEEDED
-  FAILED
-  REFUNDED
 }
 
 model User {
@@ -308,19 +299,18 @@ model HoldSeat {
 }
 
 model Booking {
-  id             String        @id @default(uuid()) @db.Uuid
-  userId         String        @db.Uuid
-  holdId         String        @unique @db.Uuid
-  idempotencyKey String        @unique @db.VarChar(100)
-  status         BookingStatus @default(PENDING_PAYMENT)
-  totalMinor     Int
-  currencyCode   String        @db.VarChar(3)
-  createdAt      DateTime      @default(now()) @db.Timestamptz(6)
+  id           String        @id @default(uuid()) @db.Uuid
+  userId       String        @db.Uuid
+  holdId       String        @unique @db.Uuid
+  status       BookingStatus @default(CONFIRMED)
+  totalMinor   Int
+  currencyCode String        @db.VarChar(3)
+  createdAt    DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime      @updatedAt @db.Timestamptz(6)
 
-  user     User          @relation(fields: [userId], references: [id])
-  hold     Hold          @relation(fields: [holdId], references: [id])
-  seats    BookingSeat[]
-  payments Payment[]
+  user  User          @relation(fields: [userId], references: [id])
+  hold  Hold          @relation(fields: [holdId], references: [id])
+  seats BookingSeat[]
 
   @@index([userId, createdAt])
   @@index([status, createdAt])
@@ -337,21 +327,25 @@ model BookingSeat {
 
   booking   Booking   @relation(fields: [bookingId], references: [id])
   eventSeat EventSeat @relation(fields: [eventSeatId], references: [id])
+  ticket    Ticket?
 
   @@index([bookingId])
 }
 
-model Payment {
-  id                String        @id @default(uuid()) @db.Uuid
-  bookingId         String        @db.Uuid
-  amountMinor       Int
-  currencyCode      String        @db.VarChar(3)
-  status            PaymentStatus @default(PENDING)
-  providerReference String?       @unique @db.VarChar(255)
-  failureReason     String?
-  createdAt         DateTime      @default(now()) @db.Timestamptz(6)
+enum TicketStatus {
+  ACTIVE
+  USED
+  VOID
+}
 
-  booking Booking @relation(fields: [bookingId], references: [id])
+model Ticket {
+  id            String       @id @default(uuid()) @db.Uuid
+  bookingSeatId String       @unique @db.Uuid
+  status        TicketStatus @default(ACTIVE)
+  issuedAt      DateTime     @default(now()) @db.Timestamptz(6)
+  checkedInAt   DateTime?    @db.Timestamptz(6)
 
-  @@index([bookingId, status])
+  bookingSeat BookingSeat @relation(fields: [bookingSeatId], references: [id], onDelete: Restrict)
+
+  @@index([status])
 }

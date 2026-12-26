@@ -1,10 +1,13 @@
 import {
+  bookingDetailSchema,
+  bookingListSchema,
   eventCatalogSchema,
   eventDetailSchema,
   eventFiltersSchema,
   eventInventorySchema,
   eventListResponseSchema,
   holdDetailSchema,
+  purchaseResponseSchema,
   seatMapSchema,
   sessionResponseSchema,
   signInResponseSchema,
@@ -26,6 +29,9 @@ export const responseSchemaComponents = {
   EventInventory: zodToOpenApi(eventInventorySchema),
   SeatMap: zodToOpenApi(seatMapSchema),
   HoldDetail: zodToOpenApi(holdDetailSchema),
+  PurchaseResponse: zodToOpenApi(purchaseResponseSchema),
+  BookingList: zodToOpenApi(bookingListSchema),
+  BookingDetail: zodToOpenApi(bookingDetailSchema),
 };
 
 export type ResponseSchemaName = keyof typeof responseSchemaComponents;

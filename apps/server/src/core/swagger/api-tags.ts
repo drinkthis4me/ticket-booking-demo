@@ -36,4 +36,8 @@ export const API_TAGS = {
     name: "Holds",
     description: "Temporary seat holds for checkout.",
   },
+  Bookings: {
+    name: "Bookings",
+    description: "Purchased bookings and tickets.",
+  },
 } as const;

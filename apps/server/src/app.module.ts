@@ -9,6 +9,7 @@ import { CatalogModule } from "./modules/catalog/catalog.module";
 import { InventoryModule } from "./modules/inventory/inventory.module";
 import { SeatHoldsModule } from "./modules/seat-holds/seat-holds.module";
 import { SeatMapModule } from "./modules/seat-map/seat-map.module";
+import { BookingsModule } from "./modules/bookings/bookings.module";
 import { AppConfigModule, AppConfigService } from "./core/config";
 import { CoreModule } from "./core/core.module";
 
@@ -24,6 +25,7 @@ import { CoreModule } from "./core/core.module";
     InventoryModule,
     SeatMapModule,
     SeatHoldsModule,
+    BookingsModule,
 
     ThrottlerModule.forRoot([
       {

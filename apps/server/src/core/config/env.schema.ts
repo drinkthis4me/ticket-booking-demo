@@ -16,6 +16,9 @@ export const envSchema = z.object({
   HOLD_TTL_SECONDS: z.coerce.number().int().min(30).max(86_400).default(600),
   HOLD_MAX_SEATS: z.coerce.number().int().min(1).max(100).default(8),
   HOLD_PENDING_STALE_SECONDS: z.coerce.number().int().min(5).max(3_600).default(60),
+
+  // Ticket QR
+  TICKET_QR_SECRET: z.string().min(16),
 });
 
 export type Env = z.infer<typeof envSchema>;
