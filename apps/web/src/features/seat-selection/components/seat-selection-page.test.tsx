@@ -281,15 +281,20 @@ describe("SeatSelectionPage", () => {
       await Promise.resolve();
     });
 
+    // await waitFor(() => {
+    //   expect(createHoldMock).toHaveBeenCalledTimes(1);
+    // });
     await waitFor(() => {
-      expect(createHoldMock).toHaveBeenCalledTimes(1);
+      expect(pushMock).toHaveBeenCalledWith("/checkout/holds/hold-123");
     });
+
+    expect(createHoldMock).toHaveBeenCalledTimes(1);
     expect(createHoldMock).toHaveBeenCalledWith(
       seatMap.event.id,
       ["22222222-2222-4222-8222-222222222222"],
       expect.any(String),
     );
-    expect(pushMock).toHaveBeenCalledWith("/checkout/hold-123");
+    expect(pushMock).toHaveBeenCalledWith("/checkout/holds/hold-123");
   });
 
   it("shows an unavailable-seat message when hold creation conflicts", async () => {
@@ -341,7 +346,7 @@ describe("SeatSelectionPage", () => {
         "resume-key",
       );
     });
-    expect(pushMock).toHaveBeenCalledWith("/checkout/hold-resumed");
+    expect(pushMock).toHaveBeenCalledWith("/checkout/holds/hold-resumed");
   });
 
   it("shows a review message and does not create a hold when a resumed selection contains an unavailable seat", async () => {

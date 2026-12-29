@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { HoldDetailDto } from "@ticket-booking/types";
 import { FetchError } from "ofetch";
 import { getProblemDetails } from "@/lib/api/problem";
-import { eventSeatsHref } from "@/lib/routes";
+import { checkoutHoldHref, checkoutSuccessHref, eventSeatsHref, signInHref } from "@/lib/routes";
 import {
   Toast,
   ToastProvider,
@@ -17,7 +17,7 @@ import { CheckoutCommitPanel } from "./checkout-commit-panel";
 import { CheckoutHeader } from "./checkout-header";
 import { CheckoutLedger } from "./checkout-ledger";
 import { CheckoutStatus } from "./checkout-status";
-import { getHold, releaseHold } from "../lib/hold-client";
+import { getHold, purchaseHold, releaseHold } from "../lib/hold-client";
 import { formatHoldCountdown, HOLD_ANNOUNCE_POINTS_MS, isHoldWarning } from "../lib/hold-timer";
 
 interface CheckoutPageProps {
@@ -80,6 +80,7 @@ export function CheckoutPage({ initialHold }: CheckoutPageProps) {
   const router = useRouter();
   const [hold, setHold] = useState(initialHold);
   const [cancelBusy, setCancelBusy] = useState(false);
+  const [payBusy, setPayBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -196,8 +197,59 @@ export function CheckoutPage({ initialHold }: CheckoutPageProps) {
     router.push(eventSeatsHref(hold.event.slug, hold.eventId));
   }
 
+  async function handlePay() {
+    if (payBusy || cancelBusy || !isActive) return;
+
+    setPayBusy(true);
+    setActionError(null);
+
+    try {
+      const result = await purchaseHold(hold.id);
+      router.replace(checkoutSuccessHref(result.bookingId));
+      return;
+    } catch (error) {
+      if (error instanceof FetchError) {
+        const status = error.statusCode ?? error.status;
+        const problem = getProblemDetails(error);
+
+        if (status === 401) {
+          router.push(signInHref(checkoutHoldHref(hold.id)));
+          return;
+        }
+
+        if (status === 404) {
+          router.push(eventSeatsHref(hold.event.slug, hold.eventId));
+          return;
+        }
+
+        if (status === 409) {
+          try {
+            const latest = await getHold(hold.id);
+            setHold(latest);
+            if (latest.status === "CONSUMED" && latest.bookingId) {
+              router.replace(checkoutSuccessHref(latest.bookingId));
+              return;
+            }
+          } catch {
+            // Fall through to generic message.
+          }
+          setActionError(
+            problem?.detail ??
+              "This hold can no longer be purchased. Refresh to see its current status.",
+          );
+          setPayBusy(false);
+          return;
+        }
+      }
+
+      setActionError("We couldn’t record your booking. Try again.");
+    } finally {
+      setPayBusy(false);
+    }
+  }
+
   async function cancelCheckout() {
-    if (cancelBusy || !isActive) return;
+    if (cancelBusy || payBusy || !isActive) return;
 
     setCancelBusy(true);
     setActionError(null);
@@ -309,6 +361,8 @@ export function CheckoutPage({ initialHold }: CheckoutPageProps) {
                   isActive={isActive}
                   isExpired={isExpired}
                   cancelBusy={cancelBusy}
+                  payBusy={payBusy}
+                  onPay={() => void handlePay()}
                   onCancel={() => void cancelCheckout()}
                   onSelectSeatsAgain={backToSeats}
                 />

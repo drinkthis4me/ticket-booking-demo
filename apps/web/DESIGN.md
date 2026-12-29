@@ -589,7 +589,7 @@ The seat map is the product. It gets the page.
 
 ### 10.12 Ticket stub and QR
 
-The confirmation ticket borrows from printed box-office stock without imitating a coupon.
+The ticket borrows from printed box-office stock without imitating a coupon. One stub represents one ticket (one seat, one QR). A booking with multiple tickets renders one stub per ticket.
 
 ```
 ┌──────────────────────────────────────────────┐
@@ -599,27 +599,34 @@ The confirmation ticket borrows from printed box-office stock without imitating 
 │ Meridian Theatre, Washington, DC             │
 │ ──────────────────────────────────────────── │
 │ SECTION        ROW          SEAT             │
-│ Balcony C      C            4 and 5          │
+│ Balcony C      C            4                │
 │ ──────────────────────────────────────────── │
 │ [ QR 160px ]   Scan at entry                 │
+│                Ticket T-0041                 │
 │ MOBILE TICKET. ONE SCAN PER ENTRY.           │
 └──────────────────────────────────────────────┘
 ```
 
 - White surface, 1px Ink border, no radius, no shadow. A 2px Brand Red rule across the top is the only color.
-- Event title 24/700; date/venue 14; order number 12 tabular, right-aligned.
+- Event title 24/700; date/venue 14; order reference 12 tabular, right-aligned.
 - Perforation: 1px dashed Ash horizontal rule. No punched circles.
-- Seat labels are `micro` uppercase; values 24/700 tabular, separated by 1px vertical Ash rules.
-- QR: 160px, never smaller than 128px; black on white, 8px quiet zone, 1px Ash frame. Alt: “QR code for order LT-7F3K9Q”. The text details next to it are the accessible equivalent.
-- Microprint: 10px uppercase, 0.09em tracking, Slate: order number, entry rules, support URL.
-- Print: black on white, QR 160px, red rule prints black.
+- Seat labels are `micro` uppercase; values 24/700 tabular, separated by 1px vertical Ash rules. One seat per stub.
+- QR: 160px, never smaller than 128px; black on white, 8px quiet zone, 1px Ash frame. The QR encodes the ticket's signed token. Alt: “QR code for ticket T-0041, Balcony C row C seat 4”. The text details beside it are the accessible equivalent.
+- The ticket reference (`Ticket T-0041`) sits below the scan instruction in 12px Slate tabular. It is the human-readable fallback when the QR cannot be scanned.
+- Microprint: 10px uppercase, 0.09em tracking, Slate: order reference, entry rule, support URL.
+- Stacked tickets: 24px gap between stubs. Each stub keeps its own red rule, border, and QR. Do not merge multiple tickets into one QR.
+- Print: black on white, QR 160px, red rule prints black. Each ticket prints as its own block; page breaks avoid splitting a stub.
 - No animated QR, no rotating code in v1. A static code is replaced only on reissue.
 
 ### 10.13 Booking row
 
-- Same ledger grammar as the event row: date stamp, event, venue, seats and order number, status, “View ticket”.
+- Same ledger grammar as the event row: date stamp, event, venue, ticket count and order reference, status, “View tickets”.
 - 88px desktop / 80px compact. 1px Ash top rule.
-- Status: Upcoming (Ink), Past (Slate), Cancelled (Signal text), Refunded (Slate). Never strike through the event title.
+- Date stamp uses the event date (`Sat` / `Mar 13`), not the purchase date. The person is looking for a night out, not a receipt.
+- Title 20/600, two lines max. Venue and city 14 Slate, one line. Ticket count and order reference 12 Slate tabular on one line: `2 tickets, LT-7F3K9Q`.
+- Status: `Confirmed` in Ink for upcoming bookings, `Past` in Slate for past confirmed bookings, `Cancelled` in Signal text. Status is text only. Never strike through the event title.
+- Entire row is one link to `/bookings/:id`. Hover: Concrete background and the title underlines. Focus: inset 2px ink outline.
+- Compact: date stamp under venue, ticket count and order reference below the date, status right-aligned on the same line as the title or below the meta on narrow widths; minimum row height 80px.
 - Tabs: Upcoming / Past, same underline treatment as category tabs.
 
 ### 10.14 Waiting room
@@ -654,7 +661,7 @@ Admin inherits the tokens and drops the marketing layer.
 - **Empty:** `display-3` sentence, one explanatory line (max 52ch), one primary action. Flush left. No illustration.
 - **Error:** same layout with a 12px Signal “Something went wrong” label, plain description, and “Try again”. For the homepage catalog, keep four region slots with compact copy and one shared ink-primary “Try again”; use no red fill, pill, dot-only indicator, or per-region action. Never blame the user.
 - Every data surface needs all three states designed before it ships.
-- Full-page failures use the ledger-notice layout in 11.13 and 11.14. They inherit no marketing hero and no illustration.
+- Full-page failures use the ledger-notice layout in 11.14 and 11.15. They inherit no marketing hero and no illustration.
 
 ---
 
@@ -800,7 +807,7 @@ Admin inherits the tokens and drops the marketing layer.
 - Breadcrumb 12px Slate, slash separators, no chevrons. The last crumb is the full event title.
 - Route: `/events/{:slug}-{:id}`. The page fetches `GET /events/:id` and uses `slug` only to build and canonicalize the URL.
 - Title `display-2`; date line `body-lg` ink; venue line `body-lg`; doors/age `small` Slate, not joined by middots (use commas or separate lines).
-- Primary CTA “Find seats” with the from-price and “incl. fees”. Secondary text action “View venue” opens the venue page (11.9).
+- Primary CTA “Find seats” with the from-price and “incl. fees”. Secondary text action “View venue” opens the venue page (11.10).
 - Facts use a definition list in two columns, not icon rows.
 - About copy max 68ch, two paragraphs.
 - Sections table: Section, Price, Availability, action. Rows 56px, 1px Ash rules, price tabular right-aligned. “View all sections” if more than 8. Selecting a section opens the map scoped to it.
@@ -928,11 +935,11 @@ Admin inherits the tokens and drops the marketing layer.
 │ │ 2px red rule                       │   Meridian Theatre            │
 │ │ Mira Sol: Night Bloom Tour         │   1201 K St NW                │
 │ │ Saturday, March 13, 2027, 8:00 PM ET│   Washington, DC             │
-│ │ ─────────────────────────────────  │   [ My Tickets ]              │
+│ │ ─────────────────────────────────  │   [ My tickets ]              │
 │ │ SECTION   ROW    SEAT              │   [ Add to calendar ]         │
-│ │ Balcony C  C     4 and 5           │   [ Email tickets ]           │
+│ │ Balcony C  C     4                │   [ Email tickets ]           │
 │ │ ─────────────────────────────────  │                               │
-│ │                                    │   Need help? Contact support. │
+│ │ [ QR 160px ]  Scan at entry        │   Need help? Contact support. │
 │ └────────────────────────────────────┘                               │
 └──────────────────────────────────────────────────────────────────────┘
 ```
@@ -940,27 +947,118 @@ Admin inherits the tokens and drops the marketing layer.
 - H1 “You’re in.” `display-2`. No exclamation mark, no confetti, no success illustration.
 - A 12px Slate line under the H1 reads “Demo booking recorded. No payment was taken.”
 - Delivery line names the email address on the signed-in account and notes that a real booking emails a one-time sign-in link. No password is set.
-- Stub as specified in 10.12. Actions: primary “View my tickets”, secondary “Add to calendar”, tertiary “Email tickets”.
+- Ticket stubs as specified in 10.12, one per ticket, stacked with 24px gap. Actions: primary “View my tickets”, secondary “Add to calendar”, tertiary “Email tickets”.
 - A 1px rule, then a compact order recap: order number, total, and the trust line “Fees are included in the price you saw.” No payment method is shown.
-- Compact: detail copy first, then stub full width, then actions.
+- Compact: detail copy first, then stubs full width, then actions.
 - Email uses the same text hierarchy and ticket data; no image-only ticket.
 
 ### 11.7 My tickets
 
-- Title “My tickets” `display-3`.
-- Tabs Upcoming / Past, underline treatment.
-- Booking rows with date stamp, event, venue, seats, order, status, “View ticket”.
-- Ticket detail: stub, event info, venue address and door time, add to calendar, cancellation policy link.
-- Cancelled bookings show status and the original all-in total, with a link to the cancellation policy. No payment-method or refund-instrument copy.
-- Empty Upcoming: “No tickets yet. When you book, they’ll appear here and in your email.” Primary “Browse events”.
-- Empty Past: “Your past tickets will collect here.”
-- Error: “We couldn’t load your tickets. Try again.”
+**Job:** find an upcoming ticket fast, or confirm a past order.
 
-### 11.8 Waiting room
+**Route:** `/bookings` (requires a signed-in, verified account).
+
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│ header                                                                 │
+├────────────────────────────────────────────────────────────────────────┤
+│ My tickets                                                             │
+│                                                                        │
+│ Upcoming (2)   Past (5)                                                │
+│ ─────────────────────────────────────────────────────────────────────  │
+│ ┌────┐  Mira Sol: Night Bloom Tour                        Confirmed    │
+│ │Sat │  Meridian Theatre, Washington, DC                  View tickets │
+│ │Mar │  2 tickets, LT-7F3K9Q                                           │
+│ │13  │                                                                 │
+│ └────┘                                                                 │
+│ ─────────────────────────────────────────────────────────────────────  │
+│ ┌────┐  The Lantern Room: Winter Program                  Confirmed    │
+│ │Sun │  Meridian Theatre, Washington, DC                  View tickets │
+│ │Mar │  1 ticket, LT-2C8M4R                                            │
+│ │21  │                                                                 │
+│ └────┘                                                                 │
+│ ─────────────────────────────────────────────────────────────────────  │
+│ [ Show 10 more ]                                                       │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+- Title `display-2` “My tickets”. No subtitle, no marketing copy.
+- Tabs: `Upcoming` / `Past`, same underline treatment as category tabs (10.5). Counts in Slate, tabular, in parentheses: `Upcoming (2)`. The count reflects the total for that tab, not the loaded page.
+- List uses the booking row (10.13). 10 rows per page; “Show 10 more” secondary button loads the next page and keeps scroll position. When there are no more pages, no button.
+- Default tab is Upcoming. Switching tabs resets to page 1 and updates the query state.
+- Signed out or unverified access redirects to sign-in and returns here after verification.
+- **Empty Upcoming:** `display-3` “No tickets yet.”, one line “When you book, they’ll appear here.” (max 52ch), primary “Browse events”. Flush left, no illustration.
+- **Empty Past:** `display-3` “No past tickets.”, one line “Tickets from past shows will collect here.” (max 52ch). No primary action.
+- **Loading:** reserve the tab row and five 88px row skeletons as Concrete blocks with 1px Ash rules. No spinner, no shimmer.
+- **Error:** 12px Signal label “Something went wrong”, `display-3` “We couldn’t load your tickets.”, one line “Check your connection and try again.”, primary “Try again”. No blame.
+- Compact: title 32px, tabs full width, rows stack as specified in 10.13, “Show 10 more” full width.
+
+### 11.8 Booking details
+
+**Job:** show the tickets for an order so they can be scanned at the door, and confirm the order facts.
+
+**Route:** `/bookings/:bookingId` (requires the signed-in owner).
+
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│ header                                                                 │
+├────────────────────────────────────────────────────────────────────────┤
+│ ← My tickets                                                           │
+│                                                                        │
+│ Mira Sol: Night Bloom Tour                  Order LT-7F3K9Q            │
+│ Saturday, March 13, 2027, 8:00 PM ET        Confirmed                 │
+│ Meridian Theatre, Washington, DC            Booked Mar 2, 2027         │
+│                                                                        │
+│ ┌──────────────────────────────────────┐  Event                         │
+│ │ 2px red rule                         │  Saturday, March 13, 2027,     │
+│ │ Mira Sol: Night Bloom Tour  LT-7F3K9Q│  8:00 PM ET                    │
+│ │ Saturday, March 13, 2027, 8:00 PM ET │  Doors 7:00 PM                 │
+│ │ Meridian Theatre, Washington, DC     │  Meridian Theatre              │
+│ │ ──────────────────────────────────── │  1201 K St NW                  │
+│ │ SECTION      ROW      SEAT           │  Washington, DC                │
+│ │ Balcony C    C        4              │  [ View event ]                │
+│ │ ──────────────────────────────────── │                                │
+│ │ [ QR 160px ] Scan at entry           │  Order                         │
+│ │              Ticket T-0041           │  LT-7F3K9Q                     │
+│ │ MOBILE TICKET. ONE SCAN PER ENTRY.   │  2 tickets                    │
+│ └──────────────────────────────────────┘  $128.00 total                 │
+│                                           Fees included in the price   │
+│ ┌──────────────────────────────────────┐  you saw.                      │
+│ │ 2px red rule                         │                                │
+│ │ Mira Sol: Night Bloom Tour  LT-7F3K9Q│  [ Add to calendar ]           │
+│ │ Saturday, March 13, 2027, 8:00 PM ET │  Email tickets                 │
+│ │ Meridian Theatre, Washington, DC     │                                │
+│ │ ──────────────────────────────────── │  Need help? Contact support.   │
+│ │ SECTION      ROW      SEAT           │                                │
+│ │ Balcony C    C        5              │                                │
+│ │ ──────────────────────────────────── │                                │
+│ │ [ QR 160px ] Scan at entry           │                                │
+│ │              Ticket T-0042           │                                │
+│ │ MOBILE TICKET. ONE SCAN PER ENTRY.   │                                │
+│ └──────────────────────────────────────┘                                │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+- Back link: “My tickets” with a 16px left arrow, `small`, above the title (10.2). It returns to `/bookings`.
+- Title block (full width above the split): event title `display-2`, event date/time `body-lg`, venue and city `small` Slate. Order reference, status, and booked date sit in a right-aligned meta column on wide (`small`, tabular for the reference and date); on compact they stack below the venue line as left-aligned `small` lines.
+- Tickets are the primary content. Left column, 7 cols wide (6 cols medium): one ticket stub per ticket (10.12), stacked with 24px gap, in seat order (section, row, seat). Each stub carries its own QR and ticket reference.
+- Right column, 5 cols wide (4 cols medium), sticky at 80px: event facts, then a 1px Ash rule, then order facts, then actions. No bordered panel; the column uses spacing and one rule.
+- Event facts: date/time, doors time when present, venue name, address, city. “View event” is a text link to the event page when an event route is available.
+- Order facts: order reference, ticket count, total as `$128.00` (all-in), and the trust line “Fees included in the price you saw.” No payment method, no receipt download, no refund-instrument copy.
+- Actions: secondary “Add to calendar” (downloads an .ics file), tertiary “Email tickets” (text action). “Need help? Contact support.” is a `small` Slate line with a text link.
+- **Ticket status:** Active tickets show the QR and “Scan at entry”. Used tickets keep the QR but replace the scan line with “Scanned” and the checked-in time in `small` Slate (`Scanned Mar 13, 7:42 PM`). Void tickets replace the QR with a Concrete 160px block containing “Ticket void” in `small` Slate, and the stub border becomes 1px Ash; the seat details remain readable.
+- **Cancelled booking:** the page keeps the event title and order facts. Status reads “Cancelled” in Signal text. A 1px Signal left-rule alert below the title block states “This booking was cancelled. The original total was $128.00.” with a “View cancellation policy” text link. Ticket stubs remain visible but every ticket renders the void state; no active QR is shown.
+- **Not found / not owned:** render the 11.15 not-found page treatment inside the normal layout, but keep the copy specific: `display-2` “This booking isn’t here.” and “It may have been removed, or you may be signed in to a different account.” Primary “My tickets”, secondary text link “Browse events”.
+- **Loading:** reserve the title block and two stub-sized Concrete placeholders (matching the stub frame height) plus a right-column fact skeleton. No shimmer.
+- **Error:** 12px Signal label “Something went wrong”, `display-3` “We couldn’t load this booking.”, one line “Check your connection and try again.”, primary “Try again”, secondary text link “My tickets”.
+- Compact: back link, title block, then ticket stubs full width (tickets first after context), then event facts, order facts, and actions. No sticky column. Stubs keep 160px QR.
+- Print: hide header, footer, back link, and actions; print the title block and every ticket stub. Each stub avoids a page break inside it. QR remains 160px and scannable.
+
+### 11.9 Waiting room
 
 As specified in 10.14. One centered column, no marketing chrome, no images, no footer links beyond Support and Terms.
 
-### 11.9 Venue page
+### 11.10 Venue page
 
 **Job:** understand the room and see what is coming up there.
 
@@ -1007,7 +1105,7 @@ As specified in 10.14. One centered column, no marketing chrome, no images, no f
 - Empty: “No upcoming events at this venue.” Primary “Browse all events”.
 - Error: “We couldn’t load this venue. Try again.”
 
-### 11.10 Sign in and account
+### 11.11 Sign in and account
 
 **Job:** return to tickets without a password.
 
@@ -1025,7 +1123,7 @@ As specified in 10.14. One centered column, no marketing chrome, no images, no f
 
 - Compact: full-width form, 48px controls, left aligned, no centered layout.
 
-### 11.11 Account verifying
+### 11.12 Account verifying
 
 Route: `/verify-email?token=verification_token`.
 
@@ -1054,9 +1152,9 @@ Route: `/verify-email?token=verification_token`.
     - The same email field and “Send a new link” action as the expired state.
     - A “Contact support” link to `/support`.
 
-- The visitor has no session on this route, so resend is keyed by the address they enter, never by a session. Buying requires a verified account; browsing and seat selection do not (see 11.10).
+- The visitor has no session on this route, so resend is keyed by the address they enter, never by a session. Buying requires a verified account; browsing and seat selection do not (see 11.11).
 
-### 11.12 Admin
+### 11.13 Admin
 
 - **Events list:** table of title, venue, date, status, on-sale date, sold/total. Filters by status and venue. Primary “New event”.
 - **Event editor:** title, description, venue, date/time, doors, age, hero image, on-sale date, status. Two-column form on wide; collapse to one column when the editor pane is narrower than 720px (container query, not a new viewport breakpoint).
@@ -1065,7 +1163,7 @@ Route: `/verify-email?token=verification_token`.
 - Validation is inline and blocks publish. Cancelling an event requires a typed confirmation.
 - Empty states and audit metadata use the same tokens; no new colors.
 
-### 11.13 Global error
+### 11.14 Global error
 
 **Job:** recover from a failure in the root layout or template, where the normal header and footer cannot be trusted.
 
@@ -1093,7 +1191,7 @@ Route: `/verify-email?token=verification_token`.
 - The page never centers, never blames the user, and never claims that money did or did not move.
 - Log the error to the console from an effect. Production error messages from Server Components are generic; use the digest in server logs, never in this UI.
 
-### 11.14 Not found
+### 11.15 Not found
 
 **Job:** explain that the URL has no page and offer a route back into the catalog.
 
@@ -1114,7 +1212,7 @@ Route: `/verify-email?token=verification_token`.
 ```
 
 - Rendered from `app/not-found.tsx` inside the root layout. Normal header, footer, session state, and typography remain available. Metadata title: “Page not found | LiveTickets”; Next injects `noindex`.
-- The 7-column ledger-notice block is identical to 11.13 except that the rule carries only the tabular `404` code. No Signal label: an unmatched URL is not a service failure.
+- The 7-column ledger-notice block is identical to 11.14 except that the rule carries only the tabular `404` code. No Signal label: an unmatched URL is not a service failure.
 - Copy: “This page isn’t here.” and “The link may be out of date. Browse current events to find your next night out.”
 - Actions: ink-primary “Browse events” and a “Go home” text link. Do not invent a search box, illustration, or suggested events on this page.
 - Compact: full-width block, 32px top padding, 32px from the rule to the heading, actions inline when they fit and wrap with 16px separation. Wide: 48px top padding, 48px heading offset, actions inline with 24px separation.
@@ -1135,7 +1233,9 @@ Route: `/verify-email?token=verification_token`.
 | Seat map          | Full-width, pannable; list view prominent                                 | Map 5 / summary 3                         | Map 8 / summary 4                                    |
 | Order summary     | Seat map: bottom sheet, 88px collapsed. Checkout: sticky 64px action bar. | Sidebar 3 cols                            | Sticky sidebar 4 cols                                |
 | Checkout          | Single column; review then sticky actions                                 | Review 5 / commit 3                       | Review 7 / commit 5                                  |
-| Confirmation      | Stub full width, QR 160                                                   | Stub / copy                               | Stub 6 / copy 6                                      |
+| Confirmation      | Stubs full width, QR 160, stacked                                         | Stub / copy                               | Stub 6 / copy 6                                      |
+| My tickets        | Title, tabs, rows full width; “Show 10 more” full width                   | Same layout, wider rows                   | Same layout, max 1344 content                        |
+| Booking details   | Back link, title block, stubs full width, facts below                     | Stubs 4 / facts 4                         | Stubs 7 / facts 5                                    |
 | Venue page        | Stacked; image 3:2                                                        | Media 4 / facts 4                         | Media 7 / facts 5                                    |
 | Sign in / account | Full-width form                                                           | Form 4 / support 4                        | Form 5 / support 7                                   |
 | Waiting room      | Centered 480; position 40                                                 | Centered 480; position 64                 | Centered 480; position 96                            |
@@ -1172,6 +1272,7 @@ Plain, specific, calm. Write as the box office would speak to a customer at the 
 | Checkout cancel               | `Cancel checkout`                            | Seat map; hold released     |
 | Confirmation                  | `You’re in.`                                 | Ticket stub                 |
 | Ticket access                 | `View my tickets`                            | My tickets                  |
+| Booking access                | `View tickets`                               | Booking details             |
 | Sign in                       | `Email me a sign-in link`                    | One-time link sent          |
 | Resend verification (sign-up) | `Resend` → `Resend in 45s`                   | New verification link sent  |
 | Resend verification (verify)  | `Send a new link` → `Send a new link in 45s` | New verification link sent  |
@@ -1192,25 +1293,28 @@ One action keeps one name through the flow. “Hold” is the product term; “r
 
 ### 13.4 States and errors
 
-| Situation                           | Copy                                                                                      | Action                                |
-| ----------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------- |
-| No search results                   | `No events match “jazz in Baltimore”. Try a city or a different date.`                    | `Clear filters` / `Browse all events` |
-| Seat taken during selection         | `Balcony C, row C, seat 4 was just taken. We removed it from your cart.`                  | Dismiss                               |
-| Cart seat unavailable at reserve    | `Balcony C, row C, seat 4 is no longer available. Remove it to continue.`                 | `Remove seat`                         |
-| Hold creation conflict              | `Balcony C, row C, seat 4 was taken before your hold started. Nothing was held.`          | `Select seats again`                  |
-| Hold expired                        | `Your hold expired. The seats went back on sale.`                                         | `Select seats again`                  |
-| Demo booking failed                 | `We couldn’t record the demo booking. Try again.`                                         | `Try again`; Pay disabled             |
-| Cancel failed                       | `We couldn’t release your seats. Try again.`                                              | `Try again`; hold kept                |
-| Network failure                     | `We couldn’t load the seat map. Check your connection and try again.`                     | `Try again`                           |
-| Sold out                            | `This show is sold out. Join the waitlist to hear if seats are released.`                 | `Join waitlist`                       |
-| Max seats                           | `Only 8 seats per order. Remove a seat to add another.`                                   | Dismiss                               |
-| No tickets                          | `No tickets yet. When you book, they’ll appear here and in your email.`                   | `Browse events`                       |
-| Sign-in link sent                   | `Check your email. The link expires in 15 minutes.`                                       | `Use a different email`               |
-| Sign-in link expired                | `That link has expired. Send a new one.`                                                  | `Send a new link`                     |
-| Verification required after sign-up | `We sent a verification link to {email}. Verify your email to buy tickets`                | `Resend`                              |
-| Verification link expired           | `Link expired. Enter your email and we’ll send a new verification link.`                  | `Send a new link`                     |
-| Verification failed                 | `We couldn’t verify your email. Enter your email and we’ll send a new verification link.` | `Send a new link` / `Contact support` |
-| Empty venue/section                 | `No seats are currently for sale in this section.`                                        | `View all sections`                   |
+| Situation                           | Copy                                                                                                 | Action                                |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| No search results                   | `No events match “jazz in Baltimore”. Try a city or a different date.`                               | `Clear filters` / `Browse all events` |
+| Seat taken during selection         | `Balcony C, row C, seat 4 was just taken. We removed it from your cart.`                             | Dismiss                               |
+| Cart seat unavailable at reserve    | `Balcony C, row C, seat 4 is no longer available. Remove it to continue.`                            | `Remove seat`                         |
+| Hold creation conflict              | `Balcony C, row C, seat 4 was taken before your hold started. Nothing was held.`                     | `Select seats again`                  |
+| Hold expired                        | `Your hold expired. The seats went back on sale.`                                                    | `Select seats again`                  |
+| Demo booking failed                 | `We couldn’t record the demo booking. Try again.`                                                    | `Try again`; Pay disabled             |
+| Cancel failed                       | `We couldn’t release your seats. Try again.`                                                         | `Try again`; hold kept                |
+| Network failure                     | `We couldn’t load the seat map. Check your connection and try again.`                                | `Try again`                           |
+| Sold out                            | `This show is sold out. Join the waitlist to hear if seats are released.`                            | `Join waitlist`                       |
+| Max seats                           | `Only 8 seats per order. Remove a seat to add another.`                                              | Dismiss                               |
+| No tickets                          | `No tickets yet. When you book, they’ll appear here.`                                                | `Browse events`                       |
+| No past tickets                     | `No past tickets. Tickets from past shows will collect here.`                                        | None                                  |
+| Booking not found                   | `This booking isn’t here. It may have been removed, or you may be signed in to a different account.` | `My tickets` / `Browse events`        |
+| Booking load failed                 | `We couldn’t load this booking. Check your connection and try again.`                                | `Try again` / `My tickets`            |
+| Sign-in link sent                   | `Check your email. The link expires in 15 minutes.`                                                  | `Use a different email`               |
+| Sign-in link expired                | `That link has expired. Send a new one.`                                                             | `Send a new link`                     |
+| Verification required after sign-up | `We sent a verification link to {email}. Verify your email to buy tickets`                           | `Resend`                              |
+| Verification link expired           | `Link expired. Enter your email and we’ll send a new verification link.`                             | `Send a new link`                     |
+| Verification failed                 | `We couldn’t verify your email. Enter your email and we’ll send a new verification link.`            | `Send a new link` / `Contact support` |
+| Empty venue/section                 | `No seats are currently for sale in this section.`                                                   | `View all sections`                   |
 
 No destructive confirmation for removing an unheld seat. Cancelling a paid booking follows policy and uses a confirmation dialog with the refund amount stated.
 
@@ -1479,7 +1583,7 @@ Before shipping any screen:
 - [ ] Print preview of the ticket is legible and the QR scans.
 - [ ] Copy contains no exclamation marks, jokes, or invented urgency.
 - [ ] Successful sign-up sets no session and shows the verification-required message with a “Resend” action.
-- [ ] Resend cooldown and confirmation dialog behave as specified in 11.10.
+- [ ] Resend cooldown and confirmation dialog behave as specified in 11.11.
 - [ ] The verify page handles expired and error responses with an email field and a “Send a new link” action; success points to sign-in.
 - [ ] Buying requires a verified account; browsing and seat selection do not.
 - [ ] The global error owns its document, fonts, and styles, and its only primary action calls `retry()`.

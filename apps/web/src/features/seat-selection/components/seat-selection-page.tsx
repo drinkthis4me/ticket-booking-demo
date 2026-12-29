@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { SeatDto, SeatMapDto } from "@ticket-booking/types";
 import { FetchError } from "ofetch";
+
 import {
   Dialog,
   DialogContent,
@@ -35,6 +36,7 @@ import {
   readPendingSelection,
   writePendingSelection,
 } from "../lib/pending-selection";
+
 import { SeatListView } from "./seat-list-view";
 import { SeatMapLegend } from "./seat-map-legend";
 import { SeatMapViewport } from "./seat-map-viewport";
@@ -45,29 +47,30 @@ interface SeatSelectionPageProps {
   seatMap: SeatMapDto;
 }
 
-function findSeat(
-  seatMap: SeatMapDto,
-  eventSeatId: string,
-): { seat: SeatDto; section: { id: string; name: string } } | null {
-  for (const section of seatMap.sections) {
-    for (const seat of section.seats) {
-      if (seat.eventSeatId === eventSeatId) {
-        return { seat, section: { id: section.id, name: section.name } };
-      }
-    }
-  }
-  return null;
-}
+type SeatLocation = {
+  seat: SeatDto;
+  section: {
+    id: string;
+    name: string;
+  };
+};
+
+// An older pending selection is discarded instead of being held automatically.
+const PENDING_SELECTION_TTL_MS = 15 * 60 * 1000;
 
 function toCartSeat(
   seatMap: SeatMapDto,
   seat: SeatDto,
-  section: { id: string; name: string },
+  section: SeatLocation["section"],
 ): CartSeat | null {
+  if (!seat.eventSeatId) return null;
+
   const tier = seat.priceTierId
     ? seatMap.priceTiers.find((item) => item.id === seat.priceTierId)
     : undefined;
-  if (!seat.eventSeatId || !tier) return null;
+
+  if (!tier) return null;
+
   return {
     eventSeatId: seat.eventSeatId,
     seatId: seat.seatId,
@@ -82,25 +85,47 @@ function toCartSeat(
   };
 }
 
-function holdErrorMessage(error: unknown) {
+function holdErrorMessage(error: unknown): string {
   if (!(error instanceof FetchError)) {
     return "We couldn’t reserve these seats. Check your connection and try again.";
   }
+
   const status = error.statusCode ?? error.status;
   const problem = getProblemDetails(error);
   const code = problem?.code;
 
-  if (status === 401) return "Sign in to reserve your selected seats.";
-  if (code === "SEAT_NOT_AVAILABLE" || status === 409) {
+  if (status === 401) {
+    return "Your session has expired. Please sign in again.";
+  }
+
+  if (code === "SEAT_NOT_AVAILABLE" || (status === 409 && code !== "IDEMPOTENCY_KEY_REUSED")) {
     return "One or more selected seats are no longer available. Please review your selection.";
   }
+
   if (code === "SALES_NOT_AVAILABLE") {
     return "Ticket sales aren’t available for this event right now.";
   }
+
+  if (code === "IDEMPOTENCY_KEY_REUSED") {
+    return "Your reservation request could not be verified. Please try selecting your seats again.";
+  }
+
   if (code === "HOLD_SERVICE_UNAVAILABLE" || (status !== undefined && status >= 500)) {
     return "We couldn’t reserve these seats right now. Please try again.";
   }
-  return problem?.detail ?? "We couldn’t reserve these seats. Please try again.";
+
+  if (code === "HOLD_EXPIRED" || code === "HOLD_NOT_FOUND") {
+    return "Your previous reservation attempt is no longer valid. Please select your seats again.";
+  }
+
+  return "We couldn’t reserve these seats. Please try again.";
+}
+
+function sameSeatSelection(first: string[], second: string[]): boolean {
+  return (
+    first.length === second.length &&
+    first.every((eventSeatId, index) => eventSeatId === second[index])
+  );
 }
 
 export function SeatSelectionPage({ seatMap }: SeatSelectionPageProps) {
@@ -110,28 +135,64 @@ export function SeatSelectionPage({ seatMap }: SeatSelectionPageProps) {
   const [view, setView] = useState<"map" | "list">("map");
   const [signInOpen, setSignInOpen] = useState(false);
   const [continueBusy, setContinueBusy] = useState(false);
-  const resumedRef = useRef(false);
+
+  // Prevent multiple hold requests from being started before React rerenders.
+  const requestInFlightRef = useRef(false);
+
+  // Prevent the same pending selection from being resumed twice,
+  // including during React Strict Mode effect re-execution.
+  const resumedRequestKeyRef = useRef<string | null>(null);
 
   const eventId = seatMap.event.id;
-  const seatSelectionUrl = eventSeatsHref(seatMap.event.slug, seatMap.event.id);
+  const seatSelectionUrl = eventSeatsHref(seatMap.event.slug, eventId);
+
+  // Build an index once instead of repeatedly searching every section.
+  const seatIndex = useMemo(() => {
+    const index = new Map<string, SeatLocation>();
+
+    for (const section of seatMap.sections) {
+      for (const seat of section.seats) {
+        if (!seat.eventSeatId) continue;
+
+        index.set(seat.eventSeatId, {
+          seat,
+          section: {
+            id: section.id,
+            name: section.name,
+          },
+        });
+      }
+    }
+
+    return index;
+  }, [seatMap.sections]);
 
   const selectedEventSeatIds = useMemo(
     () => new Set(state.cart.map((seat) => seat.eventSeatId)),
     [state.cart],
   );
 
-  const snapshotLabel = new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: seatMap.event.timeZone,
-    timeZoneName: "short",
-  }).format(new Date(seatMap.asOf));
+  const snapshotLabel = useMemo(
+    () =>
+      new Intl.DateTimeFormat("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone: seatMap.event.timeZone,
+        timeZoneName: "short",
+      }).format(new Date(seatMap.asOf)),
+    [seatMap.asOf, seatMap.event.timeZone],
+  );
 
-  function onToggleSeat(seat: SeatDto, section: { id: string; name: string }) {
+  // --------------------------------------------------
+  // Seat selection
+  // --------------------------------------------------
+
+  function onToggleSeat(seat: SeatDto, section: SeatLocation["section"]) {
     const cartSeat = toCartSeat(seatMap, seat, section);
+
     if (!cartSeat) {
       setState((current) => ({
         ...current,
@@ -143,22 +204,38 @@ export function SeatSelectionPage({ seatMap }: SeatSelectionPageProps) {
     setState((current) => toggleSeat(current, cartSeat).state);
   }
 
+  // --------------------------------------------------
+  // Hold creation
+  // --------------------------------------------------
+
   const createHoldAndCheckout = useCallback(
-    async (eventSeatIds: string[], requestKey: string, isCancelled?: () => boolean) => {
+    async (eventSeatIds: string[], requestKey: string): Promise<boolean> => {
+      // Synchronous lock: state updates alone are not sufficient
+      // to prevent two requests in the same render cycle.
+      if (requestInFlightRef.current) {
+        return false;
+      }
+
+      requestInFlightRef.current = true;
+
       setContinueBusy(true);
-      setState((current) => ({ ...current, notice: null }));
+
+      setState((current) => ({
+        ...current,
+        notice: null,
+      }));
 
       try {
         const hold = await createHold(eventId, eventSeatIds, requestKey);
+
+        // The server has successfully created the hold.
+        // Clear the pending selection before navigating.
         clearPendingSelection(eventId);
 
-        if (!isCancelled?.()) {
-          router.push(checkoutHoldHref(hold.id));
-        }
-      } catch (error) {
-        if (isCancelled?.()) return;
+        router.push(checkoutHoldHref(hold.id));
 
-        // Keep pending selection so the user can retry after reviewing.
+        return true;
+      } catch (error) {
         setState((current) => ({
           ...current,
           notice: holdErrorMessage(error),
@@ -166,40 +243,56 @@ export function SeatSelectionPage({ seatMap }: SeatSelectionPageProps) {
 
         if (error instanceof FetchError) {
           const status = error.statusCode ?? error.status;
-          const code = getProblemDetails(error)?.code;
+
           if (status === 401) {
             setSignInOpen(true);
           }
-          if (
-            code === "SEAT_NOT_AVAILABLE" ||
-            (status === 409 && code !== "IDEMPOTENCY_KEY_REUSED")
-          ) {
-            // Leave cart as-is; the user can remove unavailable seats.
-            // If the API doesn't return seat IDs, the message asks them to review.
-          }
         }
+
+        return false;
       } finally {
-        if (!isCancelled?.()) {
-          setContinueBusy(false);
-        }
+        requestInFlightRef.current = false;
+        setContinueBusy(false);
       }
     },
     [eventId, router],
   );
 
+  // --------------------------------------------------
+  // Continue to checkout
+  // --------------------------------------------------
+
   async function onContinue() {
-    if (continueBusy) return;
+    if (requestInFlightRef.current) return;
 
-    const eventSeatIds = state.cart
-      .filter((seat) => seat.availability === "available")
-      .map((seat) => seat.eventSeatId);
-
-    if (eventSeatIds.length === 0) {
-      setState((current) => ({ ...current, notice: "Select an available seat to continue." }));
+    if (state.cart.length === 0) {
+      setState((current) => ({
+        ...current,
+        notice: "Select at least one seat to continue.",
+      }));
       return;
     }
 
-    const requestKey = createRequestKey();
+    // Do not silently exclude unavailable seats.
+    if (state.cart.some((seat) => seat.availability !== "available")) {
+      setState((current) => ({
+        ...current,
+        notice: "Some selected seats are no longer available. Please review your selection.",
+      }));
+      return;
+    }
+
+    const eventSeatIds = state.cart.map((seat) => seat.eventSeatId);
+
+    // Reuse the existing key when retrying the same selection.
+    // A different selection gets a new idempotency key.
+    const pending = readPendingSelection(eventId);
+
+    const requestKey =
+      pending && sameSeatSelection(pending.eventSeatIds, eventSeatIds)
+        ? pending.requestKey
+        : createRequestKey();
+
     writePendingSelection({
       eventId,
       eventSeatIds,
@@ -215,77 +308,81 @@ export function SeatSelectionPage({ seatMap }: SeatSelectionPageProps) {
     await createHoldAndCheckout(eventSeatIds, requestKey);
   }
 
+  // --------------------------------------------------
+  // Resume pending selection after authentication
+  // --------------------------------------------------
+
   useEffect(() => {
-    if (authStatus !== "authenticated" || resumedRef.current) return;
+    if (authStatus !== "authenticated") return;
 
     const pending = readPendingSelection(eventId);
+
     if (!pending) return;
 
-    resumedRef.current = true;
-    let cancelled = false;
+    if (Date.now() - pending.createdAt > PENDING_SELECTION_TTL_MS) {
+      clearPendingSelection(eventId);
+      return;
+    }
 
-    async function resumeSelection() {
-      await Promise.resolve();
+    const requestKey = pending.requestKey || createRequestKey();
 
-      if (cancelled) return;
-      if (!pending) return;
+    // Strict Mode may execute the effect more than once.
+    // The request key identifies the same logical operation.
+    if (resumedRequestKeyRef.current === requestKey) {
+      return;
+    }
+
+    resumedRequestKeyRef.current = requestKey;
+
+    // Persist a generated key if the stored pending selection
+    // does not already have one.
+    if (!pending.requestKey) {
+      writePendingSelection({
+        eventId,
+        eventSeatIds: pending.eventSeatIds,
+        createdAt: pending.createdAt,
+        requestKey,
+      });
+    }
+
+    // Restore after the effect returns, so it doesn't update state synchronously.
+    // No cleanup cancels this: the ref above already prevents a second run.
+    queueMicrotask(() => {
+      if (readPendingSelection(eventId)?.requestKey !== requestKey) return;
 
       const restored: CartSeat[] = [];
-      const unavailableIds: string[] = [];
 
       for (const eventSeatId of pending.eventSeatIds) {
-        const found = findSeat(seatMap, eventSeatId);
-        if (!found) {
-          unavailableIds.push(eventSeatId);
-          continue;
-        }
-        const cartSeat = toCartSeat(seatMap, found.seat, found.section);
-        if (!cartSeat || found.seat.availability !== "available") {
-          unavailableIds.push(eventSeatId);
-          if (cartSeat) restored.push({ ...cartSeat, availability: "sold" as const });
-          continue;
-        }
-        restored.push(cartSeat);
+        const found = seatIndex.get(eventSeatId);
+        const cartSeat = found ? toCartSeat(seatMap, found.seat, found.section) : null;
+
+        if (cartSeat?.availability === "available") restored.push(cartSeat);
       }
 
-      if (restored.length === 0) {
-        clearPendingSelection(eventId);
-        setState((current) => ({
-          ...current,
-          notice:
-            "One or more selected seats are no longer available. Please review your selection.",
-        }));
-        return;
-      }
+      const hasUnavailableSeats = restored.length !== pending.eventSeatIds.length;
 
       setState((current) => ({
         ...current,
         cart: restored,
         activeTab: "cart",
-        notice:
-          unavailableIds.length > 0
-            ? "One or more selected seats are no longer available. Please review your selection."
-            : null,
+        notice: hasUnavailableSeats
+          ? "One or more selected seats are no longer available. Please review your selection."
+          : null,
       }));
 
-      if (unavailableIds.length > 0) {
+      // Never create a partial hold after authentication.
+      if (hasUnavailableSeats) {
         clearPendingSelection(eventId);
         return;
       }
 
-      await createHoldAndCheckout(
-        restored.map((seat) => seat.eventSeatId),
-        pending.requestKey || createRequestKey(),
-        () => cancelled,
-      );
-    }
+      void createHoldAndCheckout(pending.eventSeatIds, requestKey);
+    });
+  }, [authStatus, createHoldAndCheckout, eventId, seatIndex, seatMap]);
 
-    void resumeSelection();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [authStatus, createHoldAndCheckout, eventId, seatMap]);
+  // --------------------------------------------------
+  // Render
+  // --------------------------------------------------
 
   return (
     <main
@@ -363,10 +460,12 @@ export function SeatSelectionPage({ seatMap }: SeatSelectionPageProps) {
               Sign in or create an account to reserve your selected seats.
             </DialogDescription>
           </DialogHeader>
+
           <DialogFooter>
             <Button asChild variant="secondary">
               <Link href={signUpHref(seatSelectionUrl)}>Create account</Link>
             </Button>
+
             <Button asChild>
               <Link href={signInHref(seatSelectionUrl)}>Sign in</Link>
             </Button>

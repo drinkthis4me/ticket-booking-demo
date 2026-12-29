@@ -30,18 +30,20 @@ the visual language.
 
 ## Tech stack
 
-| Name                          | Description                                           |
-| ----------------------------- | ----------------------------------------------------- |
-| Next.js 16                    | App Router framework (React 19)                       |
-| TypeScript                    | Static typing                                         |
-| Tailwind CSS                  | Styling, with shared tokens from `@ticket-booking/ui` |
-| `@ticket-booking/ui`          | Shared shadcn/ui primitives and style tokens          |
-| `@ticket-booking/types`       | Shared Zod schemas and inferred types                 |
-| `@tanstack/react-form-nextjs` | Auth form state management                            |
-| `ofetch`                      | HTTP client for API calls                             |
-| `zod`                         | Runtime schema validation                             |
-| `zustand`                     | Client-side auth state mirror                         |
-| Vitest + Testing Library      | Unit and component testing                            |
+| Name                        | Description                                           |
+| --------------------------- | ----------------------------------------------------- |
+| Next.js 16                  | App Router framework (React 19)                       |
+| TypeScript                  | Static typing                                         |
+| Tailwind CSS                | Styling, with shared tokens from `@ticket-booking/ui` |
+| @ticket-booking/ui          | Shared shadcn/ui primitives and style tokens          |
+| @ticket-booking/types       | Shared Zod schemas and inferred types                 |
+| @tanstack/react-form-nextjs | Auth form state management                            |
+| ofetch                      | HTTP client for API calls                             |
+| zod                         | Runtime schema validation                             |
+| zustand                     | Client-side auth state mirror                         |
+| D3                          | SVG seat map interaction                              |
+| qrcode.react                | QR code rendering for tickets                         |
+| Vitest + Testing Library    | Unit and component testing                            |
 
 ## Getting started
 
@@ -60,10 +62,10 @@ Start the NestJS API (and its database, per the root README) before using the
 auth flows. Then run the web app:
 
 ```bash
-# From apps/web
-pnpm dev
+pnpm --filter @ticket-booking/server dev
+pnpm --filter @ticket-booking/web dev
 
-# Or from the repository root, alongside the server via Turbo
+# Or from the repository root, start both frontend and backend via Turbo
 pnpm dev
 ```
 
@@ -100,17 +102,20 @@ from the root).
 
 Pages that exist today:
 
-| Path                       | Description                                                                     |
-| -------------------------- | ------------------------------------------------------------------------------- |
-| `/`                        | Home page.                                                                      |
-| `/sign-in`                 | Sign in page.                                                                   |
-| `/sign-up`                 | Create an account.                                                              |
-| `/forgot-password`         | Request a password reset                                                        |
-| `/verify-email?token=`     | Email verification page. Nestjs server send this link to newly registered user. |
-| `/events`                  | Event list and search page.                                                     |
-| `/events/:slugAndId`       | Event detail page.                                                              |
-| `/events/:slugAndId/seats` | Event seat map page. Interactive seat map and seat selection.                   |
-| `/checkout/:holdId`        | Ticket checkout and payment.                                                    |
+| Path                           | Description                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------- |
+| `/`                            | Home page.                                                                      |
+| `/sign-in`                     | Sign in page.                                                                   |
+| `/sign-up`                     | Create an account.                                                              |
+| `/forgot-password`             | Request a password reset                                                        |
+| `/verify-email?token=`         | Email verification page. Nestjs server send this link to newly registered user. |
+| `/events`                      | Event list and search page.                                                     |
+| `/events/:slugAndId`           | Event detail page.                                                              |
+| `/events/:slugAndId/seats`     | Event seat map page. Interactive seat map and seat selection.                   |
+| `/checkout/holds/:holdId`      | Ticket checkout and payment.                                                    |
+| `/checkout/success/:bookingId` | Payment success and confirmation.                                               |
+| `/tickets`                     | List of booked tickets.                                                         |
+| `/tickets/:bookingId`          | Booking detail and e-tickets.                                                   |
 
 Route handlers:
 

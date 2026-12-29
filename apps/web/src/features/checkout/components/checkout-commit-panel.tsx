@@ -13,6 +13,8 @@ interface CheckoutCommitPanelProps {
   isActive: boolean;
   isExpired: boolean;
   cancelBusy: boolean;
+  payBusy: boolean;
+  onPay: () => void;
   onCancel: () => void;
   onSelectSeatsAgain: () => void;
 }
@@ -26,6 +28,8 @@ export function CheckoutCommitPanel({
   isActive,
   isExpired,
   cancelBusy,
+  payBusy,
+  onPay,
   onCancel,
   onSelectSeatsAgain,
 }: CheckoutCommitPanelProps) {
@@ -65,12 +69,11 @@ export function CheckoutCommitPanel({
           <Button
             type="button"
             className="w-full"
-            disabled={!isActive}
-            onClick={() => {
-              // TODO: Payment/booking commit.
-            }}
+            disabled={!isActive || payBusy || cancelBusy}
+            aria-busy={payBusy}
+            onClick={onPay}
           >
-            Pay {totalLabel}
+            {payBusy ? "Recording booking…" : `Pay ${totalLabel}`}
           </Button>
         )}
       </div>

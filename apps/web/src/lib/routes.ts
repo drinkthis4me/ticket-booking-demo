@@ -60,7 +60,17 @@ export function searchHref(query?: string) {
 
 /** Checkout page for an active hold. */
 export function checkoutHoldHref(holdId: string) {
-  return `${routes.checkout}/${encodeURIComponent(holdId)}`;
+  return `${routes.checkout}/holds/${encodeURIComponent(holdId)}`;
+}
+
+/** Payment confirmation page for a recorded booking. */
+export function checkoutSuccessHref(bookingId: string) {
+  return `${routes.checkout}/success/${encodeURIComponent(bookingId)}`;
+}
+
+/** Detail page for one booking in My tickets. */
+export function bookingHref(bookingId: string) {
+  return `${routes.tickets}/${encodeURIComponent(bookingId)}`;
 }
 
 /** Allow only same-origin relative paths for auth redirects. */
